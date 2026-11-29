@@ -557,8 +557,8 @@ function fishCaught() {
   if (fishSave.total === SPOT_UNLOCK.river) { msg += " the river is open now!"; }
   if (fishSave.total === SPOT_UNLOCK.ocean) { msg += " the ocean is open now!"; }
   $("fish-msg").textContent = msg;
+  fishShow(); /* before clearing fishCurrent: fishShow's reeling branch reads fishCurrent.dist — nulling first crashes the catch and sticks the game on the reeling screen */
   fishCurrent = null;
-  fishShow();
   fishCooldown();
 }
 function fishCooldown() {
