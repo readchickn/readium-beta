@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trial — Readium Beta</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; background: #ffffff; color: #111111; max-width: 620px; margin: 0 auto; padding: 16px 12px; font-size: 17px; line-height: 1.45; }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  h1 { font-size: 28px; text-align: center; margin: 0 0 8px 0; }
+  h2 { font-size: 22px; margin: 20px 0 8px 0; }
+  p { margin: 0 0 16px 0; }
+  a { color: #111111; }
+  .hidden { display: none; }
+  label { display: block; margin: 12px 0 4px 0; font-weight: bold; }
+  input { font-family: inherit; font-size: 15px; padding: 10px 10px; border: 3px solid #111111; width: 100%; box-sizing: border-box; margin: 4px 0 10px; }
+  button { font-family: inherit; font-size: 18px; padding: 10px 16px; background: #111111; color: #ffffff; border: 3px solid #111111; cursor: pointer; width: 100%; box-sizing: border-box; margin: 6px 0; }
+  button.secondary { background: #ffffff; color: #111111; }
+  button:disabled { background: #cccccc; border-color: #cccccc; color: #666666; cursor: default; }
+  .note { font-size: 15px; color: #555555; }
+  .center { text-align: center; }
+  #auth-msg, #vote-msg { font-size: 15px; min-height: 20px; }
+  .card { border: 3px solid #111111; background: #ffffff; padding: 14px; margin: 14px 0; }
+  .card h2 { margin: 0 0 4px; font-size: 22px; }
+  .card p { margin: 6px 0 10px; }
+  .tag { font-size: 15px; font-weight: bold; }
+  .votes { font-size: 18px; font-weight: bold; margin: 8px 0; }
+  .my-vote { background: #111111; color: #ffffff; padding: 4px 10px; font-size: 15px; font-weight: bold; display: inline-block; margin: 0 0 8px 0; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; }
+  a.btn { display: block; box-sizing: border-box; font-size: 18px; padding: 10px 16px; background: #ffffff; color: #111111; text-decoration: none; text-align: center; border: 3px solid #111111; margin: 6px 0; }
+  #preview-box { border: 3px solid #111111; margin: 14px 0; padding: 10px; }
+  #preview-box h2 { margin: 0 0 8px; font-size: 20px; }
+  #preview-frame { width: 100%; height: 480px; border: 3px solid #111111; box-sizing: border-box; background: #ffffff; }
+</style>
+<link rel="stylesheet" href="rekindle.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Trial</h1>
+  <p class="center">Ten new looks for Readium. Preview them below and vote for the one you want to become the real Readium.</p>
+  <p class="center"><a href="index.html">back to beta home</a></p>
+
+  <div id="auth-box" class="hidden">
+    <h2>sign in to vote</h2>
+    <p>Use your Readium account — the same username and password you use on readium.ink. You can preview the styles without signing in, but you need an account to vote.</p>
+    <label for="signin-username">Username</label>
+    <input id="signin-username" type="text" maxlength="20" autocomplete="username" placeholder="your username">
+    <label for="signin-pass">password</label>
+    <input id="signin-pass" type="password" autocomplete="current-password">
+    <button id="signin-btn">sign in</button>
+    <p id="auth-msg"></p>
+  </div>
+
+  <div id="signedin-box" class="hidden">
+    <p class="center">Signed in as <b id="signedin-name"></b>. <a href="#" id="signout-link">sign out</a></p>
+  </div>
+
+  <p id="my-vote-line" class="center hidden">Your vote: <b id="my-vote-name"></b></p>
+  <p id="total-votes-line" class="center note hidden"><span id="total-votes">0</span> votes so far</p>
+  <p id="vote-msg" class="center"></p>
+
+  <div id="preview-box" class="hidden">
+    <h2 id="preview-title">Preview</h2>
+    <iframe id="preview-frame" title="style preview" src="about:blank"></iframe>
+    <button id="preview-close" class="secondary">close preview</button>
+    <p class="note center"><a id="preview-full-link" href="#" target="_blank">open this style full page</a></p>
+  </div>
+
+  <h2>Color</h2>
+  <div id="cards-color"></div>
+
+  <h2>Black &amp; White (for Kindle e-ink)</h2>
+  <p class="note">The same ten looks mapped to black, white and greys only — this is what the site actually looks like on an e-ink screen.</p>
+  <div id="cards-bw"></div>
+
+  <p class="center"><a class="btn" href="feedback.html">leave feedback</a></p>
+  <p class="center note"><a href="https://readium.ink">back to Readium</a></p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+var firebaseConfig = {
+    apiKey: "AIzaSyBM8k1SltnksCRZ5NvgggfQ952H3DZIyDY",
+    authDomain: "readium-33755.firebaseapp.com",
+    databaseURL: "https://readium-33755-default-rtdb.firebaseio.com",
+    projectId: "readium-33755",
+    storageBucket: "readium-33755.firebasestorage.app",
+    messagingSenderId: "1062133935488",
+    appId: "1:1062133935488:web:a00716635022a998f32565"
+  };
+firebase.initializeApp(firebaseConfig);
+var auth = firebase.auth();
+var db = firebase.database();
+
+/* The 20 styles. "id" is what gets stored in uiVotes, e.g. "v3" or "v3-bw". */
+var VARIANTS = [
+  { id: "v1", name: "V1 Mono", tag: "Color", file: "ui-variants/ui-v1-mono.html", desc: "Pure monochrome: black on white, sharp square corners, no color, no animations." },
+  { id: "v2", name: "V2 Colorsoft", tag: "Color", file: "ui-variants/ui-v2-colorsoft.html", desc: "Kindle Colorsoft: muted desaturated colors, warm paper background, bigger touch targets." },
+  { id: "v3", name: "V3 Discord Dark", tag: "Color", file: "ui-variants/ui-v3-discord-dark.html", desc: "Discord-style dark: dark grey background, blurple buttons, rounded message bubbles." },
+  { id: "v4", name: "V4 Discord Light", tag: "Color", file: "ui-variants/ui-v4-discord-light.html", desc: "Same Discord-style layout as dark, but light theme." },
+  { id: "v5", name: "V5 Big", tag: "Color", file: "ui-variants/ui-v5-big.html", desc: "Much larger fonts, chunky buttons, big touch targets, generous spacing." },
+  { id: "v6", name: "V6 Minimal", tag: "Color", file: "ui-variants/ui-v6-minimal.html", desc: "Lots of whitespace, thin hairline dividers, small quiet grey text, almost no boxes." },
+  { id: "v7", name: "V7 Retro", tag: "Color", file: "ui-variants/ui-v7-retro.html", desc: "Monospace everywhere, green-on-black terminal feel, square corners." },
+  { id: "v8", name: "V8 Pastel", tag: "Color", file: "ui-variants/ui-v8-pastel.html", desc: "Soft pastel colors, fully rounded corners, friendly and light." },
+  { id: "v9", name: "V9 Compact", tag: "Color", file: "ui-variants/ui-v9-compact.html", desc: "Smaller fonts, tight spacing, more messages visible at once." },
+  { id: "v10", name: "V10 Contrast", tag: "Color", file: "ui-variants/ui-v10-contrast.html", desc: "Extra-large bold text, maximum contrast, clear focus outlines, big tap targets." },
+  { id: "v1-bw", name: "V1 Mono", tag: "Black & White", file: "ui-variants/ui-v1-mono-bw.html", desc: "Already black & white — identical to the color version." },
+  { id: "v2-bw", name: "V2 Colorsoft", tag: "Black & White", file: "ui-variants/ui-v2-colorsoft-bw.html", desc: "Colorsoft look in greyscale only, for e-ink Kindles." },
+  { id: "v3-bw", name: "V3 Discord Dark", tag: "Black & White", file: "ui-variants/ui-v3-discord-dark-bw.html", desc: "Discord-style dark in greyscale only, for e-ink Kindles." },
+  { id: "v4-bw", name: "V4 Discord Light", tag: "Black & White", file: "ui-variants/ui-v4-discord-light-bw.html", desc: "Discord-style light in greyscale only, for e-ink Kindles." },
+  { id: "v5-bw", name: "V5 Big", tag: "Black & White", file: "ui-variants/ui-v5-big-bw.html", desc: "Big & bold in greyscale only, for e-ink Kindles." },
+  { id: "v6-bw", name: "V6 Minimal", tag: "Black & White", file: "ui-variants/ui-v6-minimal-bw.html", desc: "Minimal in greyscale only, for e-ink Kindles." },
+  { id: "v7-bw", name: "V7 Retro", tag: "Black & White", file: "ui-variants/ui-v7-retro-bw.html", desc: "Retro terminal in greyscale only, for e-ink Kindles." },
+  { id: "v8-bw", name: "V8 Pastel", tag: "Black & White", file: "ui-variants/ui-v8-pastel-bw.html", desc: "Pastel soft in greyscale only, for e-ink Kindles." },
+  { id: "v9-bw", name: "V9 Compact", tag: "Black & White", file: "ui-variants/ui-v9-compact-bw.html", desc: "Compact in greyscale only, for e-ink Kindles." },
+  { id: "v10-bw", name: "V10 Contrast", tag: "Black & White", file: "ui-variants/ui-v10-contrast-bw.html", desc: "High contrast in greyscale only, for e-ink Kindles." }
+];
+function variantById(id) {
+  for (var i = 0; i < VARIANTS.length; i++) { if (VARIANTS[i].id === id) { return VARIANTS[i]; } }
+  return null;
+}
+
+var counts = {};   /* variant id -> vote count */
+var myVote = null; /* variant id the signed-in user voted for */
+var currentUser = null;
+
+/* ---------- cards ---------- */
+function renderCards() {
+  var colorBox = document.getElementById("cards-color");
+  var bwBox = document.getElementById("cards-bw");
+  colorBox.innerHTML = "";
+  bwBox.innerHTML = "";
+  for (var i = 0; i < VARIANTS.length; i++) {
+    (function (v) {
+      var d = document.createElement("div");
+      d.className = "card";
+      d.id = "card-" + v.id;
+      var h = document.createElement("h2");
+      h.textContent = v.name;
+      d.appendChild(h);
+      var tag = document.createElement("p");
+      tag.className = "tag";
+      tag.textContent = v.tag;
+      d.appendChild(tag);
+      var p = document.createElement("p");
+      p.textContent = v.desc;
+      d.appendChild(p);
+      var badge = document.createElement("span");
+      badge.className = "my-vote";
+      badge.id = "badge-" + v.id;
+      badge.textContent = "your vote";
+      badge.style.display = "none";
+      d.appendChild(badge);
+      var votes = document.createElement("p");
+      votes.className = "votes";
+      votes.id = "votes-" + v.id;
+      votes.textContent = "– votes";
+      d.appendChild(votes);
+      var row = document.createElement("div");
+      row.className = "row";
+      var pv = document.createElement("button");
+      pv.className = "secondary";
+      pv.textContent = "Preview";
+      pv.onclick = function () { showPreview(v); };
+      row.appendChild(pv);
+      var vt = document.createElement("button");
+      vt.textContent = "Vote";
+      vt.id = "vote-btn-" + v.id;
+      vt.onclick = function () { castVote(v.id); };
+      row.appendChild(vt);
+      d.appendChild(row);
+      var a = document.createElement("a");
+      a.className = "btn";
+      a.href = v.file;
+      a.target = "_blank";
+      a.textContent = "open full page";
+      d.appendChild(a);
+      (v.tag === "Color" ? colorBox : bwBox).appendChild(d);
+    })(VARIANTS[i]);
+  }
+  updateCounts();
+  updateMyVote();
+}
+
+function updateCounts() {
+  var total = 0;
+  for (var i = 0; i < VARIANTS.length; i++) {
+    var v = VARIANTS[i];
+    var c = counts[v.id] || 0;
+    total += c;
+    var el = document.getElementById("votes-" + v.id);
+    if (el) { el.textContent = (currentUser ? c : "–") + (c === 1 ? " vote" : " votes"); }
+  }
+  var tl = document.getElementById("total-votes-line");
+  if (currentUser) {
+    tl.className = "center note";
+    document.getElementById("total-votes").textContent = String(total);
+  } else {
+    tl.className = "center note hidden";
+  }
+}
+
+function updateMyVote() {
+  for (var i = 0; i < VARIANTS.length; i++) {
+    var b = document.getElementById("badge-" + VARIANTS[i].id);
+    if (b) { b.style.display = (VARIANTS[i].id === myVote) ? "inline-block" : "none"; }
+  }
+  var line = document.getElementById("my-vote-line");
+  if (myVote) {
+    var v = variantById(myVote);
+    line.className = "center";
+    document.getElementById("my-vote-name").textContent = v ? (v.name + " (" + v.tag + ")") : myVote;
+  } else {
+    line.className = "center hidden";
+  }
+}
+
+/* ---------- preview (one shared iframe, loads on demand) ---------- */
+function showPreview(v) {
+  document.getElementById("preview-title").textContent = "Preview: " + v.name + " (" + v.tag + ")";
+  document.getElementById("preview-frame").src = v.file;
+  document.getElementById("preview-full-link").href = v.file;
+  document.getElementById("preview-box").className = "";
+  document.getElementById("preview-box").scrollIntoView();
+}
+document.getElementById("preview-close").onclick = function () {
+  document.getElementById("preview-frame").src = "about:blank";
+  document.getElementById("preview-box").className = "hidden";
+};
+
+/* ---------- voting: one vote per user, stored at uiVotes/<uid> ---------- */
+function castVote(variantId) {
+  var msg = document.getElementById("vote-msg");
+  msg.textContent = "";
+  if (!currentUser) {
+    msg.textContent = "sign in with your Readium account above to vote.";
+    document.getElementById("auth-box").className = "";
+    document.getElementById("auth-box").scrollIntoView();
+    return;
+  }
+  if (myVote === variantId) { msg.textContent = "that's already your vote."; return; }
+  db.ref("uiVotes/" + currentUser.uid).set({
+    variant: variantId,
+    at: firebase.database.ServerValue.TIMESTAMP
+  }, function (err) {
+    if (err) {
+      if (err.code === "PERMISSION_DENIED" || (err.message && err.message.indexOf("PERMISSION_DENIED") !== -1)) {
+        msg.textContent = "voting isn't turned on yet — the vote rules still need to be published.";
+      } else {
+        msg.textContent = "could not save your vote — try again. (" + (err.message || err) + ")";
+      }
+      return;
+    }
+    var v = variantById(variantId);
+    msg.textContent = "voted for " + (v ? v.name + " (" + v.tag + ")" : variantId) + "!";
+  });
+}
+
+/* ---------- sign-in: same as the real site (username + password) ----------
+   The account email is just username@readium.chat under the hood. */
+function loginEmail(username) { return username + "@readium.chat"; }
+function validUsername(u) { return /^[a-z0-9._-]{3,20}$/.test(u); }
+function friendlyAuthError(err) {
+  var code = err && err.code ? err.code : "";
+  if (code === "auth/user-not-found" || code === "auth/invalid-credential") {
+    return "No account with that username. Try creating one on readium.ink instead.";
+  }
+  if (code === "auth/wrong-password") { return "Wrong password. Try again."; }
+  if (code === "auth/too-many-requests") { return "Too many tries. Wait a bit and try again."; }
+  return "Something went wrong: " + (err.message || code);
+}
+function usernameFromUser(user) {
+  if (!user) { return "signed in"; }
+  if (user.displayName) { return user.displayName; }
+  if (user.email) { return user.email.split("@")[0]; }
+  return "signed in";
+}
+document.getElementById("signin-btn").onclick = function () {
+  var un = document.getElementById("signin-username").value.replace(/^\s+|\s+$/g, "").toLowerCase();
+  var pw = document.getElementById("signin-pass").value;
+  var msg = document.getElementById("auth-msg");
+  msg.textContent = "";
+  if (!validUsername(un)) { msg.textContent = "enter your username (3-20 characters)."; return; }
+  if (!pw) { msg.textContent = "enter your password."; return; }
+  auth.signInWithEmailAndPassword(loginEmail(un), pw).catch(function (err) {
+    msg.textContent = friendlyAuthError(err);
+  });
+};
+document.getElementById("signout-link").onclick = function (e) {
+  e.preventDefault();
+  auth.signOut();
+};
+
+var votesRef = null;
+var myVoteRef = null;
+auth.onAuthStateChanged(function (user) {
+  currentUser = (user && !user.isAnonymous) ? user : null;
+  if (votesRef) { votesRef.off(); votesRef = null; }
+  if (myVoteRef) { myVoteRef.off(); myVoteRef = null; }
+  counts = {};
+  myVote = null;
+  if (!currentUser) {
+    document.getElementById("auth-box").className = "";
+    document.getElementById("signedin-box").className = "hidden";
+    updateCounts();
+    updateMyVote();
+    return;
+  }
+  document.getElementById("auth-box").className = "hidden";
+  document.getElementById("signedin-box").className = "";
+  document.getElementById("signedin-name").textContent = usernameFromUser(currentUser);
+  /* Live vote counts: tally all votes client-side. */
+  votesRef = db.ref("uiVotes");
+  votesRef.on("value", function (snap) {
+    var val = snap.val() || {};
+    counts = {};
+    var keys = Object.keys(val);
+    for (var i = 0; i < keys.length; i++) {
+      var vt = val[keys[i]] && val[keys[i]].variant;
+      if (vt) { counts[vt] = (counts[vt] || 0) + 1; }
+    }
+    updateCounts();
+  });
+  /* This user's own vote. */
+  myVoteRef = db.ref("uiVotes/" + currentUser.uid);
+  myVoteRef.on("value", function (snap) {
+    var val = snap.val();
+    myVote = (val && val.variant) || null;
+    updateMyVote();
+  });
+});
+
+renderCards();
+</script>
+</body>
+</html>
