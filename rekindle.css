@@ -1,0 +1,243 @@
+/* ============================================================
+   rekindle.css — Rekindle-style skin for the Readium beta site
+   Original CSS written for Readium (2026-11-29). It implements the
+   same visual language as Rekindle's "System 7" retro-Mac look
+   (Geneva, checkerboard grey, white cards, 2px black borders,
+   hard offset shadows, striped title bars) without copying any
+   of Rekindle's code or assets.
+   Load AFTER each page's inline <style> block so this sheet wins
+   at equal specificity. No JavaScript, no logic changes.
+   E-ink rule: no transitions, no animations, no border-radius
+   (except folder-tab tops, which these pages don't use).
+   Palette: black / white / greys only.
+   ============================================================ */
+
+/* e-ink kill switch */
+*, *::before, *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ---------- page ---------- */
+body {
+  font-family: Geneva, Verdana, sans-serif;
+  background-color: #e5e5e5;
+  background-image:
+    repeating-linear-gradient(45deg, #d4d4d4 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(-45deg, #d4d4d4 0 2px, transparent 2px 4px);
+  background-size: 4px 4px;
+  color: #000000;
+}
+
+/* ---------- the window ---------- */
+.wrap {
+  background: #ffffff;
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0 #000000;
+  box-sizing: border-box;
+  padding: 16px;
+}
+
+/* ---------- striped title bar (page h1) ----------
+   Striped bar with the title centred in a white box (faked with
+   two layered backgrounds: a black band, then a white band 4px
+   narrower, which reads as a 2px border). The band is 360px wide,
+   which covers every beta page title at this font size; on narrow
+   screens it simply fills the bar. The square at the left is the
+   close box. */
+h1 {
+  position: relative;
+  height: 34px;
+  line-height: 30px;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  margin: 0 0 16px 0;
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0 #000000;
+  box-sizing: border-box;
+  background:
+    linear-gradient(#ffffff, #ffffff) center / 360px 26px no-repeat,
+    linear-gradient(#000000, #000000) center / 360px 30px no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 2px, #000000 2px 3px, #000000 3px 4px);
+  background-color: #ffffff;
+}
+h1::before {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  background: #ffffff;
+  border: 2px solid #000000;
+  box-shadow: 1px 1px 0 #000000;
+  box-sizing: border-box;
+}
+
+/* ---------- category headers ---------- */
+h2 {
+  font-weight: bold;
+  text-transform: uppercase;
+  border-bottom: 2px solid #000000;
+  padding-bottom: 4px;
+}
+h3 {
+  font-weight: bold;
+}
+
+/* ---------- text ---------- */
+p { color: #000000; }
+a { color: #000000; }
+a:hover { color: #000000; }
+label { font-weight: bold; }
+.note { color: #555555; }
+
+/* ---------- buttons ----------
+   White, 2px black border, hard shadow, bold.
+   Pressed/selected = black background, white text, no shadow. */
+button {
+  font-family: Geneva, Verdana, sans-serif;
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 #000000;
+  font-weight: bold;
+}
+button:hover {
+  background: #ffffff;
+  color: #000000;
+}
+button:active {
+  background: #000000;
+  color: #ffffff;
+  box-shadow: none;
+}
+button.secondary {
+  background: #ffffff;
+  color: #000000;
+}
+button:disabled {
+  background: #d4d4d4;
+  color: #666666;
+  border-color: #999999;
+  box-shadow: none;
+  cursor: default;
+}
+button.mini {
+  border-width: 2px;
+  box-shadow: 2px 2px 0 #000000;
+}
+button.mini:active {
+  background: #000000;
+  color: #ffffff;
+  box-shadow: none;
+}
+button.mini.sel {
+  background: #000000;
+  color: #ffffff;
+  box-shadow: none;
+}
+button.mini.locked {
+  background: #e5e5e5;
+  color: #999999;
+  border-color: #999999;
+  box-shadow: none;
+  cursor: default;
+}
+
+/* link-buttons (feature "try it", feedback link) */
+a.btn {
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 #000000;
+  font-weight: bold;
+}
+a.btn:active {
+  background: #000000;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* ---------- inputs ---------- */
+input, select, textarea {
+  font-family: Geneva, Verdana, sans-serif;
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 0;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #000000;
+  outline-offset: 0;
+}
+
+/* ---------- cards / panels ----------
+   White, 2px black border, 3px hard shadow (smaller cards). */
+.feature,
+.card,
+.fb-item,
+.quiz-row,
+.mkt-row,
+.upg-row,
+#water,
+#cook-order-box,
+#cook-end,
+#preview-box {
+  background: #ffffff;
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #000000;
+  border-radius: 0;
+}
+#preview-frame {
+  border: 2px solid #000000;
+  border-radius: 0;
+}
+
+/* ---------- auth / paywall boxes read as windows ---------- */
+#auth-box,
+#paywall-box {
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #000000;
+  padding: 14px;
+  margin: 14px 0;
+  box-sizing: border-box;
+}
+
+/* ---------- pet picker ---------- */
+.pet-pick {
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0 #000000;
+  border-radius: 0;
+}
+.pet-pick.sel {
+  background: #000000;
+  color: #ffffff;
+  box-shadow: none;
+}
+.pet-pick.sel span { color: #ffffff; }
+
+/* ---------- pet bars ---------- */
+.bar-outer {
+  border: 2px solid #000000;
+  border-radius: 0;
+}
+
+/* ---------- upgrades popup (fishing) ---------- */
+#fish-upg-card {
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0 #000000;
+  border-radius: 0;
+}
+
+/* ---------- trial page ---------- */
+.my-vote {
+  border: 2px solid #000000;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 #000000;
+}
