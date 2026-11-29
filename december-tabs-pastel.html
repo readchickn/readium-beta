@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beta: December Event — Readium</title>
 <style>
+  html, body { height: 100%; }
   body { font-family: "Trebuchet MS", Verdana, sans-serif; background: #fff8fb; color: #5a4a5a; max-width: 620px; margin: 0 auto; padding: 16px 12px; font-size: 17px; line-height: 1.5; }
+  body.dec-live { overflow: hidden; height: 100vh; height: 100dvh; padding: 8px 10px; box-sizing: border-box; }
+  body.dec-live .dec-page-head { display: none; }
+  body.dec-live .wrap { height: 100%; display: flex; flex-direction: column; }
   .wrap { max-width: 620px; margin: 0 auto; }
   h1 { font-size: 28px; text-align: center; margin: 0 0 8px 0; color: #5a4a5a; }
   h2 { font-size: 22px; margin: 20px 0 8px 0; color: #5a4a5a; }
@@ -21,40 +25,57 @@
   .note { font-size: 15px; color: #a08ba0; }
   .center { text-align: center; }
   #auth-msg, #dec-msg { font-size: 15px; min-height: 20px; }
-  .dec-statusbar { position: sticky; top: 0; z-index: 40; background: #ffffff; color: #5a4a5a; border: 2px solid #f3c6d8; border-radius: 16px; padding: 8px 10px; margin: 0 0 10px 0; font-size: 15px; }
-  .dec-statusbar span { display: inline-block; margin: 2px 10px 2px 0; vertical-align: middle; }
-  .dec-statusbar .dec-countdown { display: block; font-size: 13px; color: #a08ba0; margin: 2px 0 0 0; }
-  #dec-statusbar .team-logo { width: 28px; height: 28px; }
-  .dec-tabs { margin: 0 0 10px 0; }
-  .dec-tab { width: 18%; display: inline-block; font-size: 16px; padding: 10px 2px; margin: 0 0.5% 0 0; background: #ffffff; color: #5a4a5a; border: 2px solid #f3c6d8; border-radius: 16px; }
+  #dec-signedin { font-size: 14px; margin: 0 0 6px 0; }
+  #dec-box { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #dec-box.hidden { display: none; }
+  #dec-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #dec-main.hidden { display: none; }
+  #dec-result { font-size: 15px; margin: 0 0 6px 0; min-height: 0; }
+  #dec-result:empty { display: none; }
+  #dec-deliver-msg:empty, #dec-advent-msg:empty, #dec-gift-msg:empty { display: none; }
+  #dec-delivered-line { font-size: 15px; margin: 4px 0; }
+  #dec-delivered-line:empty { display: none; }
+  .dec-statusbar { background: #ffffff; color: #5a4a5a; border: 2px solid #f3c6d8; border-radius: 12px; padding: 6px 8px; margin: 0 0 8px 0; font-size: 13px; line-height: 1.4; }
+  .dec-statusbar span { display: inline-block; margin: 1px 8px 1px 0; vertical-align: middle; }
+  .dec-statusbar .dec-countdown { display: inline; font-size: 13px; color: #a08ba0; margin: 1px 0 0 0; }
+  #dec-statusbar .team-logo { width: 24px; height: 24px; }
+  #dec-sleigh-line { display: none; }
+  .dec-tabs { margin: 0 0 6px 0; }
+  .dec-tab { width: 18%; display: inline-block; font-size: 15px; padding: 8px 2px; margin: 0 0.5% 0 0; background: #ffffff; color: #5a4a5a; border: 2px solid #f3c6d8; border-radius: 12px; }
   .dec-tab.sel { background: #dbeafe; color: #33415e; border-color: #f3c6d8; }
-  .dec-row2 { border-bottom: 1px solid #f3c6d8; padding: 8px 0; overflow: hidden; font-size: 16px; }
-  .dec-row2 img { width: 36px; height: 36px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
-  .dec-row2 button { float: right; width: auto; font-size: 15px; padding: 8px 12px; margin: 0 0 0 8px; }
-  .dec-row2 .dec-sub { display: block; font-size: 14px; color: #a08ba0; margin-top: 2px; }
-  .dec-door { width: 21%; display: inline-block; margin: 4px 1%; padding: 14px 0; font-size: 20px; }
+  .dec-panel { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .dec-panel.hidden { display: none; }
+  .dec-panel h2 { font-size: 19px; margin: 2px 0; }
+  .dec-panel p { margin: 0 0 8px 0; font-size: 15px; }
+  .dec-row2 { border-bottom: 1px solid #f3c6d8; padding: 4px 0; overflow: hidden; font-size: 15px; }
+  .dec-row2 img { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
+  .dec-row2 button { display: inline-block; width: auto; font-size: 14px; padding: 4px 10px; margin: 0 0 0 8px; vertical-align: middle; }
+  .dec-row2 .dec-sub { display: block; font-size: 13px; line-height: 1.25; color: #a08ba0; margin-top: 1px; }
+  .dec-door { width: calc(20% - 8px); display: inline-block; margin: 3px; padding: 10px 0; font-size: 19px; }
   .dec-door.locked { background: #f3e8f0; border-color: #f3c6d8; color: #a08ba0; }
   .dec-door.opened { background: #ffffff; color: #5a4a5a; border-color: #f3c6d8; }
   .dec-door.xmas { background: #fbcfe8; color: #6b2d4d; border-color: #f3c6d8; }
-  #dec-wheel-box { text-align: center; margin: 14px 0; padding: 10px 6px; border: 2px solid #f3c6d8; border-radius: 16px; background: #ffffff; }
-  #dec-wheel-box h2 { margin: 4px 0; }
-  #dec-wheel-wrap { position: relative; width: 180px; height: 180px; margin: 10px auto; }
+  #dec-wheel-box { text-align: center; margin: 6px 0; padding: 6px; border: 2px solid #f3c6d8; border-radius: 16px; background: #ffffff; }
+  #dec-wheel-box h2 { margin: 2px 0; }
+  #dec-wheel-wrap { position: relative; width: 180px; height: 180px; margin: 6px auto; }
   #dec-wheel { width: 180px; height: 180px; border-radius: 50%; border: 4px solid #f3c6d8; box-sizing: border-box; position: relative; background: conic-gradient(from -22.5deg, #e74c3c 0deg 45deg, #f39c12 45deg 90deg, #f1c40f 90deg 135deg, #2ecc71 135deg 180deg, #3498db 180deg 225deg, #9b59b6 225deg 270deg, #e67e22 270deg 315deg, #e91e63 315deg 360deg); transition: transform 2.6s cubic-bezier(0.12, 0.8, 0.08, 1); }
   #dec-wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 22px; color: #c26a9a; z-index: 2; }
   .dec-wheel-label { position: absolute; font-size: 13px; font-weight: bold; color: #ffffff; text-shadow: 1px 1px 0 #000000, -1px 1px 0 #000000, 1px -1px 0 #000000, -1px -1px 0 #000000; transform: translate(-50%, -50%); }
-  #dec-wheel-msg { min-height: 1.6em; font-size: 15px; text-align: center; margin: 8px 0; }
-  .dec-row { border-bottom: 1px solid #f3c6d8; padding: 6px 0; font-size: 16px; }
-  .dec-row img { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
+  #dec-wheel-msg { min-height: 1.6em; font-size: 15px; text-align: center; margin: 6px 0; }
+  .dec-row { border-bottom: 1px solid #f3c6d8; padding: 3px 0; font-size: 15px; }
+  .dec-row img { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
   .dec-row.me { background: #dbeafe; color: #33415e; }
   .team-logo { width: 56px; height: 56px; image-rendering: pixelated; vertical-align: middle; margin: 2px; }
+  .dec-shop-cell { display: inline-block; width: calc(50% - 8px); box-sizing: border-box; margin: 0 4px 6px 4px; border: 2px solid #f3c6d8; border-radius: 12px; background: #ffffff; padding: 4px 8px; font-size: 14px; vertical-align: top; overflow: hidden; }
+  .dec-shop-cell button { float: right; width: auto; margin: 0 0 0 6px; font-size: 14px; padding: 5px 8px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Beta: December Event</h1>
-  <p class="center"><a href="index.html">back to beta home</a> &middot; <a href="feedback.html">leave feedback</a></p>
-  <p class="note center">Santa's Workshop + Advent Calendar — test it here before it goes live. This uses your real Readium account and real candy canes.</p>
-  <p class="note center">TEST PAGE: craft toys from parts, then deliver them by sleigh! The advent doors open one at a time, in order — open door 1, then door 2, and so on, up to the Christmas door.</p>
+  <h1 class="dec-page-head">Beta: December Event</h1>
+  <p class="center dec-page-head"><a href="index.html">back to beta home</a> &middot; <a href="feedback.html">leave feedback</a></p>
+  <p class="note center dec-page-head">Santa's Workshop + Advent Calendar — test it here before it goes live. This uses your real Readium account and real candy canes.</p>
+  <p class="note center dec-page-head">TEST PAGE: craft toys from parts, then deliver them by sleigh! The advent doors open one at a time, in order — open door 1, then door 2, and so on, up to the Christmas door.</p>
 
   <div id="auth-box">
     <h2>sign in to test the december event</h2>
@@ -83,14 +104,13 @@
   </div>
 
   <div id="dec-box" class="hidden">
-    <p>signed in as <b><span id="dec-user"></span></b> <button id="dec-signout" class="secondary mini">sign out</button></p>
+    <p id="dec-signedin">signed in as <b><span id="dec-user"></span></b> <button id="dec-signout" class="secondary mini">sign out</button></p>
     <div id="dec-statusbar" class="dec-statusbar">
       <span><b><span id="dec-candy-line">0</span></b> candy canes</span>
-      <span id="dec-parts-line"></span>
-      <span id="dec-team-line"></span>
-      <span id="dec-sleigh-line"></span>
-      <span id="dec-delivered-line"></span>
       <span id="dec-countdown" class="dec-countdown">loading...</span>
+      <span id="dec-team-line"></span>
+      <span id="dec-parts-line"></span>
+      <span id="dec-sleigh-line"></span>
     </div>
 
     <div id="dec-join">
@@ -116,17 +136,16 @@
 
       <div id="dec-panel-sleigh" class="dec-panel">
         <h2>sleigh delivery</h2>
-        <p>each house wants a toy. tap "deliver" on a house to drop off the toy it wants and earn candy canes for your team!</p>
+        <p>deliver toys to earn candy canes!</p>
         <div id="dec-houses"></div>
+        <p id="dec-delivered-line"></p>
         <p id="dec-deliver-msg"></p>
       </div>
 
       <div id="dec-panel-workshop" class="dec-panel hidden">
         <h2>santa's workshop — craft toys</h2>
-        <p>earn parts from advent doors, the wheel and gifts. craft a toy at its station, then deliver it by sleigh! nothing here makes itself — you build every toy.</p>
         <div id="dec-workshop"></div>
-        <h2>parts shop</h2>
-        <p>short a part? buy one for 50 candy canes.</p>
+        <h2>parts shop · 50 candy canes each</h2>
         <div id="dec-partshop"></div>
       </div>
 
@@ -144,7 +163,7 @@
       <div id="dec-panel-wheel" class="dec-panel hidden">
         <div id="dec-wheel-box">
           <h2>spin the wheel!</h2>
-          <p id="dec-wheel-streak">your streak: 0 days — spin today to start one!</p>
+          <p id="dec-wheel-streak">no streak yet — spin today to start one!</p>
           <div id="dec-wheel-wrap">
             <div id="dec-wheel"></div>
             <div id="dec-wheel-pointer">&#9660;</div>
@@ -161,7 +180,7 @@
           <button id="dec-tab-top" class="mini secondary">top elves</button>
         </p>
         <div id="dec-board-list"></div>
-        <p class="center"><a class="btn" href="feedback.html" style="display:block; box-sizing:border-box; font-size:18px; padding:10px 16px; background:#fbcfe8; color:#6b2d4d; text-decoration:none; text-align:center; border:2px solid #f3c6d8; margin:6px 0;">leave feedback on the december event</a></p>
+        <p class="center"><a class="btn" href="feedback.html" style="display:block; box-sizing:border-box; font-size:15px; padding:8px 12px; background:#fbcfe8; color:#6b2d4d; text-decoration:none; text-align:center; border:2px solid #f3c6d8; margin:6px 0;">leave feedback</a></p>
       </div>
     </div>
   </div>
@@ -252,6 +271,15 @@ function decRecipeHaveText(toy) {
   }
   return parts.join(" + ");
 }
+function decHaveShort(toy) {
+  var hs = [];
+  for (var p in toy.recipe) { if (toy.recipe.hasOwnProperty(p)) { hs.push(myDecParts[p] || 0); } }
+  return hs.join(", ");
+}
+function decFirstMissing(toy) {
+  for (var p in toy.recipe) { if (toy.recipe.hasOwnProperty(p) && (myDecParts[p] || 0) < toy.recipe[p]) { return toy.recipe[p] + " " + p; } }
+  return "";
+}
 function decHasParts(toy) {
   for (var p in toy.recipe) { if (toy.recipe.hasOwnProperty(p) && (myDecParts[p] || 0) < toy.recipe[p]) { return false; } }
   return true;
@@ -273,9 +301,9 @@ function decTick() {
   var el = document.getElementById("dec-countdown");
   var now = Date.now();
   if (el) {
-    if (DEC_TEST_MODE) { el.textContent = "december event test — dec 1-31, advent doors open in order."; }
-    else if (now < DEC_START) { el.textContent = "the december event starts in " + decFmtLeft(DEC_START - now); }
-    else if (now >= DEC_END) { el.textContent = "event over! thanks for playing!"; }
+    if (DEC_TEST_MODE) { el.textContent = "test mode"; }
+    else if (now < DEC_START) { el.textContent = "starts in " + decFmtLeft(DEC_START - now); }
+    else if (now >= DEC_END) { el.textContent = "event over!"; }
     else { el.textContent = "event ends in " + decFmtLeft(DEC_END - now); }
   }
   var cl = document.getElementById("dec-candy-line");
@@ -307,7 +335,7 @@ function decAddCanes(amount) {
 function renderDecPartsLine() {
   var el = document.getElementById("dec-parts-line");
   if (el) {
-    el.textContent = "parts: wood " + (myDecParts.wood || 0) + " · fabric " + (myDecParts.fabric || 0) + " · paint " + (myDecParts.paint || 0) + " · wheels " + (myDecParts.wheels || 0);
+    el.textContent = "wood " + (myDecParts.wood || 0) + " · fabric " + (myDecParts.fabric || 0) + " · paint " + (myDecParts.paint || 0) + " · wheels " + (myDecParts.wheels || 0);
   }
   var sl = document.getElementById("dec-sleigh-line");
   if (sl) {
@@ -316,6 +344,7 @@ function renderDecPartsLine() {
   renderDecPartsShop();
 }
 function enterDec() {
+  document.body.classList.add("dec-live");
   startDecCountdown();
   var uid = myUid();
   var joinDiv = document.getElementById("dec-join");
@@ -361,13 +390,13 @@ function enterDec() {
     myDecTeam = null;
     joinDiv.className = "";
     document.getElementById("dec-main").className = "hidden";
-    decMsg("couldn't load your team — check your connection and come back.");
+    decMsg("couldn't load your team — try again.");
   });
   db.ref("decCandy/" + uid).transaction(function (c) {
     if (typeof c === "number") { return; }
     return 50;
   }, function (err, committed, snap) {
-    if (err) { decMsg("couldn't load your candy canes — check your connection and come back."); return; }
+    if (err) { decMsg("couldn't load candy canes — try again."); return; }
     myDecCanes = (snap && typeof snap.val() === "number") ? snap.val() : 0;
     var cl = document.getElementById("dec-candy-line");
     if (cl) { cl.textContent = myDecCanes; }
@@ -441,15 +470,7 @@ function showDecMain() {
 }
 function renderDecTeamLine() {
   var el = document.getElementById("dec-team-line");
-  el.innerHTML = "";
-  var im = document.createElement("img");
-  im.className = "team-logo";
-  im.src = DEC_ART.teams[myDecTeam];
-  im.alt = DEC_TEAM_NAMES[myDecTeam];
-  el.appendChild(im);
-  var sp = document.createElement("span");
-  sp.textContent = DEC_TEAM_NAMES[myDecTeam];
-  el.appendChild(sp);
+  el.textContent = DEC_TEAM_NAMES[myDecTeam].replace(/^the /, "");
 }
 
 /* ---------- workshop: craft toys from parts ---------- */
@@ -464,17 +485,17 @@ function renderDecWorkshop() {
       var toyIm = document.createElement("img");
       toyIm.className = "toy"; toyIm.src = DEC_ART.toys[toy.toyImg]; toyIm.alt = toy.name;
       var btn = document.createElement("button");
-      btn.textContent = decHasParts(toy) ? "craft a " + toy.name + "!" : "need " + decRecipeText(toy);
+      btn.textContent = decHasParts(toy) ? "craft!" : "need " + decFirstMissing(toy);
       btn.disabled = !decHasParts(toy);
       btn.onclick = function () { btn.disabled = true; craftDecToy(toy.key); };
       var nm = document.createElement("b");
-      nm.textContent = toy.name + " — at the " + toy.station + " · delivers for +" + toy.deliver + " candy canes";
+      nm.textContent = toy.name + " · +" + toy.deliver + ((myDecToys[toy.key] || 0) > 0 ? " ×" + (myDecToys[toy.key] || 0) : "");
       var sub = document.createElement("span");
       sub.className = "dec-sub";
-      sub.textContent = "needs: " + decRecipeHaveText(toy) + " · in your sleigh: " + (myDecToys[toy.key] || 0);
-      row.appendChild(btn);
+      sub.textContent = decRecipeText(toy) + " — have " + decHaveShort(toy);
       row.appendChild(toyIm);
       row.appendChild(nm);
+      row.appendChild(btn);
       row.appendChild(sub);
       box.appendChild(row);
     })(DEC_TOYS[i]);
@@ -483,11 +504,11 @@ function renderDecWorkshop() {
 function craftDecToy(key) {
   var toy = decToyByKey(key);
   var uid = myUid();
-  if (!toy || !uid) { decMsg("hmm, that didn't work — try leaving the event screen and coming back."); renderDecWorkshop(); return; }
+  if (!toy || !uid) { decMsg("hmm, that didn't work — try again."); renderDecWorkshop(); return; }
   if (decBusy) { renderDecWorkshop(); return; }
-  if (!myDecTeam) { decMsg("join a team first — tap 'sort me onto a team!'"); renderDecWorkshop(); return; }
-  if (!decLive()) { decMsg("the december event isn't running right now."); renderDecWorkshop(); return; }
-  if (!decHasParts(toy)) { decMsg("not enough parts — you need " + decRecipeText(toy) + "."); renderDecWorkshop(); return; }
+  if (!myDecTeam) { decMsg("join a team first!"); renderDecWorkshop(); return; }
+  if (!decLive()) { decMsg("the event isn't running right now."); renderDecWorkshop(); return; }
+  if (!decHasParts(toy)) { decMsg("not enough parts — check the recipe!"); renderDecWorkshop(); return; }
   decBusy = true;
   // show it right away: parts drop and the toy appears in your sleigh the
   // instant you tap, then the server confirms it. if it fails we roll back.
@@ -499,27 +520,41 @@ function craftDecToy(key) {
   renderDecWorkshop();
   renderDecDelivery();
   decMsg("crafting a " + toy.name + "...");
-  // atomic increments: parts go down and the toy goes up on the server,
-  // so rapid taps can never overwrite each other and lose parts or toys
-  var up = {};
-  for (var p in toy.recipe) {
-    if (toy.recipe.hasOwnProperty(p)) { up["parts/" + p] = firebase.database.ServerValue.increment(-toy.recipe[p]); }
-  }
-  up["toys/" + key] = firebase.database.ServerValue.increment(1);
-  db.ref("decStations/" + uid).update(up, function (err) {
+  // one atomic transaction: the server only crafts if the parts are
+  // really there, so two tabs (or two fast taps) can never spend the
+  // same parts twice and drive the count below zero.
+  db.ref("decStations/" + uid).transaction(function (cur) {
+    cur = cur || {};
+    var parts = cur.parts || {};
+    for (var p in toy.recipe) {
+      if (toy.recipe.hasOwnProperty(p) && (parts[p] || 0) < toy.recipe[p]) { return; }
+    }
+    var next = {};
+    for (var k in cur) { if (cur.hasOwnProperty(k)) { next[k] = cur[k]; } }
+    var np = {};
+    for (var p2 in parts) { if (parts.hasOwnProperty(p2)) { np[p2] = parts[p2]; } }
+    for (var p3 in toy.recipe) { if (toy.recipe.hasOwnProperty(p3)) { np[p3] = (np[p3] || 0) - toy.recipe[p3]; } }
+    next.parts = np;
+    var nt = {};
+    var toys0 = cur.toys || {};
+    for (var t in toys0) { if (toys0.hasOwnProperty(t)) { nt[t] = toys0[t]; } }
+    nt[key] = (nt[key] || 0) + 1;
+    next.toys = nt;
+    return next;
+  }, function (err, committed) {
     decBusy = false;
-    if (err) {
-      for (var p3 in toy.recipe) {
-        if (toy.recipe.hasOwnProperty(p3)) { myDecParts[p3] = (myDecParts[p3] || 0) + toy.recipe[p3]; }
+    if (err || !committed) {
+      for (var p4 in toy.recipe) {
+        if (toy.recipe.hasOwnProperty(p4)) { myDecParts[p4] = (myDecParts[p4] || 0) + toy.recipe[p4]; }
       }
       myDecToys[key] = Math.max(0, (myDecToys[key] || 0) - 1);
-      decMsg("couldn't craft that — try again.");
+      decMsg(err ? "couldn't craft that — try again." : "not enough parts — check the recipe!");
       renderDecPartsLine();
       renderDecWorkshop();
       renderDecDelivery();
       return;
     }
-    decMsg("you crafted a " + toy.name + "! it's in your sleigh — go deliver it!");
+    decMsg(toy.name + " crafted — go deliver it!");
     renderDecPartsLine();
     renderDecWorkshop();
     renderDecDelivery();
@@ -531,17 +566,19 @@ function renderDecPartsShop() {
   box.innerHTML = "";
   for (var i = 0; i < DEC_PARTS.length; i++) {
     (function (part) {
-      var row = document.createElement("div");
-      row.className = "dec-row";
+      var cell = document.createElement("div");
+      cell.className = "dec-shop-cell";
       var have = myDecParts[part] || 0;
-      row.textContent = part + " — you have " + have + " ";
+      var nm = document.createElement("span");
+      nm.textContent = part + " · " + have;
       var btn = document.createElement("button");
       btn.className = "mini";
-      btn.textContent = "buy 1 " + part + " — 50 candy canes";
+      btn.textContent = "buy · 50";
       btn.disabled = (myDecCanes < 50);
       btn.onclick = function () { btn.disabled = true; buyDecPart(part); };
-      row.appendChild(btn);
-      box.appendChild(row);
+      cell.appendChild(nm);
+      cell.appendChild(btn);
+      box.appendChild(cell);
     })(DEC_PARTS[i]);
   }
 }
@@ -549,8 +586,8 @@ function buyDecPart(part) {
   var uid = myUid();
   if (!uid) { renderDecPartsShop(); return; }
   if (decBusy) { renderDecPartsShop(); return; }
-  if (!myDecTeam) { decMsg("join a team first — tap 'sort me onto a team!'"); renderDecPartsShop(); return; }
-  if (!decLive()) { decMsg("the december event isn't running right now."); renderDecPartsShop(); return; }
+  if (!myDecTeam) { decMsg("join a team first!"); renderDecPartsShop(); return; }
+  if (!decLive()) { decMsg("the event isn't running right now."); renderDecPartsShop(); return; }
   if ((myDecCanes || 0) < 50) { decMsg("not enough candy canes! you have " + (myDecCanes || 0) + "."); renderDecPartsShop(); return; }
   decBusy = true;
   // show it right away: the part count and candy canes update the instant
@@ -607,7 +644,7 @@ function buyDecPart(part) {
         });
         decBusy = false;
         myDecParts[part] = Math.max(0, (myDecParts[part] || 0) - 1);
-        decMsg("couldn't save the part — your 50 candy canes were refunded. try again.");
+        decMsg("part not saved — refunded. try again.");
         renderDecPartsLine();
         renderDecWorkshop();
         return;
@@ -641,17 +678,17 @@ function renderDecDelivery() {
         im.className = "toy"; im.src = DEC_ART.toys[want.toyImg]; im.alt = want.name;
         var have = (myDecToys[wantKey] || 0);
         var btn = document.createElement("button");
-        btn.textContent = have > 0 ? "deliver a " + want.name + "!" : "you need a " + want.name;
+        btn.textContent = have > 0 ? "deliver!" : "need 1";
         btn.disabled = have <= 0;
         btn.onclick = function () { btn.disabled = true; deliverDecToy(idx); };
         var nm = document.createElement("b");
-        nm.textContent = "house " + (idx + 1) + " wants a " + want.name + " (+" + want.deliver + " candy canes)";
+        nm.textContent = "house " + (idx + 1) + " · " + want.name + " · +" + want.deliver;
         var sub = document.createElement("span");
         sub.className = "dec-sub";
-        sub.textContent = "you have " + have + " in your sleigh";
-        row.appendChild(btn);
+        sub.textContent = have > 0 ? ("sleigh: " + have) : "sleigh: 0 — craft one in the workshop";
         row.appendChild(im);
         row.appendChild(nm);
+        row.appendChild(btn);
         row.appendChild(sub);
       } else {
         var p2 = document.createElement("p");
@@ -668,14 +705,14 @@ function deliverDecToy(idx) {
   var uid = myUid();
   if (!uid) { renderDecDelivery(); return; }
   if (decBusy) { renderDecDelivery(); return; }
-  if (!myDecTeam) { decMsg("join a team first — tap 'sort me onto a team!'"); renderDecDelivery(); return; }
-  if (!decLive()) { decMsg("the december event isn't running right now."); renderDecDelivery(); return; }
+  if (!myDecTeam) { decMsg("join a team first!"); renderDecDelivery(); return; }
+  if (!decLive()) { decMsg("the event isn't running right now."); renderDecDelivery(); return; }
   var houses = myDecHouses || [];
   var wantKey = houses[idx];
   var want = decToyByKey(wantKey);
   if (!want) { renderDecDelivery(); return; }
   if ((myDecToys[wantKey] || 0) <= 0) {
-    decMsg("you need a " + want.name + " — craft one in the workshop!");
+    decMsg("need 1 " + want.name + " — craft it!");
     renderDecDelivery();
     return;
   }
@@ -692,29 +729,38 @@ function deliverDecToy(idx) {
   renderDecPartsLine();
   renderDecWorkshop();
   renderDecDelivery();
-  // atomic increments: the toy goes down and delivered goes up on the
-  // server, so rapid taps can never overwrite each other and lose a toy
-  var up = {};
-  up["toys/" + wantKey] = firebase.database.ServerValue.increment(-1);
-  up["delivered"] = firebase.database.ServerValue.increment(1);
-  up["house" + idx] = newToy;
-  db.ref("decStations/" + uid).update(up, function (err) {
+  // one atomic transaction: the server only delivers if the toy is
+  // really in your sleigh, so two tabs can never deliver the same toy twice.
+  db.ref("decStations/" + uid).transaction(function (cur) {
+    cur = cur || {};
+    var toys = cur.toys || {};
+    if ((toys[wantKey] || 0) <= 0) { return; }
+    var next = {};
+    for (var k in cur) { if (cur.hasOwnProperty(k)) { next[k] = cur[k]; } }
+    var nt = {};
+    for (var t in toys) { if (toys.hasOwnProperty(t)) { nt[t] = toys[t]; } }
+    nt[wantKey] = (nt[wantKey] || 0) - 1;
+    next.toys = nt;
+    next.delivered = (typeof cur.delivered === "number" ? cur.delivered : 0) + 1;
+    next["house" + idx] = newToy;
+    return next;
+  }, function (err, committed) {
     decBusy = false;
-    if (err) {
+    if (err || !committed) {
       myDecToys[wantKey] = (myDecToys[wantKey] || 0) + 1;
       myDecDelivered = Math.max(0, (myDecDelivered || 0) - 1);
       myDecHouses[idx] = wantKey;
       myDecCanes = (myDecCanes || 0) - want.deliver;
       var clE = document.getElementById("dec-candy-line");
       if (clE) { clE.textContent = myDecCanes; }
-      decMsg("couldn't deliver that — try again.");
+      decMsg(err ? "couldn't deliver that — try again." : "need 1 " + want.name + " — craft it!");
       renderDecPartsLine();
       renderDecWorkshop();
       renderDecDelivery();
       return;
     }
     decAddCanes(want.deliver);
-    var m = "delivered a " + want.name + " to house " + (idx + 1) + "! +" + want.deliver + " candy canes!";
+    var m = "house " + (idx + 1) + " got a " + want.name + "! +" + want.deliver;
     decMsg(m);
     var dm = document.getElementById("dec-deliver-msg");
     if (dm) { dm.textContent = m; }
@@ -751,8 +797,8 @@ function renderDecAdvent() {
   if (!box || !note) { return; }
   box.innerHTML = "";
   decDoorEls = {};
-  if (DEC_TEST_MODE) { note.textContent = "test mode: open the doors in order — door 1, then door 2, all the way to Christmas! each door also gives you toy parts."; }
-  else { note.textContent = "one door opens each day, dec 1-24 — and a big prize on christmas day! each door also gives you toy parts."; }
+  if (DEC_TEST_MODE) { note.textContent = "test mode: open the doors in order!"; }
+  else { note.textContent = "one door a day — big prize on christmas day!"; }
   for (var n = 1; n <= 25; n++) {
     (function (num) {
       var b = document.createElement("button");
@@ -781,7 +827,7 @@ function decClaimDoor(n) {
   var uid = myUid();
   if (!uid || !myDecTeam) { return; }
   if (!decDoorOpen(n) || decDoorClaimed(n)) { return; }
-  if (!decLive()) { decMsg("the december event isn't running right now."); return; }
+  if (!decLive()) { decMsg("the event isn't running right now."); return; }
   if (decBusy) { return; }
   decBusy = true;
   var r = decAdventReward(n);
@@ -789,25 +835,38 @@ function decClaimDoor(n) {
   for (var i = 0; i < r.parts; i++) { gotParts.push(decRandomPart()); }
   var counts = {};
   for (var k = 0; k < gotParts.length; k++) { counts[gotParts[k]] = (counts[gotParts[k]] || 0) + 1; }
-  var up = {};
-  up["advent" + n] = decDayStr(new Date());
-  // atomic increments: parts add up on the server no matter how fast
-  // doors are opened, so rapid taps can never overwrite and lose parts
-  for (var cp in counts) {
-    if (counts.hasOwnProperty(cp)) { up["parts/" + cp] = firebase.database.ServerValue.increment(counts[cp]); }
-  }
-  db.ref("decStations/" + uid).update(up, function (err) {
+  var dayStr = decDayStr(new Date());
+  // one atomic transaction: the server only opens the door if it is still
+  // unopened, so two tabs (or a slow retry) can never claim the same door
+  // twice and pay the reward twice.
+  db.ref("decStations/" + uid).transaction(function (cur) {
+    cur = cur || {};
+    if (cur["advent" + n]) { return; }
+    var next = {};
+    for (var k in cur) { if (cur.hasOwnProperty(k)) { next[k] = cur[k]; } }
+    next["advent" + n] = dayStr;
+    var np = {};
+    var parts0 = cur.parts || {};
+    for (var p in parts0) { if (parts0.hasOwnProperty(p)) { np[p] = parts0[p]; } }
+    for (var cp in counts) {
+      if (counts.hasOwnProperty(cp)) { np[cp] = (np[cp] || 0) + counts[cp]; }
+    }
+    next.parts = np;
+    return next;
+  }, function (err, committed) {
     decBusy = false;
     if (err) { decMsg("couldn't open that door — try again."); renderDecAdvent(); return; }
+    if (!committed) { decMsg("that door is already open!"); renderDecAdvent(); return; }
     myDecStations = myDecStations || {};
-    myDecStations["advent" + n] = up["advent" + n];
+    myDecStations["advent" + n] = dayStr;
     for (var cp2 in counts) {
       if (counts.hasOwnProperty(cp2)) { myDecParts[cp2] = (myDecParts[cp2] || 0) + counts[cp2]; }
     }
     decAddCanes(r.canes);
     decGrantXp(r.xp);
-    var m = "door " + n + " opened: +" + r.canes + " candy canes, +" + r.xp + " xp, +" + gotParts.join(" + ") + "!";
-    if (n === 25) { m += " merry christmas!"; }
+    var partBits = [];
+    for (var cp in counts) { if (counts.hasOwnProperty(cp)) { partBits.push(counts[cp] + " " + cp); } }
+    var m = "door " + n + ": +" + r.canes + ", +" + r.xp + " xp, +" + partBits.join(" + ") + "!";
     var am = document.getElementById("dec-advent-msg");
     if (am) { am.textContent = m; }
     decMsg(m);
@@ -846,9 +905,9 @@ function renderDecWheel() {
   var streakEl = document.getElementById("dec-wheel-streak");
   if (streakEl) {
     if (myDecSpinStreak > 0) {
-      streakEl.textContent = "your streak: " + myDecSpinStreak + " day" + (myDecSpinStreak === 1 ? "" : "s") + " — spin every day to keep it going!";
+      streakEl.textContent = "streak: " + myDecSpinStreak + " day" + (myDecSpinStreak === 1 ? "" : "s") + " — spin daily to keep it!";
     } else {
-      streakEl.textContent = "your streak: 0 days — spin today to start one!";
+      streakEl.textContent = "no streak yet — spin today to start one!";
     }
   }
   if (btn) {
@@ -864,45 +923,65 @@ function spinDecWheel() {
   if (decSpinning) { return; }
   if (!decLive()) { decMsg("the december event is over!"); return; }
   var today = decDayStr(new Date());
-  if (myDecLastSpin === today) { decMsg("you already spun today — come back tomorrow!"); renderDecWheel(); return; }
+  if (myDecLastSpin === today) { decMsg("already spun today — come back tomorrow!"); renderDecWheel(); return; }
   var win = Math.floor(Math.random() * DEC_WHEEL_PRIZES.length);
   var prize = DEC_WHEEL_PRIZES[win];
   var yesterday = decDayStr(new Date(Date.now() - 86400000));
-  var newStreak = (myDecLastSpin === yesterday) ? (myDecSpinStreak + 1) : 1;
-  var bonus = (newStreak % 7 === 0) ? 500 : 0;
-  var total = prize + bonus;
   var part = decRandomPart();
-  var up = { lastSpin: today, spinStreak: newStreak };
-  // atomic increment so the part can never be lost to a rapid-tap overwrite
-  up["parts/" + part] = firebase.database.ServerValue.increment(1);
-  db.ref("decStations/" + uid).update(up);
-  myDecStations = myDecStations || {};
-  myDecStations.lastSpin = today;
-  myDecStations.spinStreak = newStreak;
-  myDecParts[part] = (myDecParts[part] || 0) + 1;
-  myDecLastSpin = today;
-  myDecSpinStreak = newStreak;
-  myDecSpinLoaded = true;
-  decAddCanes(total);
-  decSpinning = true;
-  renderDecWheel();
-  renderDecPartsLine();
-  renderDecWorkshop();
-  var wheel = document.getElementById("dec-wheel");
-  var cur = ((win * 45 + decWheelRot) % 360 + 360) % 360;
-  var delta = (360 - cur) % 360;
-  decWheelRot = decWheelRot + 1800 + delta;
-  if (wheel) { wheel.style.transform = "rotate(" + decWheelRot + "deg)"; }
-  var msgEl = document.getElementById("dec-wheel-msg");
-  if (msgEl) { msgEl.textContent = "spinning..."; }
-  setTimeout(function () {
-    decSpinning = false;
-    var msg = "you won +" + prize + " candy canes and 1 " + part + "!";
-    if (bonus > 0) { msg += " 7-day streak bonus: +500!"; }
-    if (msgEl) { msgEl.textContent = msg; }
-    decMsg(msg);
+  // one atomic transaction: the server only records the spin if today is
+  // still unspun, so a second tab (or a retry) can never win twice.
+  // The streak is computed from the server value, not stale local state.
+  db.ref("decStations/" + uid).transaction(function (cur) {
+    cur = cur || {};
+    if (cur.lastSpin === today) { return; }
+    var next = {};
+    for (var k in cur) { if (cur.hasOwnProperty(k)) { next[k] = cur[k]; } }
+    var prevStreak = (typeof cur.spinStreak === "number") ? cur.spinStreak : 0;
+    next.lastSpin = today;
+    next.spinStreak = (cur.lastSpin === yesterday) ? prevStreak + 1 : 1;
+    var np = {};
+    var parts0 = cur.parts || {};
+    for (var p in parts0) { if (parts0.hasOwnProperty(p)) { np[p] = parts0[p]; } }
+    np[part] = (np[part] || 0) + 1;
+    next.parts = np;
+    return next;
+  }, function (err, committed, snap) {
+    if (err || !committed) {
+      decMsg(err ? "couldn't spin — try again." : "already spun today — come back tomorrow!");
+      renderDecWheel();
+      return;
+    }
+    var sv = (snap && snap.val()) || {};
+    var newStreak = (typeof sv.spinStreak === "number") ? sv.spinStreak : 1;
+    var bonus = (newStreak % 7 === 0) ? 500 : 0;
+    var total = prize + bonus;
+    myDecStations = myDecStations || {};
+    myDecStations.lastSpin = today;
+    myDecStations.spinStreak = newStreak;
+    myDecParts[part] = (myDecParts[part] || 0) + 1;
+    myDecLastSpin = today;
+    myDecSpinStreak = newStreak;
+    myDecSpinLoaded = true;
+    decAddCanes(total);
+    decSpinning = true;
     renderDecWheel();
-  }, 2700);
+    renderDecPartsLine();
+    renderDecWorkshop();
+    var wheel = document.getElementById("dec-wheel");
+    var cur2 = ((win * 45 + decWheelRot) % 360 + 360) % 360;
+    var delta = (360 - cur2) % 360;
+    decWheelRot = decWheelRot + 1800 + delta;
+    if (wheel) { wheel.style.transform = "rotate(" + decWheelRot + "deg)"; }
+    var msgEl = document.getElementById("dec-wheel-msg");
+    if (msgEl) { msgEl.textContent = "spinning..."; }
+    setTimeout(function () {
+      decSpinning = false;
+      var msg = "you won +" + prize + " candy canes and 1 " + part + "!";
+      if (msgEl) { msgEl.textContent = msg + (bonus > 0 ? " +500 streak bonus!" : ""); }
+      decMsg(msg);
+      renderDecWheel();
+    }, 2700);
+  });
 }
 
 /* ---------- daily gift: +100 candy canes + 1 part, once a day ---------- */
@@ -915,7 +994,7 @@ function renderDecGift() {
   }
   var today = decDayStr(new Date());
   var claimed = (myDecLastGift === today);
-  btn.disabled = decSpinning || !decLive() || claimed;
+  btn.disabled = !decLive() || claimed;
   btn.textContent = claimed ? "gift claimed — come back tomorrow!" : "claim today's gift (+100)";
 }
 function claimDecGift() {
@@ -923,23 +1002,40 @@ function claimDecGift() {
   if (!uid || !myDecTeam) { return; }
   if (!decLive()) { decMsg("the december event is over!"); return; }
   var today = decDayStr(new Date());
-  if (myDecLastGift === today) { decMsg("you already claimed today's gift — come back tomorrow!"); renderDecGift(); return; }
+  if (myDecLastGift === today) { decMsg("already claimed — come back tomorrow!"); renderDecGift(); return; }
   var part = decRandomPart();
-  var up = { lastGift: today };
-  // atomic increment so the part can never be lost to a rapid-tap overwrite
-  up["parts/" + part] = firebase.database.ServerValue.increment(1);
-  db.ref("decStations/" + uid).update(up);
-  myDecStations = myDecStations || {};
-  myDecStations.lastGift = today;
-  myDecParts[part] = (myDecParts[part] || 0) + 1;
-  myDecLastGift = today;
-  decAddCanes(100);
-  var gm = document.getElementById("dec-gift-msg");
-  if (gm) { gm.textContent = "you got +100 candy canes and 1 " + part + "! come back tomorrow for another gift."; }
-  decMsg("daily gift claimed: +100 candy canes and 1 " + part + "!");
-  renderDecPartsLine();
-  renderDecWorkshop();
-  renderDecGift();
+  // one atomic transaction: the server only records the gift if today is
+  // still unclaimed, so a second tab can never claim it twice.
+  db.ref("decStations/" + uid).transaction(function (cur) {
+    cur = cur || {};
+    if (cur.lastGift === today) { return; }
+    var next = {};
+    for (var k in cur) { if (cur.hasOwnProperty(k)) { next[k] = cur[k]; } }
+    next.lastGift = today;
+    var np = {};
+    var parts0 = cur.parts || {};
+    for (var p in parts0) { if (parts0.hasOwnProperty(p)) { np[p] = parts0[p]; } }
+    np[part] = (np[part] || 0) + 1;
+    next.parts = np;
+    return next;
+  }, function (err, committed) {
+    if (err || !committed) {
+      decMsg(err ? "couldn't claim the gift — try again." : "already claimed — come back tomorrow!");
+      renderDecGift();
+      return;
+    }
+    myDecStations = myDecStations || {};
+    myDecStations.lastGift = today;
+    myDecParts[part] = (myDecParts[part] || 0) + 1;
+    myDecLastGift = today;
+    decAddCanes(100);
+    var gm = document.getElementById("dec-gift-msg");
+    if (gm) { gm.textContent = "got +100 candy canes and 1 " + part + "!"; }
+    decMsg("gift claimed: +100 candy canes, +1 " + part + "!");
+    renderDecPartsLine();
+    renderDecWorkshop();
+    renderDecGift();
+  });
 }
 
 /* ---------- leaderboard: teams + top elves ---------- */
@@ -948,8 +1044,8 @@ function loadDecBoard() {
   if (!list) { return; }
   var bt = document.getElementById("dec-tab-teams");
   var bp = document.getElementById("dec-tab-top");
-  if (bt) { bt.className = "mini secondary" + (decTab === "teams" ? " sel" : ""); bt.style.background = (decTab === "teams") ? "#dbeafe" : "#ffffff"; bt.style.color = (decTab === "teams") ? "#33415e" : "#5a4a5a"; }
-  if (bp) { bp.className = "mini secondary" + (decTab === "top" ? " sel" : ""); bp.style.background = (decTab === "top") ? "#dbeafe" : "#ffffff"; bp.style.color = (decTab === "top") ? "#33415e" : "#5a4a5a"; }
+  if (bt) { bt.className = "mini secondary" + (decTab === "teams" ? " sel" : ""); bt.style.background = (decTab === "teams") ? "#111111" : "#ffffff"; bt.style.color = (decTab === "teams") ? "#ffffff" : "#111111"; }
+  if (bp) { bp.className = "mini secondary" + (decTab === "top" ? " sel" : ""); bp.style.background = (decTab === "top") ? "#111111" : "#ffffff"; bp.style.color = (decTab === "top") ? "#ffffff" : "#111111"; }
   list.innerHTML = "<p>loading...</p>";
   if (decTab === "teams") {
     db.ref("decTeamCandy").once("value", function (snap) {
@@ -977,7 +1073,7 @@ function loadDecBoard() {
       }
     });
   } else {
-    db.ref("decCandy").once("value", function (snap) {
+    db.ref("decCandy").orderByValue().limitToLast(10).once("value", function (snap) {
       var v = snap.val() || {};
       var rows = [];
       for (var uid in v) {
@@ -985,7 +1081,7 @@ function loadDecBoard() {
         if (typeof v[uid] === "number" && v[uid] > 0) { rows.push({ uid: uid, canes: v[uid] }); }
       }
       rows.sort(function (a, b) { return b.canes - a.canes; });
-      rows = rows.slice(0, 20);
+      rows = rows.slice(0, 10);
       list.innerHTML = "";
       if (!rows.length) { list.innerHTML = "<p>nobody has candy canes yet — craft a toy and deliver it!</p>"; return; }
       var me = myUid();
@@ -1193,6 +1289,9 @@ auth.onAuthStateChanged(function (user) {
     myDecParts = { wood: 0, fabric: 0, paint: 0, wheels: 0 };
     myDecToys = { teddy: 0, train: 0, doll: 0, blocks: 0, robot: 0 };
     myDecDelivered = 0; myDecHouses = null;
+    myDecLastSpin = ""; myDecSpinStreak = 0; myDecSpinLoaded = false; myDecLastGift = "";
+    decBusy = false; decSpinning = false; decWheelRot = 0;
+    document.body.classList.remove("dec-live");
     if (user && user.isAnonymous) {
       document.getElementById("auth-msg").textContent = "That is a guest sign-in. Sign in with your Readium account to test the december event.";
     }
