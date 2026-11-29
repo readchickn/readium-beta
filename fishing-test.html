@@ -18,28 +18,43 @@
   button.secondary { background: #ffffff; color: #111111; }
   button.mini { width: auto; font-size: 14px; padding: 5px 10px; margin: 6px 6px 0 0; border-width: 2px; }
   button.mini.sel { background: #111111; color: #ffffff; }
+  button.mini.locked { background: #eeeeee; color: #999999; border-color: #bbbbbb; cursor: default; }
   a { color: #111111; }
   .note { font-size: 15px; color: #555555; }
   .center { text-align: center; }
   #auth-msg, #paywall-msg { font-size: 15px; min-height: 20px; }
   #water { border: 3px solid #111111; padding: 14px 10px; margin: 10px 0; }
   #water-state { font-size: 20px; margin: 0 0 8px 0; }
-  #water-fish { font-size: 28px; margin: 0 0 8px 0; letter-spacing: 2px; }
+  #water-fish { margin: 0 0 8px 0; }
+  #water-fish img { width: 72px; height: 72px; }
   #water-tension, #water-dist { font-size: 16px; margin: 4px 0; }
   .bar { font-size: 18px; letter-spacing: 1px; }
   #fish-msg { min-height: 22px; font-size: 16px; }
   .coll-row { border-bottom: 1px solid #cccccc; padding: 6px 0; font-size: 16px; }
   .coll-row b { display: inline-block; min-width: 130px; }
+  .mkt-row { border: 3px solid #111111; padding: 10px; margin: 10px 0; }
+  .mkt-row h3 { margin: 0 0 4px 0; font-size: 18px; }
+  .mkt-row p { margin: 4px 0; font-size: 15px; }
+  .mkt-row .price { font-size: 20px; font-weight: bold; }
+  .mkt-row button.mini { margin: 4px 4px 0 0; }
+  #fish-log { font-size: 15px; }
+  #fish-log p { margin: 4px 0; }
+  /* upgrades popup — same shape as the profile/bio popup on the main site */
+  #fish-upg-pop { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 100; }
+  #fish-upg-backdrop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+  #fish-upg-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 540px; max-height: 90vh; overflow-y: auto; background: #ffffff; border: 3px solid #111111; padding: 16px; box-sizing: border-box; }
+  #fish-upg-card h2 { margin: 0 0 8px 0; }
+  #fish-upg-close { position: absolute; top: 8px; right: 8px; width: auto; padding: 4px 12px; font-size: 20px; margin: 0; }
   .upg-row { border: 3px solid #111111; padding: 10px; margin: 10px 0; }
   .upg-row h3 { margin: 0 0 4px 0; font-size: 18px; }
-  .upg-row p { margin: 0; font-size: 15px; }
+  .upg-row p { margin: 4px 0; font-size: 15px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Beta: Fishing</h1>
   <p class="center"><a href="index.html">back to beta home</a> &middot; <a href="feedback.html">leave feedback</a></p>
-  <p class="note center">Beta test — cast a line, wait for a bite, reel it in without snapping the line. Bait is free, but you have to wait a few seconds between casts. Your catches save on this device only for now.</p>
+  <p class="note center">Beta test — cast a line, wait for a bite, reel it in without snapping the line. Bait is free, but you have to wait a few seconds between casts. Sell your catch at the market to earn coins, spend coins on ads and rod upgrades. New spots unlock as you catch more fish. Your catches save on this device only for now.</p>
 
   <div id="auth-box">
     <h2>sign in to test fishing</h2>
@@ -74,10 +89,11 @@
       <button id="spot-river" class="mini secondary">river</button>
       <button id="spot-ocean" class="mini secondary">ocean</button>
     </p>
-    <p class="center">total catches: <b><span id="fish-total">0</span></b> &middot; points: <b><span id="fish-points">0</span></b></p>
+    <p id="spot-note" class="note center"></p>
+    <p class="center">total catches: <b><span id="fish-total">0</span></b> &middot; points: <b><span id="fish-points">0</span></b> &middot; coins: <b><span id="fish-coins">0</span></b></p>
     <div id="water">
       <p id="water-state" class="center">cast your line!</p>
-      <p id="water-fish" class="center">&gt;&lt;((('&gt;</p>
+      <p id="water-fish" class="center"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAwFBMVEVHcExUrO5VrO5VrO5Uq+1VrO5VrO5HmddVrO5VrO48icNVrO5VrO47iMM7iMNVrO5SqepVrO47iMM7iMMGDBE7icQ5c59VrO47iMMAAAA7iMNVrO47iMM7iMM7iMMAAAA7iMMAAAA7iMM7iMM7icRVrO4iZpkAAABPouI/i8VRqOk6dqRGltILFh5Ln95Tquslap4+jck0frcob6QVKzwveK4pUnIsc6kwYYYQIC0bNko7iMNCkc5ImtlAj8tDk9CGe+orAAAAJXRSTlMA74DfYM8Q7zAgYJ+/EIBwr0DPMN9wv1CPQK+PIJ9QWO+PQL/fQmvHTwAAAqtJREFUeNrtl9uCmjAQhsFlrboLKtbWumitEkREPKx76oC+/1s1wNoh5lCUm1743aqfM38mIWg3bty48X/jWJbV6lX3tCaQMew7lTy93JO7xhVEMyjitq5uDM5wxxULQmbXZOWAgEm/YmfI0LxUNAIx7qVzZQMc4jhJkmMcs+1NL9HUjSggSOAnB1QJBmE8dMHmAzQ6hGcdHWWmsQsZtslq7oiEdbKFDCYncwgnLA3pokaEH2c5FUw9uzBomM0TQRQq2xTtSBTV70kJfBr8QODB8Bo6KUeygKnAM0JPWdZHl/fYbF/L1Xy+Wv67Pzo1pg0IruVj7plnFE0xhIRHb2hDEDXWJhmrXLTCX4DneSIT6QCD89mYnlc8/wS//0JFz6Kc1pGooAciE4FHiYmIiE+oSYistWDDlYSfLc6XrEYofNhYUkTUNZ22Pu4wXH6mJCAKE0bdICp22BtPwnTWVopCjxLIhnxb7Ey96YNUlBAJETvVSjycSQG0JFcrJ3rBtAUcAYYn0Xe9gigsnrFNZU3PVLQlMg6pCGn5cpEybB8yEfL1XToqONoC4vywRn7N96FkWahnoyoIJkXRT7rFXomINyraEeW27WnIjznlYyH4T0+e9foAGYOzioRF7VKRL5uhHBc9xrd9btrjb3Dz72QjdGL6dyTTHpavH9S0YjMH+eKH3EmL+z98/71nH0ZpQW+yfBDnNNpExkZyZOvowZJUJ0m8ESbUqdvA4OCD9gL0tqaZE4DrriLIYxMf/YIr4VPZcgz+Ds1ev7r3ZTS1OvsChSZHcoFUa8QXJKT7oNAEX3IN4th83njJ7ujCAYxi3J2IJagI6bY7d4zET2LI4F+2nBFmJKbRNWophuEWEjU1XtWfAbgD/EROy2bqr0JvYGOiFTGnfcuyppqcP55otnnMCEaBAAAAAElFTkSuQmCC" alt="fish"></p>
       <p id="water-tension" class="center hidden"></p>
       <p id="water-dist" class="center hidden"></p>
     </div>
@@ -90,10 +106,21 @@
     <p id="fish-msg" class="center"></p>
     <p class="center">
       <button id="fish-coll-btn" class="secondary mini">collection</button>
-      <button id="fish-upg-btn" class="secondary mini">rod upgrades</button>
+      <button id="fish-mkt-btn" class="secondary mini">market</button>
+      <button id="fish-upg-btn" class="secondary mini">upgrades</button>
     </p>
     <div id="fish-coll" class="hidden"></div>
-    <div id="fish-upg" class="hidden"></div>
+    <div id="fish-mkt" class="hidden"></div>
+  </div>
+</div>
+
+<div id="fish-upg-pop" class="hidden">
+  <div id="fish-upg-backdrop"></div>
+  <div id="fish-upg-card">
+    <button id="fish-upg-close" class="secondary" title="close">x</button>
+    <h2>rod upgrades</h2>
+    <p class="note">Upgrades cost coins — earn coins by selling fish at the market.</p>
+    <div id="fish-upg-list"></div>
   </div>
 </div>
 
@@ -204,6 +231,8 @@ auth.onAuthStateChanged(function (user) {
     paywall.className = "";
     renderPaywall(null);
     fishReset();
+    fishStopMarket();
+    fishCloseUpgrades();
     if (user && user.isAnonymous) {
       document.getElementById("auth-msg").textContent = "That is a guest sign-in. Sign in with your Readium account to test fishing.";
     }
@@ -230,7 +259,10 @@ auth.onAuthStateChanged(function (user) {
    Cast, wait for a bite, tap REEL IN in time, then reel the fish in
    without letting the tension snap the line. Bait is free — after each
    cast resolves there is a short cooldown before you can cast again.
-   Rod upgrades unlock by total catches (no XP cost in this beta test).
+   Spots unlock by total catches (pond free, river 10, ocean 25).
+   Caught fish go into your inventory — list them at the market, set
+   your own price, and customers buy them while the market is open.
+   Ads bring more customers. Coins buy rod upgrades (popup).
    Saves to localStorage only: readium_fishing. */
 var FISH_SAVE_KEY = "readium_fishing";
 var FISH_COOLDOWN_S = 5;
@@ -290,17 +322,31 @@ var SPOTS = {
   }
 };
 var RARITY_POINTS = { common: 5, uncommon: 10, rare: 25, legendary: 100 };
+/* base sale value in coins, by rarity. A fish's value is this plus 1 coin
+   per 10cm of size (so bigger fish are worth more). */
+var FISH_VALUE = { common: 10, uncommon: 25, rare: 60, legendary: 150 };
+var SPOT_UNLOCK = { pond: 0, river: 10, ocean: 25 };
+/* upgrades now cost coins (was: free at catch counts). */
 var UPGRADES = [
-  { id: "line", name: "stronger line", at: 10, desc: "tension rises slower when you reel (fewer snaps)." },
-  { id: "reel", name: "faster reel", at: 25, desc: "each tap pulls the fish in further." },
-  { id: "finder", name: "fish finder", at: 50, desc: "shows a hint about what is biting while you wait." }
+  { id: "line", name: "stronger line", price: 100, desc: "tension rises slower when you reel (fewer snaps)." },
+  { id: "finder", name: "fish finder", price: 150, desc: "shows a hint about what is biting while you wait." },
+  { id: "reel", name: "faster reel", price: 200, desc: "each tap pulls the fish in further." }
 ];
-var fishSave = { total: 0, points: 0, coll: {}, spot: "pond" };
+/* ads: one active at a time, lasts 60 seconds, brings extra customers
+   per market tick (1 customer per tick with no ad). */
+var ADS = {
+  small: { name: "small ad", cost: 20, extra: 1 },
+  big: { name: "big ad", cost: 50, extra: 3 }
+};
+var AD_SECS = 60;
+var MARKET_TICK_MS = 4000;
+var fishSave = { total: 0, points: 0, coll: {}, spot: "pond", coins: 0, inv: [], listings: [], upg: {}, adLevel: "", adUntil: 0, nextId: 1, log: [] };
 var fishState = "idle"; // idle | waiting | bite | reeling | cooldown
 var fishCurrent = null; // {name, rarity, size}
 var fishTension = 0;
 var fishDist = 0;
 var fishTimers = [];
+var fishMarketTimer = null;
 
 function fishClearTimers() {
   for (var i = 0; i < fishTimers.length; i++) {
@@ -320,18 +366,50 @@ function fishLoad() {
         if (typeof d.points === "number") { fishSave.points = d.points; }
         if (d.coll && typeof d.coll === "object") { fishSave.coll = d.coll; }
         if (d.spot && SPOTS[d.spot]) { fishSave.spot = d.spot; }
+        if (typeof d.coins === "number") { fishSave.coins = d.coins; }
+        if (d.inv && d.inv instanceof Array) { fishSave.inv = d.inv; }
+        if (d.listings && d.listings instanceof Array) { fishSave.listings = d.listings; }
+        if (typeof d.nextId === "number" && d.nextId > 0) { fishSave.nextId = d.nextId; }
+        if (d.log && d.log instanceof Array) { fishSave.log = d.log; }
+        if (d.upg && typeof d.upg === "object") {
+          fishSave.upg = d.upg;
+        } else {
+          /* old save: upgrades were free at catch counts — keep what
+             the player had already earned. */
+          if (fishSave.total >= 10) { fishSave.upg.line = true; }
+          if (fishSave.total >= 25) { fishSave.upg.reel = true; }
+          if (fishSave.total >= 50) { fishSave.upg.finder = true; }
+        }
+        if (typeof d.adLevel === "string") { fishSave.adLevel = d.adLevel; }
+        if (typeof d.adUntil === "number") { fishSave.adUntil = d.adUntil; }
       }
     }
   } catch (e) { /* fresh save */ }
+  /* locked spots from an old save: fall back to the pond. */
+  if (!fishSpotUnlocked(fishSave.spot)) { fishSave.spot = "pond"; }
+  /* an ad saved from a past session has expired by now. */
+  if (fishSave.adUntil && fishSave.adUntil < Date.now()) { fishSave.adLevel = ""; fishSave.adUntil = 0; }
 }
 function fishSaveGame() {
   try { localStorage.setItem(FISH_SAVE_KEY, JSON.stringify(fishSave)); } catch (e) { /* storage full/blocked */ }
 }
-function fishHasUpgrade(id) {
-  for (var i = 0; i < UPGRADES.length; i++) {
-    if (UPGRADES[i].id === id) { return fishSave.total >= UPGRADES[i].at; }
-  }
-  return false;
+function fishSpotUnlocked(key) { return fishSave.total >= SPOT_UNLOCK[key]; }
+function fishHasUpgrade(id) { return !!fishSave.upg[id]; }
+function fishBaseValue(f) { return FISH_VALUE[f.rarity] + Math.floor(f.size / 10); }
+/* sale chance per market tick for one listed fish, by asking price vs base value. */
+function fishSaleChance(ratio) {
+  if (ratio <= 1) { return 0.90; }
+  if (ratio <= 1.5) { return 0.60; }
+  if (ratio <= 2) { return 0.30; }
+  if (ratio <= 3) { return 0.15; }
+  return 0.05;
+}
+function fishSaleHint(ratio) {
+  if (ratio <= 1) { return "sells fast"; }
+  if (ratio <= 1.5) { return "sells okay"; }
+  if (ratio <= 2) { return "slow seller"; }
+  if (ratio <= 3) { return "very slow"; }
+  return "rarely sells";
 }
 function fishBar(pct) {
   var filled = Math.round(pct / 10);
@@ -343,12 +421,30 @@ function $(id) { return document.getElementById(id); }
 function fishShow() {
   $("fish-total").textContent = fishSave.total;
   $("fish-points").textContent = fishSave.points;
+  $("fish-coins").textContent = fishSave.coins;
   var spotBtns = { pond: "spot-pond", river: "spot-river", ocean: "spot-ocean" };
   for (var k in spotBtns) {
     var b = $(spotBtns[k]);
-    if (k === fishSave.spot) { b.className = "mini sel"; }
-    else { b.className = "mini secondary"; }
+    var unlocked = fishSpotUnlocked(k);
+    if (!unlocked) {
+      b.className = "mini locked";
+      b.disabled = true;
+      b.textContent = k + " (" + SPOT_UNLOCK[k] + " catches)";
+    } else {
+      b.disabled = false;
+      b.textContent = k;
+      b.className = (k === fishSave.spot) ? "mini sel" : "mini secondary";
+    }
   }
+  var note = "";
+  if (!fishSpotUnlocked("river")) {
+    note = "catch " + (SPOT_UNLOCK.river - fishSave.total) + " more fish to unlock the river.";
+  } else if (!fishSpotUnlocked("ocean")) {
+    note = "river open! catch " + (SPOT_UNLOCK.ocean - fishSave.total) + " more fish to unlock the ocean.";
+  } else {
+    note = "all spots open!";
+  }
+  $("spot-note").textContent = note;
   $("fish-cast").className = (fishState === "idle") ? "" : "hidden";
   $("fish-reelin").className = (fishState === "bite") ? "" : "hidden";
   $("fish-reel").className = (fishState === "reeling") ? "" : "hidden";
@@ -450,14 +546,18 @@ function fishCaught() {
   if (f.size > prev.biggest) { prev.biggest = f.size; }
   fishSave.coll[f.name] = prev;
   fishSave.total += 1;
+  fishSave.inv.push({ id: fishSave.nextId++, name: f.name, rarity: f.rarity, size: f.size });
   var pts = RARITY_POINTS[f.rarity] + (first ? 10 : 0);
   fishSave.points += pts;
   fishSaveGame();
-  var msg = "caught a " + f.name + "! " + f.size + "cm (" + f.rarity + ") +" + pts + " points.";
+  var msg = "caught a " + f.name + "! " + f.size + "cm (" + f.rarity + ") +" + pts + " points. it is in your inventory — sell it at the market!";
   if (first) { msg += " first one — new species!"; }
   if (f.name === "the old boot") { msg += " it is a boot. a boot."; }
+  if (fishSave.total === SPOT_UNLOCK.river) { msg += " the river is open now!"; }
+  if (fishSave.total === SPOT_UNLOCK.ocean) { msg += " the ocean is open now!"; }
   $("fish-msg").textContent = msg;
   fishCurrent = null;
+  fishShow();
   fishCooldown();
 }
 function fishCooldown() {
@@ -533,33 +633,244 @@ function fishRenderCollection() {
   html += "<p class=\"note\">" + caught + " of " + all.length + " species caught." + (caught === all.length ? " whole collection done — nice!" : "") + "</p>";
   box.innerHTML = html;
 }
+
+/* ---------- market ----------
+   Inventory fish are listed with an asking price (default = base value).
+   While the market is open, customers arrive every few seconds: 1 per
+   tick, plus extra from an active ad. Each customer picks a random
+   listed fish and buys it with a chance that depends on the price. */
+function fishAdExtra() {
+  if (!fishSave.adLevel || !fishSave.adUntil || fishSave.adUntil < Date.now()) { return 0; }
+  return ADS[fishSave.adLevel].extra;
+}
+function fishAdSecsLeft() {
+  if (!fishSave.adLevel || !fishSave.adUntil) { return 0; }
+  return Math.max(0, Math.ceil((fishSave.adUntil - Date.now()) / 1000));
+}
+function fishLog(msg) {
+  fishSave.log.unshift(msg);
+  if (fishSave.log.length > 8) { fishSave.log.length = 8; }
+}
+function fishListFish(id) {
+  for (var i = 0; i < fishSave.inv.length; i++) {
+    if (fishSave.inv[i].id === id) {
+      var f = fishSave.inv.splice(i, 1)[0];
+      var base = fishBaseValue(f);
+      fishSave.listings.push({ id: f.id, name: f.name, rarity: f.rarity, size: f.size, base: base, price: base });
+      fishSaveGame();
+      fishRenderMarket();
+      return;
+    }
+  }
+}
+function fishDelist(id) {
+  for (var i = 0; i < fishSave.listings.length; i++) {
+    if (fishSave.listings[i].id === id) {
+      var f = fishSave.listings.splice(i, 1)[0];
+      fishSave.inv.push({ id: f.id, name: f.name, rarity: f.rarity, size: f.size });
+      fishSaveGame();
+      fishRenderMarket();
+      return;
+    }
+  }
+}
+function fishAdjustPrice(id, delta) {
+  for (var i = 0; i < fishSave.listings.length; i++) {
+    if (fishSave.listings[i].id === id) {
+      var l = fishSave.listings[i];
+      l.price = Math.max(1, l.price + delta);
+      fishSaveGame();
+      fishRenderMarket();
+      return;
+    }
+  }
+}
+function fishBuyAd(kind) {
+  var ad = ADS[kind];
+  if (!ad) { return; }
+  if (fishSave.coins < ad.cost) { return; }
+  fishSave.coins -= ad.cost;
+  fishSave.adLevel = kind;
+  fishSave.adUntil = Date.now() + AD_SECS * 1000;
+  fishLog("bought a " + ad.name + " for " + ad.cost + " coins.");
+  fishSaveGame();
+  fishShow();
+  fishRenderMarket();
+}
+function fishRenderMarket() {
+  var box = $("fish-mkt");
+  var html = "<h2>market <img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAvVBMVEVHcEz/rDP/zE3/zE3/zE3/zE3/zE3/zE3/zE3/zE3/zE39pyz/rDP/rDP/zE3/zE3/zE3/rDP/rDP/zE3/rDP/rDP+qzD/zE3/rDP/rDP1kg3/rDP/rDP/rDP0kAz6ri3/uT3/uT31lBH0kAz9w0T0kAz0kAz/rDP/zE3/xUb/rDP/yEn0kAz1lBD8tjX9uTr9wUH3nxz4pyT5qij6ri31mBT8vT33oyApLzP/v0LwwEv2mxhfVjr6sjH/sTd+bd3NAAAAKHRSTlMAvyAQn99QQO9ggBDv34+/MCCfz1BggK8wQJ/PcK8gYO+f369wcECPEEg8mgAAAuhJREFUeF6lmGebqjAQhVGqiopYd9e9vSRUe9n2/3/W1XlMYjLcBcL55Je8zjkzIQGjjkbTWasfXdQ3GmgSAiNqBnoIfU4JJwtNSm8qaomeR4YuZuYLjD/RNrX0I6GnhXY2YIpzerqu/kb38nU5i34kSdfXMsrPlFwV03P+Ec00bX2nRFL2W8uZO5Yx8TZJkscvdTHmgMha7ZOr0plZixOMFU6WgPYZsYM6tjyFs0tAu/gK/VWZ0yGKNoB5Xd2yetTlbIGziVlWFUmBV5jPFpjvwKxEaqucA3CyO4/JmnbRqLhq39V+xSnEfMdJcyKvg1HpKiCLKDpCPnecI2Tl9aQlqCJH5eTQL1i7FVnFu/SnqAekGPNUEAz0SmSewc+r3T9Sjy0ZNFc5GQ+IQlbvwuIPqTeOnD4pKmgPyDXLirVu//UKGhKQLTuzCwvKRFZiu7weiM0yRT3rqhwoYy9ntUp4aa746/bnSVMeS86zWouxsvhumheN0Mvb6fT2IjZEzKYpjVlB69t6kxXUkfbGjX7hXEjc2RHmBiaIDxO9gdj0eoUzfQJBSXLUK5bVhiiyUOsFiG9XyurYE8bOiRAeoiFRrUGjU+5xw0GxCkIFKWFveK6sewDfqZwhLghP0Y6DDuR/6soFYaVQRznIKSmILVeSwXLRuVEIEsmUgwKvBAQqBbUtDsA7bVUdNCBC2FopRYRdyChPBrd/SLSEB9JsTmI90wLgkBx9gCc9Rjxtju0wYENQ15AetYGta8xUH/6OXt86Bj6OHM3pwQdkp74xKAIf2YGnYQxdIsTVulzICzqRTKsyRawrvmg5lQdhgE9WF72BVMyn5DLanpdS0NsIvh6D3DLUwDQqqm15n4yha9SQ2bE1MVizbzRWKONu29DQKIw+8jOlwKB00AGKlh5akVCrhwCanyH8qdFE0ztUa9EM9SRQ4QgAjbNqjhqFvjDYLKveVJTlh5NGFkfLFvqwpaveZNbyAdTHoH/vPcXdjiJwuAAAAABJRU5ErkJggg==\" alt=\"fish\" style=\"width:32px;height:32px;vertical-align:-6px;\"></h2>";
+  html += "<p>coins: <b>" + fishSave.coins + "</b> &middot; customers come every few seconds while the market is open. Cheaper fish sell fast, pricey fish sell slow.</p>";
+  var adLeft = fishAdSecsLeft();
+  if (adLeft > 0) {
+    html += "<p>" + ADS[fishSave.adLevel].name + " running — +" + ADS[fishSave.adLevel].extra + " customers per visit, " + adLeft + "s left.</p>";
+  }
+  html += "<h2>advertise</h2>";
+  html += "<p class=\"center\"><button id=\"fish-ad-small\" class=\"mini\" " + (fishSave.coins < ADS.small.cost ? "disabled" : "") + ">small ad — 20 coins (+1 customer)</button> ";
+  html += "<button id=\"fish-ad-big\" class=\"mini\" " + (fishSave.coins < ADS.big.cost ? "disabled" : "") + ">big ad — 50 coins (+3 customers)</button></p>";
+  html += "<p class=\"note center\">ads last 60 seconds. Spend coins to bring more buyers — but only if your fish are priced to sell!</p>";
+  html += "<h2>your fish (" + fishSave.inv.length + ")</h2>";
+  if (!fishSave.inv.length) {
+    html += "<p class=\"note\">no fish in your inventory yet — go catch some!</p>";
+  }
+  for (var i = 0; i < fishSave.inv.length; i++) {
+    var f = fishSave.inv[i];
+    html += "<div class=\"mkt-row\"><h3>" + f.name + " — " + f.size + "cm (" + f.rarity + ")</h3><p>worth about " + fishBaseValue(f) + " coins</p><p><button class=\"mini\" data-list=\"" + f.id + "\">list for sale</button></p></div>";
+  }
+  html += "<h2>for sale (" + fishSave.listings.length + ")</h2>";
+  if (!fishSave.listings.length) {
+    html += "<p class=\"note\">nothing listed yet. List a fish above and set your price!</p>";
+  }
+  for (var j = 0; j < fishSave.listings.length; j++) {
+    var l = fishSave.listings[j];
+    var ratio = l.price / l.base;
+    html += "<div class=\"mkt-row\"><h3>" + l.name + " — " + l.size + "cm (" + l.rarity + ")</h3>";
+    html += "<p>asking <span class=\"price\">" + l.price + " coins</span> &middot; base value " + l.base + " &middot; " + fishSaleHint(ratio) + "</p>";
+    html += "<p><button class=\"mini\" data-dec5=\"" + l.id + "\">-5</button><button class=\"mini\" data-dec1=\"" + l.id + "\">-1</button><button class=\"mini\" data-inc1=\"" + l.id + "\">+1</button><button class=\"mini\" data-inc5=\"" + l.id + "\">+5</button> <button class=\"mini secondary\" data-delist=\"" + l.id + "\">take down</button></p></div>";
+  }
+  html += "<h2>sales log</h2><div id=\"fish-log\">";
+  if (!fishSave.log.length) { html += "<p class=\"note\">no sales yet.</p>"; }
+  for (var k = 0; k < fishSave.log.length; k++) { html += "<p>" + fishSave.log[k] + "</p>"; }
+  html += "</div>";
+  box.innerHTML = html;
+  var adS = $("fish-ad-small");
+  if (adS) { adS.onclick = function () { fishBuyAd("small"); }; }
+  var adB = $("fish-ad-big");
+  if (adB) { adB.onclick = function () { fishBuyAd("big"); }; }
+  var btns = box.getElementsByTagName("button");
+  for (var b = 0; b < btns.length; b++) {
+    (function (btn) {
+      var listId = btn.getAttribute("data-list");
+      if (listId !== null) { btn.onclick = function () { fishListFish(parseInt(listId, 10)); }; return; }
+      var delId = btn.getAttribute("data-delist");
+      if (delId !== null) { btn.onclick = function () { fishDelist(parseInt(delId, 10)); }; return; }
+      var d5 = btn.getAttribute("data-dec5");
+      if (d5 !== null) { btn.onclick = function () { fishAdjustPrice(parseInt(d5, 10), -5); }; return; }
+      var d1 = btn.getAttribute("data-dec1");
+      if (d1 !== null) { btn.onclick = function () { fishAdjustPrice(parseInt(d1, 10), -1); }; return; }
+      var i1 = btn.getAttribute("data-inc1");
+      if (i1 !== null) { btn.onclick = function () { fishAdjustPrice(parseInt(i1, 10), 1); }; return; }
+      var i5 = btn.getAttribute("data-inc5");
+      if (i5 !== null) { btn.onclick = function () { fishAdjustPrice(parseInt(i5, 10), 5); }; return; }
+    })(btns[b]);
+  }
+}
+function fishMarketTick() {
+  var box = $("fish-mkt");
+  if (!box || box.className === "hidden") { return; }
+  if (fishSave.adUntil && fishSave.adUntil < Date.now()) {
+    fishSave.adLevel = "";
+    fishSave.adUntil = 0;
+    fishLog("your ad ran out.");
+    fishSaveGame();
+  }
+  var customers = 1 + fishAdExtra();
+  var soldAny = false;
+  for (var c = 0; c < customers; c++) {
+    if (!fishSave.listings.length) { break; }
+    var idx = Math.floor(Math.random() * fishSave.listings.length);
+    var l = fishSave.listings[idx];
+    var chance = fishSaleChance(l.price / l.base);
+    if (Math.random() < chance) {
+      fishSave.listings.splice(idx, 1);
+      fishSave.coins += l.price;
+      fishLog("sold a " + l.size + "cm " + l.name + " for " + l.price + " coins!");
+      soldAny = true;
+    }
+  }
+  if (soldAny) { fishSaveGame(); }
+  fishShow();
+  fishRenderMarket();
+}
+function fishStartMarket() {
+  if (fishMarketTimer) { return; }
+  fishMarketTimer = setInterval(fishMarketTick, MARKET_TICK_MS);
+}
+function fishStopMarket() {
+  if (fishMarketTimer) { clearInterval(fishMarketTimer); fishMarketTimer = null; }
+}
+
+/* ---------- upgrades popup ----------
+   Same shape as the profile/bio popup: centered card, dimmed backdrop,
+   close button, backdrop click closes, Escape closes. */
 function fishRenderUpgrades() {
-  var box = $("fish-upg");
-  var html = "<h2>rod upgrades</h2><p class=\"note\">Upgrades unlock free when you reach the catch count — no XP cost in this beta test.</p>";
+  var box = $("fish-upg-list");
+  var html = "";
   for (var i = 0; i < UPGRADES.length; i++) {
     var u = UPGRADES[i];
-    var got = fishSave.total >= u.at;
-    html += "<div class=\"upg-row\"><h3>" + u.name + (got ? " — unlocked!" : "") + "</h3><p>" + u.desc + "</p><p>" + (got ? "you have it." : "unlocks at " + u.at + " total catches (you have " + fishSave.total + ").") + "</p></div>";
+    var owned = fishHasUpgrade(u.id);
+    var afford = fishSave.coins >= u.price;
+    html += "<div class=\"upg-row\"><h3>" + u.name + (owned ? " — owned!" : "") + "</h3><p>" + u.desc + "</p>";
+    if (owned) {
+      html += "<p>you have it.</p>";
+    } else {
+      html += "<p><button class=\"mini\" data-buy-upg=\"" + u.id + "\" " + (afford ? "" : "disabled") + ">buy — " + u.price + " coins</button>" + (afford ? "" : " (you have " + fishSave.coins + " coins)") + "</p>";
+    }
+    html += "</div>";
   }
   box.innerHTML = html;
+  var btns = box.getElementsByTagName("button");
+  for (var b = 0; b < btns.length; b++) {
+    (function (btn) {
+      var id = btn.getAttribute("data-buy-upg");
+      if (id !== null) { btn.onclick = function () { fishBuyUpgrade(id); }; }
+    })(btns[b]);
+  }
 }
+function fishBuyUpgrade(id) {
+  for (var i = 0; i < UPGRADES.length; i++) {
+    if (UPGRADES[i].id === id) {
+      var u = UPGRADES[i];
+      if (fishHasUpgrade(id) || fishSave.coins < u.price) { return; }
+      fishSave.coins -= u.price;
+      fishSave.upg[id] = true;
+      fishSaveGame();
+      fishShow();
+      fishRenderUpgrades();
+      return;
+    }
+  }
+}
+function fishOpenUpgrades() {
+  fishRenderUpgrades();
+  $("fish-upg-pop").className = "";
+}
+function fishCloseUpgrades() {
+  var pop = $("fish-upg-pop");
+  if (pop) { pop.className = "hidden"; }
+}
+$("fish-upg-close").onclick = fishCloseUpgrades;
+$("fish-upg-backdrop").onclick = fishCloseUpgrades;
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { fishCloseUpgrades(); }
+});
+
 $("fish-cast").onclick = fishCast;
 $("fish-reelin").onclick = fishReelIn;
 $("fish-reel").onclick = fishReel;
 $("fish-giveup").onclick = fishGiveUp;
-$("spot-pond").onclick = function () { if (fishState === "idle" || fishState === "cooldown") { fishSave.spot = "pond"; fishSaveGame(); fishShow(); } };
-$("spot-river").onclick = function () { if (fishState === "idle" || fishState === "cooldown") { fishSave.spot = "river"; fishSaveGame(); fishShow(); } };
-$("spot-ocean").onclick = function () { if (fishState === "idle" || fishState === "cooldown") { fishSave.spot = "ocean"; fishSaveGame(); fishShow(); } };
+function fishPickSpot(key) {
+  if (!fishSpotUnlocked(key)) {
+    var need = SPOT_UNLOCK[key] - fishSave.total;
+    $("fish-msg").textContent = "the " + key + " is locked — catch " + need + " more fish to unlock it.";
+    return;
+  }
+  if (fishState === "idle" || fishState === "cooldown") { fishSave.spot = key; fishSaveGame(); fishShow(); }
+}
+$("spot-pond").onclick = function () { fishPickSpot("pond"); };
+$("spot-river").onclick = function () { fishPickSpot("river"); };
+$("spot-ocean").onclick = function () { fishPickSpot("ocean"); };
 $("fish-coll-btn").onclick = function () {
   var box = $("fish-coll");
-  if (box.className === "hidden") { fishRenderCollection(); box.className = ""; $("fish-upg").className = "hidden"; }
+  if (box.className === "hidden") { fishRenderCollection(); box.className = ""; $("fish-mkt").className = "hidden"; fishStopMarket(); }
   else { box.className = "hidden"; }
 };
-$("fish-upg-btn").onclick = function () {
-  var box = $("fish-upg");
-  if (box.className === "hidden") { fishRenderUpgrades(); box.className = ""; $("fish-coll").className = "hidden"; }
-  else { box.className = "hidden"; }
+$("fish-mkt-btn").onclick = function () {
+  var box = $("fish-mkt");
+  if (box.className === "hidden") { fishRenderMarket(); box.className = ""; $("fish-coll").className = "hidden"; fishStartMarket(); }
+  else { box.className = "hidden"; fishStopMarket(); }
 };
+$("fish-upg-btn").onclick = fishOpenUpgrades;
 fishLoad();
 fishShow();
 </script>
