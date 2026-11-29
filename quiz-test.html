@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beta: Quiz maker — Readium</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; background: #ffffff; color: #111111; max-width: 620px; margin: 0 auto; padding: 16px 12px; font-size: 17px; line-height: 1.45; }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  h1 { font-size: 28px; text-align: center; margin: 0 0 8px 0; }
+  h2 { font-size: 22px; margin: 20px 0 8px 0; }
+  p { margin: 0 0 16px 0; }
+  .hidden { display: none; }
+  label { display: block; margin: 12px 0 4px 0; font-weight: bold; }
+  input { font-family: inherit; font-size: 15px; padding: 10px 10px; border: 3px solid #111111; width: 100%; box-sizing: border-box; margin: 4px 0 10px; }
+  button { font-family: inherit; font-size: 18px; padding: 10px 16px; background: #111111; color: #ffffff; border: 3px solid #111111; cursor: pointer; width: 100%; box-sizing: border-box; margin: 6px 0; }
+  button:disabled { background: #999999; border-color: #999999; cursor: default; }
+  button.secondary { background: #ffffff; color: #111111; }
+  button.mini { width: auto; font-size: 14px; padding: 5px 10px; margin: 6px 6px 0 0; border-width: 2px; }
+  button.mini.sel { background: #111111; color: #ffffff; }
+  a { color: #111111; }
+  .note { font-size: 15px; color: #555555; }
+  .center { text-align: center; }
+  #auth-msg, #paywall-msg { font-size: 15px; min-height: 20px; }
+  .quiz-row { border: 3px solid #111111; padding: 10px; margin: 10px 0; }
+  .quiz-row h3 { margin: 0 0 4px 0; font-size: 19px; }
+  .quiz-row p { margin: 0 0 8px 0; font-size: 15px; }
+  .choice-row { margin: 4px 0; }
+  .choice-row input[type="radio"] { width: auto; margin: 0 6px 0 0; }
+  .choice-row input[type="text"] { width: calc(100% - 34px); display: inline-block; }
+  #quiz-play-q { font-size: 20px; }
+  #quiz-make-msg { min-height: 22px; font-size: 16px; }
+  .qlist-item { border-bottom: 1px solid #cccccc; padding: 6px 0; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Beta: Quiz maker</h1>
+  <p class="center"><a href="index.html">back to beta home</a> &middot; <a href="feedback.html">leave feedback</a></p>
+  <p class="note center">Beta test — make your own Quotev-style quizzes and take quizzes others made. Quizzes save on this device only for now — they are not shared with other players yet.</p>
+
+  <div id="auth-box">
+    <h2>sign in to test quizzes</h2>
+    <p>Use your Readium account — the same username and password you use on readium.ink.</p>
+    <label for="signin-username">Username</label>
+    <input id="signin-username" type="text" maxlength="20" autocomplete="username" placeholder="your username">
+    <label for="signin-pass">password</label>
+    <input id="signin-pass" type="password" autocomplete="current-password">
+    <button id="signin-btn">sign in</button>
+    <p id="auth-msg"></p>
+  </div>
+
+  <div id="paywall-box" class="hidden">
+    <h2>beta access is $2</h2>
+    <p>Beta is a paid feature. Pay <b>@readium</b> $2 on Venmo, put your username + "beta" in the payment note, then press "I paid!" below — Mia will confirm it in Venmo and your beta access will appear.</p>
+    <div id="paywall-claim" class="hidden">
+      <label for="paywall-user">your readium username</label>
+      <input id="paywall-user" type="text" maxlength="20" autocomplete="off">
+      <label for="paywall-venmo">name on the venmo payment (if different — e.g. a parent's name)</label>
+      <input id="paywall-venmo" type="text" maxlength="40" autocomplete="off" placeholder="same as above, or leave blank">
+      <p class="note">venmo note: <b><span id="paywall-note"></span></b></p>
+      <button id="paywall-paid-btn">I paid!</button>
+      <p id="paywall-msg"></p>
+    </div>
+    <p id="paywall-signin-note" class="note">sign in with your Readium account above first, then come back here to press "I paid!".</p>
+  </div>
+
+  <div id="game-box" class="hidden">
+    <p>signed in as <b><span id="game-user"></span></b> <button id="game-signout" class="secondary mini">sign out</button></p>
+    <p class="center">
+      <button id="quiz-tab-take" class="mini sel">take a quiz</button>
+      <button id="quiz-tab-make" class="mini secondary">make a quiz</button>
+    </p>
+
+    <div id="quiz-take">
+      <div id="quiz-list"></div>
+      <div id="quiz-play" class="hidden">
+        <h2 id="quiz-play-title"></h2>
+        <p id="quiz-play-q"></p>
+        <div id="quiz-play-choices"></div>
+        <p id="quiz-play-prog" class="note center"></p>
+        <p class="center"><button id="quiz-quit" class="secondary mini">quit quiz</button></p>
+      </div>
+      <div id="quiz-result" class="hidden">
+        <h2 id="quiz-result-score"></h2>
+        <p id="quiz-result-msg" class="center"></p>
+        <p class="center">
+          <button id="quiz-retake" class="mini">retake</button>
+          <button id="quiz-backtolist" class="secondary mini">back to list</button>
+        </p>
+      </div>
+    </div>
+
+    <div id="quiz-make" class="hidden">
+      <label for="quiz-make-title">quiz title</label>
+      <input id="quiz-make-title" type="text" maxlength="60" placeholder="my quiz">
+      <label for="quiz-make-q">question</label>
+      <input id="quiz-make-q" type="text" maxlength="200" placeholder="what is...?">
+      <label>choices — tap the circle next to the right answer</label>
+      <div class="choice-row"><input type="radio" name="quiz-correct" value="0" checked><input id="quiz-ch0" type="text" maxlength="80" placeholder="choice 1"></div>
+      <div class="choice-row"><input type="radio" name="quiz-correct" value="1"><input id="quiz-ch1" type="text" maxlength="80" placeholder="choice 2"></div>
+      <div class="choice-row"><input type="radio" name="quiz-correct" value="2"><input id="quiz-ch2" type="text" maxlength="80" placeholder="choice 3"></div>
+      <div class="choice-row"><input type="radio" name="quiz-correct" value="3"><input id="quiz-ch3" type="text" maxlength="80" placeholder="choice 4"></div>
+      <button id="quiz-add-q" class="secondary">add question</button>
+      <div id="quiz-make-qlist"></div>
+      <button id="quiz-save">save quiz</button>
+      <p id="quiz-make-msg" class="center"></p>
+      <h2>my quizzes</h2>
+      <div id="quiz-mine"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+var firebaseConfig = {
+    apiKey: "AIzaSyBM8k1SltnksCRZ5NvgggfQ952H3DZIyDY",
+    authDomain: "readium-33755.firebaseapp.com",
+    databaseURL: "https://readium-33755-default-rtdb.firebaseio.com",
+    projectId: "readium-33755",
+    storageBucket: "readium-33755.firebasestorage.app",
+    messagingSenderId: "1062133935488",
+    appId: "1:1062133935488:web:a00716635022a998f32565"
+  };
+firebase.initializeApp(firebaseConfig);
+var auth = firebase.auth();
+var db = firebase.database();
+var FOUNDERS = ["393cJa8SHXbuHTX4CTBf2yS4ePi1", "m9vGjZaNSVe1ofNotoUhuEx32BY2"];
+
+/* Same sign-in as the real site: username + password. The account email
+   is just username@readium.chat under the hood — there is no real email. */
+function loginEmail(username) { return username + "@readium.chat"; }
+function validUsername(u) { return /^[a-z0-9._-]{3,20}$/.test(u); }
+function friendlyAuthError(err) {
+  var code = err && err.code ? err.code : "";
+  if (code === "auth/user-not-found" || code === "auth/invalid-credential") {
+    return "No account with that username. Try creating one on readium.ink instead.";
+  }
+  if (code === "auth/wrong-password") { return "Wrong password. Try again."; }
+  if (code === "auth/too-many-requests") { return "Too many tries. Wait a bit and try again."; }
+  return "Something went wrong: " + (err.message || code);
+}
+function usernameFromUser(user) {
+  if (!user) { return "signed in"; }
+  if (user.displayName) { return user.displayName; }
+  if (user.email) { return user.email.split("@")[0]; }
+  return "signed in";
+}
+document.getElementById("signin-btn").onclick = function () {
+  var un = document.getElementById("signin-username").value.replace(/^\s+|\s+$/g, "").toLowerCase();
+  var pw = document.getElementById("signin-pass").value;
+  var msg = document.getElementById("auth-msg");
+  msg.textContent = "";
+  if (!validUsername(un)) { msg.textContent = "enter your username (3-20 characters)."; return; }
+  if (!pw) { msg.textContent = "enter your password."; return; }
+  auth.signInWithEmailAndPassword(loginEmail(un), pw).catch(function (err) {
+    msg.textContent = friendlyAuthError(err);
+  });
+};
+
+/* ---------- beta paywall ($2, Venmo @readium) ----------
+   Beta is a paid feature. Founders bypass it. Anyone else needs
+   users/<uid>/betaAccess === true. "I paid!" writes a paymentClaims
+   claim (same as the main site) — Mia confirms the Venmo payment. */
+function renderPaywall(user) {
+  var claim = document.getElementById("paywall-claim");
+  var note = document.getElementById("paywall-signin-note");
+  var msg = document.getElementById("paywall-msg");
+  if (msg) { msg.textContent = ""; }
+  if (!user) {
+    if (claim) { claim.className = "hidden"; }
+    if (note) { note.className = "note"; }
+    return;
+  }
+  if (claim) { claim.className = ""; }
+  if (note) { note.className = "note hidden"; }
+  var un = document.getElementById("paywall-user");
+  if (un) { un.value = usernameFromUser(user); paywallUpdateNote(); }
+  var vn = document.getElementById("paywall-venmo");
+  if (vn) { vn.value = ""; }
+}
+function paywallUpdateNote() {
+  var un = String(document.getElementById("paywall-user").value || "").trim().toLowerCase();
+  document.getElementById("paywall-note").textContent = (un ? un : "your username") + " beta";
+}
+function paywallSubmitClaim() {
+  var user = auth.currentUser;
+  var msg = document.getElementById("paywall-msg");
+  if (!user || user.isAnonymous) { msg.textContent = "sign in with your Readium account first."; return; }
+  var un = String(document.getElementById("paywall-user").value || "").trim().toLowerCase();
+  var vn = String(document.getElementById("paywall-venmo").value || "").trim();
+  if (!validUsername(un)) { msg.textContent = "enter your readium username (3-20 characters)."; return; }
+  db.ref("paymentClaims").push({
+    uid: user.uid,
+    username: un,
+    venmoName: vn,
+    item: "beta",
+    amount: 2,
+    at: firebase.database.ServerValue.TIMESTAMP,
+    status: "pending"
+  }, function (err) {
+    if (err) { msg.textContent = "could not send that — try again. (" + (err.message || err) + ")"; return; }
+    msg.textContent = "sent! Mia will confirm your Venmo payment and your beta access will appear.";
+  });
+}
+document.getElementById("paywall-user").oninput = paywallUpdateNote;
+document.getElementById("paywall-paid-btn").onclick = paywallSubmitClaim;
+document.getElementById("game-signout").onclick = function () { auth.signOut(); };
+auth.onAuthStateChanged(function (user) {
+  var authBox = document.getElementById("auth-box");
+  var gameBox = document.getElementById("game-box");
+  var paywall = document.getElementById("paywall-box");
+  if (!user || user.isAnonymous) {
+    authBox.className = "";
+    gameBox.className = "hidden";
+    paywall.className = "";
+    renderPaywall(null);
+    if (user && user.isAnonymous) {
+      document.getElementById("auth-msg").textContent = "That is a guest sign-in. Sign in with your Readium account to test quizzes.";
+    }
+    return;
+  }
+  // signed in with a real account: beta is paid — check access first
+  var isF = FOUNDERS.indexOf(user.uid) !== -1;
+  db.ref("users/" + user.uid + "/betaAccess").once("value", function (snap) {
+    if (isF || snap.val() === true) {
+      authBox.className = "hidden";
+      paywall.className = "hidden";
+      gameBox.className = "";
+      document.getElementById("game-user").textContent = usernameFromUser(user);
+    } else {
+      authBox.className = "hidden";
+      gameBox.className = "hidden";
+      paywall.className = "";
+      renderPaywall(user);
+    }
+  });
+});
+
+/* ---------- quiz maker ----------
+   Quotev-style: make quizzes (title + questions, 4 choices each, one
+   right answer) and take them for a score at the end. Everything is
+   localStorage only for this beta test: readium_quizzes. Quizzes are
+   NOT shared between players yet — that needs a Firebase node + rules
+   publish, which Mia has to approve first. Two sample quizzes are
+   seeded on first run so there is something to take right away. */
+var QUIZ_SAVE_KEY = "readium_quizzes";
+var SAMPLE_QUIZZES = [
+  { id: "sample-readium", title: "Readium trivia", author: "readium", sample: true, questions: [
+    { q: "what is Readium?", choices: ["a chat app for kindle users", "a music app", "a video game", "a homework app"], correct: 0 },
+    { q: "what money does the november event use?", choices: ["pumpkin dollars", "candy canes", "gold coins", "xp"], correct: 0 },
+    { q: "how many pets can you pick from?", choices: ["5", "3", "10", "1"], correct: 0 },
+    { q: "which game has you leading a wagon to oregon?", choices: ["oregon trail", "outbreak", "starfall", "critter catch"], correct: 0 },
+    { q: "who founded readium?", choices: ["chickn", "mango", "qwerty", "nic"], correct: 0 }
+  ]},
+  { id: "sample-snacks", title: "snack quiz", author: "readium", sample: true, questions: [
+    { q: "which of these is a fruit?", choices: ["banana", "carrot", "potato", "lettuce"], correct: 0 },
+    { q: "how many minutes are in an hour?", choices: ["60", "30", "90", "100"], correct: 0 },
+    { q: "what color do you get mixing blue and yellow?", choices: ["green", "purple", "orange", "pink"], correct: 0 },
+    { q: "which animal says moo?", choices: ["cow", "pig", "duck", "cat"], correct: 0 },
+    { q: "which snack is salty?", choices: ["chips", "candy", "cake", "ice cream"], correct: 0 }
+  ]}
+];
+var quizzes = [];
+var quizDraft = [];
+var quizPlaying = null; // {quiz, idx, score}
+
+function $(id) { return document.getElementById(id); }
+function quizLoad() {
+  try {
+    var raw = localStorage.getItem(QUIZ_SAVE_KEY);
+    if (raw === null) {
+      quizzes = SAMPLE_QUIZZES.slice();
+      quizSave();
+    } else {
+      var d = JSON.parse(raw);
+      quizzes = (d && d instanceof Array) ? d : [];
+    }
+  } catch (e) { quizzes = SAMPLE_QUIZZES.slice(); }
+}
+function quizSave() {
+  try { localStorage.setItem(QUIZ_SAVE_KEY, JSON.stringify(quizzes)); } catch (e) { /* storage blocked */ }
+}
+function quizFind(id) {
+  for (var i = 0; i < quizzes.length; i++) { if (quizzes[i].id === id) { return quizzes[i]; } }
+  return null;
+}
+function quizShowTab(which) {
+  $("quiz-take").className = (which === "take") ? "" : "hidden";
+  $("quiz-make").className = (which === "make") ? "" : "hidden";
+  $("quiz-tab-take").className = (which === "take") ? "mini sel" : "mini secondary";
+  $("quiz-tab-make").className = (which === "make") ? "mini sel" : "mini secondary";
+  if (which === "take") { quizRenderList(); }
+  if (which === "make") { quizRenderMine(); quizRenderDraft(); }
+}
+function quizRenderList() {
+  var box = $("quiz-list");
+  $("quiz-play").className = "hidden";
+  $("quiz-result").className = "hidden";
+  if (!quizzes.length) {
+    box.innerHTML = "<p>No quizzes yet — go make one!</p>";
+    return;
+  }
+  var html = "";
+  for (var i = 0; i < quizzes.length; i++) {
+    (function (q) {
+      html += "<div class=\"quiz-row\"><h3></h3><p></p></div>";
+    })(quizzes[i]);
+  }
+  box.innerHTML = html;
+  var rows = box.getElementsByClassName("quiz-row");
+  for (var j = 0; j < quizzes.length; j++) {
+    (function (q, row) {
+      row.getElementsByTagName("h3")[0].textContent = q.title;
+      row.getElementsByTagName("p")[0].textContent = q.questions.length + " questions &middot; by " + (q.author || "anon") + (q.sample ? " (sample)" : "");
+      var b = document.createElement("button");
+      b.textContent = "take this quiz";
+      b.onclick = function () { quizStart(q.id); };
+      row.appendChild(b);
+    })(quizzes[j], rows[j]);
+  }
+}
+function quizStart(id) {
+  var q = quizFind(id);
+  if (!q || !q.questions.length) { return; }
+  quizPlaying = { quiz: q, idx: 0, score: 0 };
+  $("quiz-list").innerHTML = "";
+  $("quiz-result").className = "hidden";
+  $("quiz-play").className = "";
+  quizRenderQuestion();
+}
+function quizRenderQuestion() {
+  var p = quizPlaying;
+  var qq = p.quiz.questions[p.idx];
+  $("quiz-play-title").textContent = p.quiz.title;
+  $("quiz-play-q").textContent = qq.q;
+  $("quiz-play-prog").textContent = "question " + (p.idx + 1) + " of " + p.quiz.questions.length;
+  var box = $("quiz-play-choices");
+  box.innerHTML = "";
+  for (var i = 0; i < qq.choices.length; i++) {
+    (function (ci) {
+      var b = document.createElement("button");
+      b.className = "secondary";
+      b.textContent = qq.choices[ci];
+      b.onclick = function () { quizAnswer(ci); };
+      box.appendChild(b);
+    })(i);
+  }
+}
+function quizAnswer(ci) {
+  var p = quizPlaying;
+  if (!p) { return; }
+  if (ci === p.quiz.questions[p.idx].correct) { p.score += 1; }
+  p.idx += 1;
+  if (p.idx >= p.quiz.questions.length) { quizFinish(); return; }
+  quizRenderQuestion();
+}
+function quizFinish() {
+  var p = quizPlaying;
+  var total = p.quiz.questions.length;
+  var pct = Math.round(100 * p.score / total);
+  $("quiz-play").className = "hidden";
+  $("quiz-result").className = "";
+  $("quiz-result-score").textContent = p.score + " / " + total + " (" + pct + "%)";
+  var msg = "better luck next time!";
+  if (pct === 100) { msg = "perfect score — quiz master!"; }
+  else if (pct >= 80) { msg = "great job!"; }
+  else if (pct >= 60) { msg = "not bad!"; }
+  else if (pct >= 40) { msg = "keep practicing!"; }
+  $("quiz-result-msg").textContent = msg;
+  quizPlaying = null;
+}
+function quizRenderDraft() {
+  var box = $("quiz-make-qlist");
+  if (!quizDraft.length) {
+    box.innerHTML = "<p class=\"note\">no questions added yet.</p>";
+    return;
+  }
+  var html = "";
+  for (var i = 0; i < quizDraft.length; i++) {
+    html += "<div class=\"qlist-item\">" + (i + 1) + ". " + quizDraft[i].q + " (" + quizDraft[i].choices.length + " choices)</div>";
+  }
+  box.innerHTML = html;
+}
+function quizRenderMine() {
+  var box = $("quiz-mine");
+  var mine = [];
+  var me = usernameFromUser(auth.currentUser);
+  for (var i = 0; i < quizzes.length; i++) {
+    if (!quizzes[i].sample && quizzes[i].author === me) { mine.push(quizzes[i]); }
+  }
+  if (!mine.length) {
+    box.innerHTML = "<p class=\"note\">you have not made any quizzes yet.</p>";
+    return;
+  }
+  box.innerHTML = "";
+  for (var j = 0; j < mine.length; j++) {
+    (function (q) {
+      var d = document.createElement("div");
+      d.className = "qlist-item";
+      d.textContent = q.title + " (" + q.questions.length + " questions) ";
+      var del = document.createElement("button");
+      del.className = "mini secondary";
+      del.textContent = "delete";
+      del.onclick = function () {
+        if (!window.confirm("delete \"" + q.title + "\"?")) { return; }
+        var kept = [];
+        for (var k = 0; k < quizzes.length; k++) { if (quizzes[k].id !== q.id) { kept.push(quizzes[k]); } }
+        quizzes = kept;
+        quizSave();
+        quizRenderMine();
+        quizRenderList();
+      };
+      d.appendChild(del);
+      box.appendChild(d);
+    })(mine[j]);
+  }
+}
+$("quiz-tab-take").onclick = function () { quizShowTab("take"); };
+$("quiz-tab-make").onclick = function () { quizShowTab("make"); };
+$("quiz-quit").onclick = function () { quizPlaying = null; quizRenderList(); };
+$("quiz-retake").onclick = function () {
+  var last = $("quiz-play-title").textContent;
+  for (var i = 0; i < quizzes.length; i++) { if (quizzes[i].title === last) { quizStart(quizzes[i].id); return; } }
+  quizRenderList();
+};
+$("quiz-backtolist").onclick = function () { quizRenderList(); };
+$("quiz-add-q").onclick = function () {
+  var msg = $("quiz-make-msg");
+  var qtext = $("quiz-make-q").value.replace(/^\s+|\s+$/g, "");
+  var choices = [];
+  for (var i = 0; i < 4; i++) {
+    choices.push($("quiz-ch" + i).value.replace(/^\s+|\s+$/g, ""));
+  }
+  if (!qtext) { msg.textContent = "write a question first."; return; }
+  for (var j = 0; j < 4; j++) {
+    if (!choices[j]) { msg.textContent = "fill in all 4 choices."; return; }
+  }
+  var correct = 0;
+  var radios = document.getElementsByName("quiz-correct");
+  for (var k = 0; k < radios.length; k++) { if (radios[k].checked) { correct = parseInt(radios[k].value, 10); } }
+  quizDraft.push({ q: qtext, choices: choices, correct: correct });
+  $("quiz-make-q").value = "";
+  for (var m = 0; m < 4; m++) { $("quiz-ch" + m).value = ""; }
+  radios[0].checked = true;
+  msg.textContent = "question added (" + quizDraft.length + " so far).";
+  quizRenderDraft();
+};
+$("quiz-save").onclick = function () {
+  var msg = $("quiz-make-msg");
+  var title = $("quiz-make-title").value.replace(/^\s+|\s+$/g, "");
+  if (!title) { msg.textContent = "give your quiz a title first."; return; }
+  if (!quizDraft.length) { msg.textContent = "add at least 1 question first."; return; }
+  var me = usernameFromUser(auth.currentUser);
+  quizzes.push({
+    id: "q" + Date.now(),
+    title: title,
+    author: me,
+    sample: false,
+    questions: quizDraft
+  });
+  quizSave();
+  quizDraft = [];
+  $("quiz-make-title").value = "";
+  quizRenderDraft();
+  quizRenderMine();
+  msg.textContent = "quiz saved! find it under take a quiz.";
+};
+quizLoad();
+quizRenderList();
+</script>
+</body>
+</html>
