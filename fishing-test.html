@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beta: Fishing — Readium</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; background: #ffffff; color: #111111; max-width: 620px; margin: 0 auto; padding: 16px 12px; font-size: 17px; line-height: 1.45; }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  h1 { font-size: 28px; text-align: center; margin: 0 0 8px 0; }
+  h2 { font-size: 22px; margin: 20px 0 8px 0; }
+  p { margin: 0 0 16px 0; }
+  .hidden { display: none; }
+  label { display: block; margin: 12px 0 4px 0; font-weight: bold; }
+  input { font-family: inherit; font-size: 15px; padding: 10px 10px; border: 3px solid #111111; width: 100%; box-sizing: border-box; margin: 4px 0 10px; }
+  button { font-family: inherit; font-size: 18px; padding: 10px 16px; background: #111111; color: #ffffff; border: 3px solid #111111; cursor: pointer; width: 100%; box-sizing: border-box; margin: 6px 0; }
+  button:disabled { background: #999999; border-color: #999999; cursor: default; }
+  button.secondary { background: #ffffff; color: #111111; }
+  button.mini { width: auto; font-size: 14px; padding: 5px 10px; margin: 6px 6px 0 0; border-width: 2px; }
+  button.mini.sel { background: #111111; color: #ffffff; }
+  a { color: #111111; }
+  .note { font-size: 15px; color: #555555; }
+  .center { text-align: center; }
+  #auth-msg, #paywall-msg { font-size: 15px; min-height: 20px; }
+  #water { border: 3px solid #111111; padding: 14px 10px; margin: 10px 0; }
+  #water-state { font-size: 20px; margin: 0 0 8px 0; }
+  #water-fish { font-size: 28px; margin: 0 0 8px 0; letter-spacing: 2px; }
+  #water-tension, #water-dist { font-size: 16px; margin: 4px 0; }
+  .bar { font-size: 18px; letter-spacing: 1px; }
+  #fish-msg { min-height: 22px; font-size: 16px; }
+  .coll-row { border-bottom: 1px solid #cccccc; padding: 6px 0; font-size: 16px; }
+  .coll-row b { display: inline-block; min-width: 130px; }
+  .upg-row { border: 3px solid #111111; padding: 10px; margin: 10px 0; }
+  .upg-row h3 { margin: 0 0 4px 0; font-size: 18px; }
+  .upg-row p { margin: 0; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Beta: Fishing</h1>
+  <p class="center"><a href="index.html">back to beta home</a> &middot; <a href="feedback.html">leave feedback</a></p>
+  <p class="note center">Beta test — cast a line, wait for a bite, reel it in without snapping the line. Bait is free, but you have to wait a few seconds between casts. Your catches save on this device only for now.</p>
+
+  <div id="auth-box">
+    <h2>sign in to test fishing</h2>
+    <p>Use your Readium account — the same username and password you use on readium.ink.</p>
+    <label for="signin-username">Username</label>
+    <input id="signin-username" type="text" maxlength="20" autocomplete="username" placeholder="your username">
+    <label for="signin-pass">password</label>
+    <input id="signin-pass" type="password" autocomplete="current-password">
+    <button id="signin-btn">sign in</button>
+    <p id="auth-msg"></p>
+  </div>
+
+  <div id="paywall-box" class="hidden">
+    <h2>beta access is $2</h2>
+    <p>Beta is a paid feature. Pay <b>@readium</b> $2 on Venmo, put your username + "beta" in the payment note, then press "I paid!" below — Mia will confirm it in Venmo and your beta access will appear.</p>
+    <div id="paywall-claim" class="hidden">
+      <label for="paywall-user">your readium username</label>
+      <input id="paywall-user" type="text" maxlength="20" autocomplete="off">
+      <label for="paywall-venmo">name on the venmo payment (if different — e.g. a parent's name)</label>
+      <input id="paywall-venmo" type="text" maxlength="40" autocomplete="off" placeholder="same as above, or leave blank">
+      <p class="note">venmo note: <b><span id="paywall-note"></span></b></p>
+      <button id="paywall-paid-btn">I paid!</button>
+      <p id="paywall-msg"></p>
+    </div>
+    <p id="paywall-signin-note" class="note">sign in with your Readium account above first, then come back here to press "I paid!".</p>
+  </div>
+
+  <div id="game-box" class="hidden">
+    <p>signed in as <b><span id="game-user"></span></b> <button id="game-signout" class="secondary mini">sign out</button></p>
+    <p class="center">
+      <button id="spot-pond" class="mini sel">pond</button>
+      <button id="spot-river" class="mini secondary">river</button>
+      <button id="spot-ocean" class="mini secondary">ocean</button>
+    </p>
+    <p class="center">total catches: <b><span id="fish-total">0</span></b> &middot; points: <b><span id="fish-points">0</span></b></p>
+    <div id="water">
+      <p id="water-state" class="center">cast your line!</p>
+      <p id="water-fish" class="center">&gt;&lt;((('&gt;</p>
+      <p id="water-tension" class="center hidden"></p>
+      <p id="water-dist" class="center hidden"></p>
+    </div>
+    <p class="center"><button id="fish-cast">cast line</button></p>
+    <p class="center"><button id="fish-reelin" class="hidden">REEL IN!</button></p>
+    <p class="center">
+      <button id="fish-reel" class="hidden">reel</button>
+      <button id="fish-giveup" class="secondary hidden">give up</button>
+    </p>
+    <p id="fish-msg" class="center"></p>
+    <p class="center">
+      <button id="fish-coll-btn" class="secondary mini">collection</button>
+      <button id="fish-upg-btn" class="secondary mini">rod upgrades</button>
+    </p>
+    <div id="fish-coll" class="hidden"></div>
+    <div id="fish-upg" class="hidden"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+var firebaseConfig = {
+    apiKey: "AIzaSyBM8k1SltnksCRZ5NvgggfQ952H3DZIyDY",
+    authDomain: "readium-33755.firebaseapp.com",
+    databaseURL: "https://readium-33755-default-rtdb.firebaseio.com",
+    projectId: "readium-33755",
+    storageBucket: "readium-33755.firebasestorage.app",
+    messagingSenderId: "1062133935488",
+    appId: "1:1062133935488:web:a00716635022a998f32565"
+  };
+firebase.initializeApp(firebaseConfig);
+var auth = firebase.auth();
+var db = firebase.database();
+var FOUNDERS = ["393cJa8SHXbuHTX4CTBf2yS4ePi1", "m9vGjZaNSVe1ofNotoUhuEx32BY2"];
+
+/* Same sign-in as the real site: username + password. The account email
+   is just username@readium.chat under the hood — there is no real email. */
+function loginEmail(username) { return username + "@readium.chat"; }
+function validUsername(u) { return /^[a-z0-9._-]{3,20}$/.test(u); }
+function friendlyAuthError(err) {
+  var code = err && err.code ? err.code : "";
+  if (code === "auth/user-not-found" || code === "auth/invalid-credential") {
+    return "No account with that username. Try creating one on readium.ink instead.";
+  }
+  if (code === "auth/wrong-password") { return "Wrong password. Try again."; }
+  if (code === "auth/too-many-requests") { return "Too many tries. Wait a bit and try again."; }
+  return "Something went wrong: " + (err.message || code);
+}
+function usernameFromUser(user) {
+  if (!user) { return "signed in"; }
+  if (user.displayName) { return user.displayName; }
+  if (user.email) { return user.email.split("@")[0]; }
+  return "signed in";
+}
+document.getElementById("signin-btn").onclick = function () {
+  var un = document.getElementById("signin-username").value.replace(/^\s+|\s+$/g, "").toLowerCase();
+  var pw = document.getElementById("signin-pass").value;
+  var msg = document.getElementById("auth-msg");
+  msg.textContent = "";
+  if (!validUsername(un)) { msg.textContent = "enter your username (3-20 characters)."; return; }
+  if (!pw) { msg.textContent = "enter your password."; return; }
+  auth.signInWithEmailAndPassword(loginEmail(un), pw).catch(function (err) {
+    msg.textContent = friendlyAuthError(err);
+  });
+};
+
+/* ---------- beta paywall ($2, Venmo @readium) ----------
+   Beta is a paid feature. Founders bypass it. Anyone else needs
+   users/<uid>/betaAccess === true. "I paid!" writes a paymentClaims
+   claim (same as the main site) — Mia confirms the Venmo payment. */
+function renderPaywall(user) {
+  var claim = document.getElementById("paywall-claim");
+  var note = document.getElementById("paywall-signin-note");
+  var msg = document.getElementById("paywall-msg");
+  if (msg) { msg.textContent = ""; }
+  if (!user) {
+    if (claim) { claim.className = "hidden"; }
+    if (note) { note.className = "note"; }
+    return;
+  }
+  if (claim) { claim.className = ""; }
+  if (note) { note.className = "note hidden"; }
+  var un = document.getElementById("paywall-user");
+  if (un) { un.value = usernameFromUser(user); paywallUpdateNote(); }
+  var vn = document.getElementById("paywall-venmo");
+  if (vn) { vn.value = ""; }
+}
+function paywallUpdateNote() {
+  var un = String(document.getElementById("paywall-user").value || "").trim().toLowerCase();
+  document.getElementById("paywall-note").textContent = (un ? un : "your username") + " beta";
+}
+function paywallSubmitClaim() {
+  var user = auth.currentUser;
+  var msg = document.getElementById("paywall-msg");
+  if (!user || user.isAnonymous) { msg.textContent = "sign in with your Readium account first."; return; }
+  var un = String(document.getElementById("paywall-user").value || "").trim().toLowerCase();
+  var vn = String(document.getElementById("paywall-venmo").value || "").trim();
+  if (!validUsername(un)) { msg.textContent = "enter your readium username (3-20 characters)."; return; }
+  db.ref("paymentClaims").push({
+    uid: user.uid,
+    username: un,
+    venmoName: vn,
+    item: "beta",
+    amount: 2,
+    at: firebase.database.ServerValue.TIMESTAMP,
+    status: "pending"
+  }, function (err) {
+    if (err) { msg.textContent = "could not send that — try again. (" + (err.message || err) + ")"; return; }
+    msg.textContent = "sent! Mia will confirm your Venmo payment and your beta access will appear.";
+  });
+}
+document.getElementById("paywall-user").oninput = paywallUpdateNote;
+document.getElementById("paywall-paid-btn").onclick = paywallSubmitClaim;
+document.getElementById("game-signout").onclick = function () { auth.signOut(); };
+auth.onAuthStateChanged(function (user) {
+  var authBox = document.getElementById("auth-box");
+  var gameBox = document.getElementById("game-box");
+  var paywall = document.getElementById("paywall-box");
+  if (!user || user.isAnonymous) {
+    authBox.className = "";
+    gameBox.className = "hidden";
+    paywall.className = "";
+    renderPaywall(null);
+    fishReset();
+    if (user && user.isAnonymous) {
+      document.getElementById("auth-msg").textContent = "That is a guest sign-in. Sign in with your Readium account to test fishing.";
+    }
+    return;
+  }
+  // signed in with a real account: beta is paid — check access first
+  var isF = FOUNDERS.indexOf(user.uid) !== -1;
+  db.ref("users/" + user.uid + "/betaAccess").once("value", function (snap) {
+    if (isF || snap.val() === true) {
+      authBox.className = "hidden";
+      paywall.className = "hidden";
+      gameBox.className = "";
+      document.getElementById("game-user").textContent = usernameFromUser(user);
+    } else {
+      authBox.className = "hidden";
+      gameBox.className = "hidden";
+      paywall.className = "";
+      renderPaywall(user);
+    }
+  });
+});
+
+/* ---------- fishing game ----------
+   Cast, wait for a bite, tap REEL IN in time, then reel the fish in
+   without letting the tension snap the line. Bait is free — after each
+   cast resolves there is a short cooldown before you can cast again.
+   Rod upgrades unlock by total catches (no XP cost in this beta test).
+   Saves to localStorage only: readium_fishing. */
+var FISH_SAVE_KEY = "readium_fishing";
+var FISH_COOLDOWN_S = 5;
+var SPOTS = {
+  pond: {
+    name: "pond", biteMin: 3, biteMax: 9, biteWindow: 2000,
+    dist: 60, tensionPerReel: 9, decayPerSec: 5, fightMin: 6, fightMax: 14,
+    common: [
+      { name: "bluegill", min: 8, max: 20 }, { name: "minnow", min: 5, max: 10 },
+      { name: "perch", min: 10, max: 25 }, { name: "catfish", min: 20, max: 60 }
+    ],
+    uncommon: [
+      { name: "bass", min: 25, max: 50 }, { name: "trout", min: 20, max: 45 },
+      { name: "crappie", min: 15, max: 30 }
+    ],
+    rare: [
+      { name: "koi", min: 30, max: 60 }, { name: "golden carp", min: 25, max: 50 },
+      { name: "sturgeon", min: 60, max: 150 }
+    ],
+    legendary: [
+      { name: "the old boot", min: 30, max: 40 }, { name: "golden koi", min: 40, max: 70 }
+    ]
+  },
+  river: {
+    name: "river", biteMin: 2, biteMax: 7, biteWindow: 1500,
+    dist: 80, tensionPerReel: 11, decayPerSec: 4, fightMin: 9, fightMax: 18,
+    common: [
+      { name: "dace", min: 8, max: 15 }, { name: "chub", min: 10, max: 25 },
+      { name: "grayling", min: 15, max: 30 }
+    ],
+    uncommon: [
+      { name: "rainbow trout", min: 25, max: 55 }, { name: "brown trout", min: 25, max: 50 }
+    ],
+    rare: [
+      { name: "salmon", min: 50, max: 90 }, { name: "steelhead", min: 50, max: 85 }
+    ],
+    legendary: [
+      { name: "golden koi", min: 40, max: 70 }, { name: "the old boot", min: 30, max: 40 }
+    ]
+  },
+  ocean: {
+    name: "ocean", biteMin: 4, biteMax: 10, biteWindow: 2000,
+    dist: 160, tensionPerReel: 10, decayPerSec: 4, fightMin: 8, fightMax: 16,
+    common: [
+      { name: "sardine", min: 10, max: 20 }, { name: "mackerel", min: 20, max: 40 },
+      { name: "herring", min: 15, max: 30 }
+    ],
+    uncommon: [
+      { name: "tuna", min: 60, max: 120 }, { name: "cod", min: 40, max: 90 }
+    ],
+    rare: [
+      { name: "marlin", min: 150, max: 250 }, { name: "swordfish", min: 150, max: 300 }
+    ],
+    legendary: [
+      { name: "giant squid", min: 200, max: 400 }, { name: "the old boot", min: 30, max: 40 }
+    ]
+  }
+};
+var RARITY_POINTS = { common: 5, uncommon: 10, rare: 25, legendary: 100 };
+var UPGRADES = [
+  { id: "line", name: "stronger line", at: 10, desc: "tension rises slower when you reel (fewer snaps)." },
+  { id: "reel", name: "faster reel", at: 25, desc: "each tap pulls the fish in further." },
+  { id: "finder", name: "fish finder", at: 50, desc: "shows a hint about what is biting while you wait." }
+];
+var fishSave = { total: 0, points: 0, coll: {}, spot: "pond" };
+var fishState = "idle"; // idle | waiting | bite | reeling | cooldown
+var fishCurrent = null; // {name, rarity, size}
+var fishTension = 0;
+var fishDist = 0;
+var fishTimers = [];
+
+function fishClearTimers() {
+  for (var i = 0; i < fishTimers.length; i++) {
+    var t = fishTimers[i];
+    clearTimeout(t);
+    clearInterval(t);
+  }
+  fishTimers = [];
+}
+function fishLoad() {
+  try {
+    var raw = localStorage.getItem(FISH_SAVE_KEY);
+    if (raw) {
+      var d = JSON.parse(raw);
+      if (d && typeof d === "object") {
+        if (typeof d.total === "number") { fishSave.total = d.total; }
+        if (typeof d.points === "number") { fishSave.points = d.points; }
+        if (d.coll && typeof d.coll === "object") { fishSave.coll = d.coll; }
+        if (d.spot && SPOTS[d.spot]) { fishSave.spot = d.spot; }
+      }
+    }
+  } catch (e) { /* fresh save */ }
+}
+function fishSaveGame() {
+  try { localStorage.setItem(FISH_SAVE_KEY, JSON.stringify(fishSave)); } catch (e) { /* storage full/blocked */ }
+}
+function fishHasUpgrade(id) {
+  for (var i = 0; i < UPGRADES.length; i++) {
+    if (UPGRADES[i].id === id) { return fishSave.total >= UPGRADES[i].at; }
+  }
+  return false;
+}
+function fishBar(pct) {
+  var filled = Math.round(pct / 10);
+  var s = "";
+  for (var i = 0; i < 10; i++) { s += (i < filled) ? "\u2588" : "\u2591"; }
+  return s;
+}
+function $(id) { return document.getElementById(id); }
+function fishShow() {
+  $("fish-total").textContent = fishSave.total;
+  $("fish-points").textContent = fishSave.points;
+  var spotBtns = { pond: "spot-pond", river: "spot-river", ocean: "spot-ocean" };
+  for (var k in spotBtns) {
+    var b = $(spotBtns[k]);
+    if (k === fishSave.spot) { b.className = "mini sel"; }
+    else { b.className = "mini secondary"; }
+  }
+  $("fish-cast").className = (fishState === "idle") ? "" : "hidden";
+  $("fish-reelin").className = (fishState === "bite") ? "" : "hidden";
+  $("fish-reel").className = (fishState === "reeling") ? "" : "hidden";
+  $("fish-giveup").className = (fishState === "waiting" || fishState === "reeling") ? "secondary" : "secondary hidden";
+  if (fishState === "reeling") {
+    $("water-tension").className = "center";
+    $("water-dist").className = "center";
+    $("water-tension").innerHTML = "tension: <span class=\"bar\">" + fishBar(fishTension) + "</span> " + Math.round(fishTension) + "%";
+    $("water-dist").innerHTML = "distance: <span class=\"bar\">" + fishBar(100 * fishDist / fishCurrent.dist) + "</span> " + fishDist + "m";
+  } else {
+    $("water-tension").className = "center hidden";
+    $("water-dist").className = "center hidden";
+  }
+}
+function fishSetState(state, text) {
+  fishState = state;
+  $("water-state").textContent = text;
+  fishShow();
+}
+function fishRoll() {
+  var spot = SPOTS[fishSave.spot];
+  var r = Math.random();
+  var rarity = (r < 0.60) ? "common" : (r < 0.90) ? "uncommon" : (r < 0.99) ? "rare" : "legendary";
+  var list = spot[rarity];
+  var f = list[Math.floor(Math.random() * list.length)];
+  var size = f.min + Math.floor(Math.random() * (f.max - f.min + 1));
+  return { name: f.name, rarity: rarity, size: size, dist: spot.dist };
+}
+function fishHint() {
+  if (!fishHasUpgrade("finder") || !fishCurrent) { return ""; }
+  if (fishCurrent.rarity === "rare" || fishCurrent.rarity === "legendary") { return " (fish finder: something shiny...)"; }
+  if (fishCurrent.size >= 60) { return " (fish finder: something BIG is down there...)"; }
+  if (fishCurrent.size < 20) { return " (fish finder: something small...)"; }
+  return " (fish finder: something is nibbling...)";
+}
+function fishCast() {
+  if (fishState !== "idle") { return; }
+  fishClearTimers();
+  fishCurrent = fishRoll();
+  var spot = SPOTS[fishSave.spot];
+  var waitMs = (spot.biteMin + Math.random() * (spot.biteMax - spot.biteMin)) * 1000;
+  fishSetState("waiting", "waiting for a bite..." + fishHint());
+  $("fish-msg").textContent = "";
+  fishTimers.push(setTimeout(function () {
+    if (fishState !== "waiting") { return; }
+    fishSetState("bite", "!!! FISH ON !!! tap REEL IN!");
+    fishTimers.push(setTimeout(function () {
+      if (fishState !== "bite") { return; }
+      fishClearTimers();
+      $("fish-msg").textContent = "too slow — the fish got away.";
+      fishCooldown();
+    }, spot.biteWindow));
+  }, waitMs));
+}
+function fishReelIn() {
+  if (fishState !== "bite") { return; }
+  fishClearTimers();
+  var spot = SPOTS[fishSave.spot];
+  fishTension = 20;
+  fishDist = fishCurrent.dist;
+  fishSetState("reeling", "reel it in — keep the tension down!");
+  fishTimers.push(setInterval(function () {
+    if (fishState !== "reeling") { return; }
+    fishTension = Math.max(0, fishTension - spot.decayPerSec * 0.1);
+    fishShow();
+  }, 100));
+  (function scheduleFight() {
+    if (fishState !== "reeling") { return; }
+    fishTimers.push(setTimeout(function () {
+      if (fishState !== "reeling") { return; }
+      fishTension += spot.fightMin + Math.random() * (spot.fightMax - spot.fightMin);
+      if (fishTension >= 100) { fishSnap(); return; }
+      fishShow();
+      scheduleFight();
+    }, 900 + Math.random() * 700));
+  })();
+}
+function fishReel() {
+  if (fishState !== "reeling") { return; }
+  var spot = SPOTS[fishSave.spot];
+  fishDist -= fishHasUpgrade("reel") ? 12 : 8;
+  fishTension += fishHasUpgrade("line") ? 6 : spot.tensionPerReel;
+  if (fishTension >= 100) { fishSnap(); return; }
+  if (fishDist <= 0) { fishCaught(); return; }
+  fishShow();
+}
+function fishSnap() {
+  fishClearTimers();
+  $("fish-msg").textContent = "the line snapped! the " + fishCurrent.name + " got away.";
+  fishCurrent = null;
+  fishCooldown();
+}
+function fishCaught() {
+  fishClearTimers();
+  var f = fishCurrent;
+  var prev = fishSave.coll[f.name] || { count: 0, biggest: 0 };
+  var first = prev.count === 0;
+  prev.count += 1;
+  if (f.size > prev.biggest) { prev.biggest = f.size; }
+  fishSave.coll[f.name] = prev;
+  fishSave.total += 1;
+  var pts = RARITY_POINTS[f.rarity] + (first ? 10 : 0);
+  fishSave.points += pts;
+  fishSaveGame();
+  var msg = "caught a " + f.name + "! " + f.size + "cm (" + f.rarity + ") +" + pts + " points.";
+  if (first) { msg += " first one — new species!"; }
+  if (f.name === "the old boot") { msg += " it is a boot. a boot."; }
+  $("fish-msg").textContent = msg;
+  fishCurrent = null;
+  fishCooldown();
+}
+function fishCooldown() {
+  fishSetState("cooldown", "bait is resting...");
+  var left = FISH_COOLDOWN_S;
+  $("fish-cast").className = "hidden";
+  $("fish-cast").disabled = true;
+  $("fish-cast").textContent = "cast line (" + left + "s)";
+  fishTimers.push(setInterval(function () {
+    left -= 1;
+    if (left <= 0) {
+      fishClearTimers();
+      $("fish-cast").disabled = false;
+      $("fish-cast").textContent = "cast line";
+      fishSetState("idle", "cast your line!");
+      return;
+    }
+    $("fish-cast").textContent = "cast line (" + left + "s)";
+  }, 1000));
+}
+function fishGiveUp() {
+  if (fishState !== "waiting" && fishState !== "reeling") { return; }
+  fishClearTimers();
+  $("fish-msg").textContent = (fishState === "waiting") ? "you scared it away. cast again." : "you let it go.";
+  fishCurrent = null;
+  fishCooldown();
+}
+function fishReset() {
+  fishClearTimers();
+  fishCurrent = null;
+  fishTension = 0;
+  fishDist = 0;
+  fishState = "idle";
+  var cast = $("fish-cast");
+  if (cast) { cast.disabled = false; cast.textContent = "cast line"; }
+  var ws = $("water-state");
+  if (ws) { ws.textContent = "cast your line!"; }
+  var msg = $("fish-msg");
+  if (msg) { msg.textContent = ""; }
+}
+function fishAllSpecies() {
+  var seen = {};
+  var out = [];
+  var order = ["pond", "river", "ocean"];
+  for (var i = 0; i < order.length; i++) {
+    var spot = SPOTS[order[i]];
+    var rarities = ["common", "uncommon", "rare", "legendary"];
+    for (var j = 0; j < rarities.length; j++) {
+      var list = spot[rarities[j]];
+      for (var k = 0; k < list.length; k++) {
+        var name = list[k].name;
+        if (!seen[name]) { seen[name] = true; out.push({ name: name, rarity: rarities[j], spot: order[i] }); }
+      }
+    }
+  }
+  return out;
+}
+function fishRenderCollection() {
+  var box = $("fish-coll");
+  var all = fishAllSpecies();
+  var caught = 0;
+  var html = "<h2>collection</h2>";
+  for (var i = 0; i < all.length; i++) {
+    var sp = all[i];
+    var c = fishSave.coll[sp.name];
+    if (c) {
+      caught += 1;
+      html += "<div class=\"coll-row\"><b>" + sp.name + "</b> " + sp.rarity + " &middot; " + sp.spot + " &middot; caught " + c.count + " &middot; biggest " + c.biggest + "cm</div>";
+    } else {
+      html += "<div class=\"coll-row\"><b>???</b> " + sp.rarity + " &middot; " + sp.spot + " &middot; not caught yet</div>";
+    }
+  }
+  html += "<p class=\"note\">" + caught + " of " + all.length + " species caught." + (caught === all.length ? " whole collection done — nice!" : "") + "</p>";
+  box.innerHTML = html;
+}
+function fishRenderUpgrades() {
+  var box = $("fish-upg");
+  var html = "<h2>rod upgrades</h2><p class=\"note\">Upgrades unlock free when you reach the catch count — no XP cost in this beta test.</p>";
+  for (var i = 0; i < UPGRADES.length; i++) {
+    var u = UPGRADES[i];
+    var got = fishSave.total >= u.at;
+    html += "<div class=\"upg-row\"><h3>" + u.name + (got ? " — unlocked!" : "") + "</h3><p>" + u.desc + "</p><p>" + (got ? "you have it." : "unlocks at " + u.at + " total catches (you have " + fishSave.total + ").") + "</p></div>";
+  }
+  box.innerHTML = html;
+}
+$("fish-cast").onclick = fishCast;
+$("fish-reelin").onclick = fishReelIn;
+$("fish-reel").onclick = fishReel;
+$("fish-giveup").onclick = fishGiveUp;
+$("spot-pond").onclick = function () { if (fishState === "idle" || fishState === "cooldown") { fishSave.spot = "pond"; fishSaveGame(); fishShow(); } };
+$("spot-river").onclick = function () { if (fishState === "idle" || fishState === "cooldown") { fishSave.spot = "river"; fishSaveGame(); fishShow(); } };
+$("spot-ocean").onclick = function () { if (fishState === "idle" || fishState === "cooldown") { fishSave.spot = "ocean"; fishSaveGame(); fishShow(); } };
+$("fish-coll-btn").onclick = function () {
+  var box = $("fish-coll");
+  if (box.className === "hidden") { fishRenderCollection(); box.className = ""; $("fish-upg").className = "hidden"; }
+  else { box.className = "hidden"; }
+};
+$("fish-upg-btn").onclick = function () {
+  var box = $("fish-upg");
+  if (box.className === "hidden") { fishRenderUpgrades(); box.className = ""; $("fish-coll").className = "hidden"; }
+  else { box.className = "hidden"; }
+};
+fishLoad();
+fishShow();
+</script>
+</body>
+</html>
