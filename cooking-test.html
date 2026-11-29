@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beta: Cooking game — Readium</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; background: #ffffff; color: #111111; max-width: 620px; margin: 0 auto; padding: 16px 12px; font-size: 17px; line-height: 1.45; }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  h1 { font-size: 28px; text-align: center; margin: 0 0 8px 0; }
+  h2 { font-size: 22px; margin: 20px 0 8px 0; }
+  p { margin: 0 0 16px 0; }
+  .hidden { display: none; }
+  label { display: block; margin: 12px 0 4px 0; font-weight: bold; }
+  input { font-family: inherit; font-size: 15px; padding: 10px 10px; border: 3px solid #111111; width: 100%; box-sizing: border-box; margin: 4px 0 10px; }
+  button { font-family: inherit; font-size: 18px; padding: 10px 16px; background: #111111; color: #ffffff; border: 3px solid #111111; cursor: pointer; width: 100%; box-sizing: border-box; margin: 6px 0; }
+  button:disabled { background: #999999; border-color: #999999; cursor: default; }
+  button.secondary { background: #ffffff; color: #111111; }
+  button.mini { width: auto; font-size: 14px; padding: 5px 10px; margin: 6px 6px 0 0; border-width: 2px; }
+  a { color: #111111; }
+  .note { font-size: 15px; color: #555555; }
+  .center { text-align: center; }
+  #auth-msg, #paywall-msg { font-size: 15px; min-height: 20px; }
+  #cook-order-box { border: 3px solid #111111; padding: 12px; margin: 10px 0; }
+  #cook-order-name { margin: 0 0 6px 0; font-size: 24px; text-align: center; }
+  #cook-order-steps { font-size: 18px; margin: 0 0 6px 0; text-align: center; }
+  #cook-order-steps .done { text-decoration: line-through; color: #555555; }
+  #cook-order-time { text-align: center; font-size: 15px; margin: 0; }
+  #cook-ingredients { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; margin: 10px 0; }
+  #cook-ingredients button { margin: 0; font-size: 16px; padding: 12px 4px; }
+  #cook-msg { min-height: 22px; font-size: 16px; }
+  #cook-end { border: 3px solid #111111; padding: 12px; margin: 10px 0; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Beta: Cooking game</h1>
+  <p class="center"><a href="index.html">back to beta home</a> &middot; <a href="feedback.html">leave feedback</a></p>
+  <p class="note center">Beta test — orders come in, tap the ingredients in the right order, serve before the customer walks out. 90 seconds a round. Best score saves on this device only for now.</p>
+
+  <div id="auth-box">
+    <h2>sign in to test the cooking game</h2>
+    <p>Use your Readium account — the same username and password you use on readium.ink.</p>
+    <label for="signin-username">Username</label>
+    <input id="signin-username" type="text" maxlength="20" autocomplete="username" placeholder="your username">
+    <label for="signin-pass">password</label>
+    <input id="signin-pass" type="password" autocomplete="current-password">
+    <button id="signin-btn">sign in</button>
+    <p id="auth-msg"></p>
+  </div>
+
+  <div id="paywall-box" class="hidden">
+    <h2>beta access is $2</h2>
+    <p>Beta is a paid feature. Pay <b>@readium</b> $2 on Venmo, put your username + "beta" in the payment note, then press "I paid!" below — Mia will confirm it in Venmo and your beta access will appear.</p>
+    <div id="paywall-claim" class="hidden">
+      <label for="paywall-user">your readium username</label>
+      <input id="paywall-user" type="text" maxlength="20" autocomplete="off">
+      <label for="paywall-venmo">name on the venmo payment (if different — e.g. a parent's name)</label>
+      <input id="paywall-venmo" type="text" maxlength="40" autocomplete="off" placeholder="same as above, or leave blank">
+      <p class="note">venmo note: <b><span id="paywall-note"></span></b></p>
+      <button id="paywall-paid-btn">I paid!</button>
+      <p id="paywall-msg"></p>
+    </div>
+    <p id="paywall-signin-note" class="note">sign in with your Readium account above first, then come back here to press "I paid!".</p>
+  </div>
+
+  <div id="game-box" class="hidden">
+    <p>signed in as <b><span id="game-user"></span></b> <button id="game-signout" class="secondary mini">sign out</button></p>
+    <p class="center">time: <b><span id="cook-time">90</span>s</b> &middot; score: <b><span id="cook-score">0</span></b> &middot; served: <b><span id="cook-served">0</span></b> &middot; best: <b><span id="cook-best">0</span></b></p>
+    <div id="cook-order-box">
+      <h2 id="cook-order-name">press start!</h2>
+      <p id="cook-order-steps">tap start round to get your first order.</p>
+      <p id="cook-order-time"></p>
+    </div>
+    <div id="cook-ingredients"></div>
+    <p class="center"><button id="cook-start">start round (90s)</button></p>
+    <p id="cook-msg" class="center"></p>
+    <div id="cook-end" class="hidden">
+      <h2>time's up!</h2>
+      <p id="cook-end-text"></p>
+      <p class="center"><button id="cook-again">play again</button></p>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+var firebaseConfig = {
+    apiKey: "AIzaSyBM8k1SltnksCRZ5NvgggfQ952H3DZIyDY",
+    authDomain: "readium-33755.firebaseapp.com",
+    databaseURL: "https://readium-33755-default-rtdb.firebaseio.com",
+    projectId: "readium-33755",
+    storageBucket: "readium-33755.firebasestorage.app",
+    messagingSenderId: "1062133935488",
+    appId: "1:1062133935488:web:a00716635022a998f32565"
+  };
+firebase.initializeApp(firebaseConfig);
+var auth = firebase.auth();
+var db = firebase.database();
+var FOUNDERS = ["393cJa8SHXbuHTX4CTBf2yS4ePi1", "m9vGjZaNSVe1ofNotoUhuEx32BY2"];
+
+/* Same sign-in as the real site: username + password. The account email
+   is just username@readium.chat under the hood — there is no real email. */
+function loginEmail(username) { return username + "@readium.chat"; }
+function validUsername(u) { return /^[a-z0-9._-]{3,20}$/.test(u); }
+function friendlyAuthError(err) {
+  var code = err && err.code ? err.code : "";
+  if (code === "auth/user-not-found" || code === "auth/invalid-credential") {
+    return "No account with that username. Try creating one on readium.ink instead.";
+  }
+  if (code === "auth/wrong-password") { return "Wrong password. Try again."; }
+  if (code === "auth/too-many-requests") { return "Too many tries. Wait a bit and try again."; }
+  return "Something went wrong: " + (err.message || code);
+}
+function usernameFromUser(user) {
+  if (!user) { return "signed in"; }
+  if (user.displayName) { return user.displayName; }
+  if (user.email) { return user.email.split("@")[0]; }
+  return "signed in";
+}
+document.getElementById("signin-btn").onclick = function () {
+  var un = document.getElementById("signin-username").value.replace(/^\s+|\s+$/g, "").toLowerCase();
+  var pw = document.getElementById("signin-pass").value;
+  var msg = document.getElementById("auth-msg");
+  msg.textContent = "";
+  if (!validUsername(un)) { msg.textContent = "enter your username (3-20 characters)."; return; }
+  if (!pw) { msg.textContent = "enter your password."; return; }
+  auth.signInWithEmailAndPassword(loginEmail(un), pw).catch(function (err) {
+    msg.textContent = friendlyAuthError(err);
+  });
+};
+
+/* ---------- beta paywall ($2, Venmo @readium) ----------
+   Beta is a paid feature. Founders bypass it. Anyone else needs
+   users/<uid>/betaAccess === true. "I paid!" writes a paymentClaims
+   claim (same as the main site) — Mia confirms the Venmo payment. */
+function renderPaywall(user) {
+  var claim = document.getElementById("paywall-claim");
+  var note = document.getElementById("paywall-signin-note");
+  var msg = document.getElementById("paywall-msg");
+  if (msg) { msg.textContent = ""; }
+  if (!user) {
+    if (claim) { claim.className = "hidden"; }
+    if (note) { note.className = "note"; }
+    return;
+  }
+  if (claim) { claim.className = ""; }
+  if (note) { note.className = "note hidden"; }
+  var un = document.getElementById("paywall-user");
+  if (un) { un.value = usernameFromUser(user); paywallUpdateNote(); }
+  var vn = document.getElementById("paywall-venmo");
+  if (vn) { vn.value = ""; }
+}
+function paywallUpdateNote() {
+  var un = String(document.getElementById("paywall-user").value || "").trim().toLowerCase();
+  document.getElementById("paywall-note").textContent = (un ? un : "your username") + " beta";
+}
+function paywallSubmitClaim() {
+  var user = auth.currentUser;
+  var msg = document.getElementById("paywall-msg");
+  if (!user || user.isAnonymous) { msg.textContent = "sign in with your Readium account first."; return; }
+  var un = String(document.getElementById("paywall-user").value || "").trim().toLowerCase();
+  var vn = String(document.getElementById("paywall-venmo").value || "").trim();
+  if (!validUsername(un)) { msg.textContent = "enter your readium username (3-20 characters)."; return; }
+  db.ref("paymentClaims").push({
+    uid: user.uid,
+    username: un,
+    venmoName: vn,
+    item: "beta",
+    amount: 2,
+    at: firebase.database.ServerValue.TIMESTAMP,
+    status: "pending"
+  }, function (err) {
+    if (err) { msg.textContent = "could not send that — try again. (" + (err.message || err) + ")"; return; }
+    msg.textContent = "sent! Mia will confirm your Venmo payment and your beta access will appear.";
+  });
+}
+document.getElementById("paywall-user").oninput = paywallUpdateNote;
+document.getElementById("paywall-paid-btn").onclick = paywallSubmitClaim;
+document.getElementById("game-signout").onclick = function () { auth.signOut(); };
+auth.onAuthStateChanged(function (user) {
+  var authBox = document.getElementById("auth-box");
+  var gameBox = document.getElementById("game-box");
+  var paywall = document.getElementById("paywall-box");
+  if (!user || user.isAnonymous) {
+    authBox.className = "";
+    gameBox.className = "hidden";
+    paywall.className = "";
+    renderPaywall(null);
+    cookStop();
+    if (user && user.isAnonymous) {
+      document.getElementById("auth-msg").textContent = "That is a guest sign-in. Sign in with your Readium account to test the cooking game.";
+    }
+    return;
+  }
+  // signed in with a real account: beta is paid — check access first
+  var isF = FOUNDERS.indexOf(user.uid) !== -1;
+  db.ref("users/" + user.uid + "/betaAccess").once("value", function (snap) {
+    if (isF || snap.val() === true) {
+      authBox.className = "hidden";
+      paywall.className = "hidden";
+      gameBox.className = "";
+      document.getElementById("game-user").textContent = usernameFromUser(user);
+    } else {
+      authBox.className = "hidden";
+      gameBox.className = "hidden";
+      paywall.className = "";
+      renderPaywall(user);
+    }
+  });
+});
+
+/* ---------- cooking game ----------
+   90-second rounds. Orders come in with a 25-second patience timer —
+   tap the ingredients in the right order to serve before the customer
+   walks out. Wrong ingredient: -2 seconds and the streak resets.
+   Serving: 10 points + 2 per streak. Best score saves to localStorage
+   only: readium_cooking_best. */
+var COOK_SAVE_KEY = "readium_cooking_best";
+var COOK_ROUND_S = 90;
+var COOK_ORDER_S = 25;
+var DISHES = [
+  { name: "burger", steps: ["bun", "patty", "cheese", "bun"] },
+  { name: "pizza", steps: ["dough", "sauce", "cheese", "pepperoni"] },
+  { name: "salad", steps: ["lettuce", "tomato", "cucumber", "dressing"] },
+  { name: "pasta", steps: ["noodles", "sauce", "cheese"] },
+  { name: "soup", steps: ["broth", "carrot", "potato"] },
+  { name: "taco", steps: ["shell", "beef", "cheese", "lettuce"] }
+];
+var INGREDIENTS = ["bun", "patty", "cheese", "dough", "sauce", "pepperoni", "lettuce", "tomato", "cucumber", "dressing", "noodles", "broth", "carrot", "potato", "shell", "beef"];
+var cookBest = 0;
+var cookScore = 0;
+var cookServed = 0;
+var cookStreak = 0;
+var cookTimeLeft = COOK_ROUND_S;
+var cookOrderLeft = 0;
+var cookDish = null;
+var cookDone = 0;
+var cookTimer = null;
+var cookPlaying = false;
+var cookLastDish = -1;
+
+function $(id) { return document.getElementById(id); }
+function cookLoadBest() {
+  try {
+    var v = parseInt(localStorage.getItem(COOK_SAVE_KEY), 10);
+    if (!isNaN(v) && v > 0) { cookBest = v; }
+  } catch (e) { /* fresh best */ }
+  $("cook-best").textContent = cookBest;
+}
+function cookSaveBest() {
+  if (cookScore > cookBest) {
+    cookBest = cookScore;
+    try { localStorage.setItem(COOK_SAVE_KEY, String(cookBest)); } catch (e) { /* storage blocked */ }
+    $("cook-best").textContent = cookBest;
+  }
+}
+function cookRenderOrder() {
+  if (!cookDish) { return; }
+  $("cook-order-name").textContent = "order: " + cookDish.name;
+  var html = "";
+  for (var i = 0; i < cookDish.steps.length; i++) {
+    var cls = (i < cookDone) ? " class=\"done\"" : "";
+    html += "<span" + cls + ">" + cookDish.steps[i] + "</span>";
+    if (i < cookDish.steps.length - 1) { html += " &rarr; "; }
+  }
+  $("cook-order-steps").innerHTML = html;
+  $("cook-order-time").textContent = "customer waits " + cookOrderLeft + "s — serve it in order!";
+}
+function cookNewOrder() {
+  var idx;
+  do { idx = Math.floor(Math.random() * DISHES.length); } while (idx === cookLastDish && DISHES.length > 1);
+  cookLastDish = idx;
+  cookDish = DISHES[idx];
+  cookDone = 0;
+  cookOrderLeft = COOK_ORDER_S;
+  cookRenderOrder();
+}
+function cookTap(ing) {
+  if (!cookPlaying || !cookDish) { return; }
+  if (ing === cookDish.steps[cookDone]) {
+    cookDone += 1;
+    $("cook-msg").textContent = "";
+    if (cookDone >= cookDish.steps.length) {
+      var pts = 10 + cookStreak * 2;
+      cookScore += pts;
+      cookServed += 1;
+      cookStreak += 1;
+      $("cook-score").textContent = cookScore;
+      $("cook-served").textContent = cookServed;
+      $("cook-msg").textContent = "served a " + cookDish.name + "! +" + pts + " points (streak " + cookStreak + ").";
+      cookNewOrder();
+      return;
+    }
+    cookRenderOrder();
+  } else {
+    cookStreak = 0;
+    cookTimeLeft = Math.max(0, cookTimeLeft - 2);
+    $("cook-time").textContent = cookTimeLeft;
+    $("cook-msg").textContent = "wrong ingredient! -2 seconds.";
+  }
+}
+function cookTick() {
+  cookTimeLeft -= 1;
+  cookOrderLeft -= 1;
+  if (cookOrderLeft <= 0 && cookPlaying) {
+    cookStreak = 0;
+    $("cook-msg").textContent = "the customer walked out! new order...";
+    cookNewOrder();
+  }
+  $("cook-time").textContent = Math.max(0, cookTimeLeft);
+  if (cookDish) { cookRenderOrder(); }
+  if (cookTimeLeft <= 0) { cookEnd(); }
+}
+function cookStart() {
+  cookStop();
+  cookScore = 0;
+  cookServed = 0;
+  cookStreak = 0;
+  cookTimeLeft = COOK_ROUND_S;
+  cookPlaying = true;
+  $("cook-score").textContent = "0";
+  $("cook-served").textContent = "0";
+  $("cook-time").textContent = COOK_ROUND_S;
+  $("cook-msg").textContent = "";
+  $("cook-end").className = "hidden";
+  $("cook-start").className = "hidden";
+  cookNewOrder();
+  cookTimer = setInterval(cookTick, 1000);
+}
+function cookEnd() {
+  cookStop();
+  cookSaveBest();
+  $("cook-order-name").textContent = "round over!";
+  $("cook-order-steps").textContent = "you served " + cookServed + " dishes for " + cookScore + " points.";
+  $("cook-order-time").textContent = "";
+  $("cook-end-text").textContent = "score: " + cookScore + " &middot; served: " + cookServed + " &middot; best: " + cookBest;
+  $("cook-end").className = "";
+  $("cook-start").className = "";
+  $("cook-start").textContent = "start round (90s)";
+}
+function cookStop() {
+  if (cookTimer) { clearInterval(cookTimer); cookTimer = null; }
+  cookPlaying = false;
+  cookDish = null;
+}
+(function cookBuildIngredients() {
+  var box = $("cook-ingredients");
+  for (var i = 0; i < INGREDIENTS.length; i++) {
+    (function (ing) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "secondary";
+      b.textContent = ing;
+      b.onclick = function () { cookTap(ing); };
+      box.appendChild(b);
+    })(INGREDIENTS[i]);
+  }
+})();
+$("cook-start").onclick = cookStart;
+$("cook-again").onclick = cookStart;
+cookLoadBest();
+</script>
+</body>
+</html>
