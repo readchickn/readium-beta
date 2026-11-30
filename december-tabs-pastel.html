@@ -255,6 +255,7 @@ var DEC_WHEEL_PRIZES = [50, 100, 100, 200, 200, 300, 500, 1000];
 var myDecTeam = null;
 var myDecCanes = 0;
 var decCandyRef = null;
+var decStationsRef = null;
 var myDecStations = {};
 var myDecParts = { wood: 0, fabric: 0, paint: 0, wheels: 0 };
 var myDecToys = { teddy: 0, train: 0, doll: 0, blocks: 0, robot: 0 };
@@ -428,7 +429,14 @@ function enterDec() {
     if (cl) { cl.textContent = myDecCanes; }
     renderDecPartsShop();
   });
-  db.ref("decStations/" + uid).once("value", function (snap) {
+  /* persistent stations listener (2026-11-30): the craft / deliver /
+     advent / spin / gift / cook transactions read decStations/<uid> from
+     the LOCAL cache, and a one-time read does not keep it warm — the
+     transaction saw null parts and aborted as "not enough parts" even
+     when the screen showed enough. keep it synced like decCandyRef. */
+  if (decStationsRef) { decStationsRef.off("value"); }
+  decStationsRef = db.ref("decStations/" + uid);
+  decStationsRef.on("value", function (snap) {
     myDecStations = snap.val() || {};
     if (myDecStations.parts) {
       for (var i = 0; i < DEC_PARTS.length; i++) {
@@ -1502,6 +1510,7 @@ auth.onAuthStateChanged(function (user) {
     renderPaywall(null);
     stopDecCountdown();
     if (decCandyRef) { decCandyRef.off("value"); decCandyRef = null; }
+    if (decStationsRef) { decStationsRef.off("value"); decStationsRef = null; }
     myDecTeam = null; myDecCanes = 0; myDecStations = {};
     myDecParts = { wood: 0, fabric: 0, paint: 0, wheels: 0 };
     myDecToys = { teddy: 0, train: 0, doll: 0, blocks: 0, robot: 0 };
