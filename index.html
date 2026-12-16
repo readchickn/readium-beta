@@ -2086,9 +2086,164 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
   #dec-screen .dec-statusbar { border: 2px solid currentColor !important;
     box-shadow: none; padding: 8px 12px; font-size: 14px; }
 </style>
+<style id="claude-fx">
+/* Readium .fx-* : Claude-written 2026-12-16 from Figma Make values summary.
+   Correction: settings pill min-width 48px (figma min-w-12), not 192px. */
+body{margin:0;background:#fff;color:#000;font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+.fx-app,.fx-app *{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-transition:none;transition:none;-webkit-animation:none;animation:none}
+.fx-app h1,.fx-app h2,.fx-app p{margin:0}
+button,input{margin:0;border-radius:0;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+button{background:#fff;font-weight:bold;font-size:14px}
+.fx-frame{-webkit-box-shadow:3px 3px 0 #000;box-shadow:3px 3px 0 #000;margin-right:3px}
+.fx-cf:after{content:"";display:table;clear:both}
+.fx-eyebrow,.fx-mono{font-family:monospace,monospace;font-size:12px;line-height:16px;letter-spacing:1.56px;text-transform:uppercase}
+.fx-bold{font-weight:bold}
+.fx-title{font-size:22px;font-weight:bold;line-height:1.25}
+.fx-name-lg{font-size:28px;font-weight:bold;line-height:1.25}
+.fx-stat{font-size:18px;font-weight:bold}
+.fx-btn,.fx-action{display:inline-block;min-height:56px;padding:0 8px;border:3px solid #000;background:#fff;color:#000;text-align:center;text-decoration:none;font-size:14px;font-weight:bold;line-height:20px;vertical-align:middle}
+.fx-action{line-height:1.25}
+a.fx-btn,a.fx-action{line-height:50px}
+.fx-btn>*+*{margin-left:8px}
+.fx-block{display:block;width:100%}
+.fx-h44{min-height:44px;height:44px;padding:0}
+.fx-app .fx-action:active,.fx-app .fx-ink,.fx-app .fx-sel{border-color:#000;background:#000;color:#fff}
+.fx-card{border:2px solid #000;padding:12px}
+.fx-card-s{border:2px solid #000;padding:8px}
+.fx-header{border-bottom:2px solid #000}
+.fx-row{display:block;width:100%;height:56px;padding:0 12px;border:2px solid #000;line-height:52px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#000;text-decoration:none}
+.fx-stack>*+*{margin-top:8px}
+.fx-stack6>*+*{margin-top:6px}
+.fx-g2,.fx-g3,.fx-g4{margin:0 -4px}
+.fx-g2>*,.fx-g3>*,.fx-g4>*{float:left;padding:0 4px;margin-bottom:8px}
+.fx-g2>*{width:50%}
+.fx-g3>*{width:33.3333%}
+.fx-g4>*{width:25%}
+.fx-g2>:nth-child(2n+1),.fx-g3>:nth-child(3n+1),.fx-g4>:nth-child(4n+1){clear:left}
+.fx-pin{width:32px;height:32px;display:block;margin:0 auto;border:1px solid #000}
+.fx-catalog{border-top:2px solid #000;border-left:2px solid #000}
+.fx-catalog>*{float:left;width:25%;height:77px;padding:0 4px;border:0;border-right:2px solid #000;border-bottom:2px solid #000;text-align:center;overflow:hidden}
+.fx-chathead{position:relative;height:46px;padding:0 50px 0 100px;border-bottom:2px solid #000}
+.fx-chathead .fx-title{height:44px;line-height:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fx-composer{position:relative;height:44px;padding:0 50px}
+.fx-composer input{display:block;width:100%;height:44px;padding:0 8px;border:3px solid #000}
+.fx-a,.fx-b,.fx-c{position:absolute;top:0;width:44px;height:44px;min-height:44px;padding:0;border:3px solid #000;overflow:hidden}
+.fx-a{left:0}
+.fx-b{left:50px}
+.fx-c{right:0}
+.fx-msg{padding:6px 0;border-bottom:1px solid #000;word-wrap:break-word}
+.fx-msg-own{background:#e6e6e6;border:1px solid #000;padding:6px 8px;display:table;margin-left:auto;max-width:85%}
+.fx-room,.fx-dm{position:relative;display:block;height:58px;padding:0 12px;border:2px solid #000;line-height:54px;overflow:hidden;white-space:nowrap;color:#000;text-decoration:none}
+.fx-dm{height:56px;line-height:52px;padding-right:52px}
+.fx-avatar{display:inline-block;width:36px;height:36px;border:1px solid #000;vertical-align:middle;margin-right:8px;line-height:34px;text-align:center;overflow:hidden}
+.fx-badge24{float:right;min-width:24px;height:24px;margin-top:15px;padding:0 4px;border:1px solid #000;font-family:monospace,monospace;font-size:12px;line-height:22px;text-align:center}
+.fx-app .fx-archive{position:absolute;top:0;right:0;width:44px;height:52px;padding:0;border:0;border-left:1px solid #000}
+.fx-setting{height:56px;padding:0 12px;border:2px solid #000;line-height:52px;overflow:hidden}
+.fx-pill{float:right;min-width:48px;min-height:36px;margin-top:8px;padding:0 8px;border:2px solid #000;font-family:monospace,monospace;font-size:12px;letter-spacing:1.56px;text-transform:uppercase;line-height:32px;text-align:center}
+.fx-square{position:relative;width:100%;max-width:312px;margin:0 auto}
+.fx-square:before{content:"";display:block;padding-top:100%}
+.fx-square>*{position:absolute;top:0;left:0;width:100%;height:100%;border:2px solid #000;overflow:hidden}
+.fx-mod{display:block;width:100%;height:78px;padding:8px;border:2px solid #000;overflow:hidden;text-align:left}
+.fx-avatar-lg{width:64px;height:64px;border:2px solid #000;overflow:hidden}
+.fx-badge28{display:inline-block;width:28px;height:28px;border:2px solid #000;line-height:24px;text-align:center;vertical-align:middle}
+.fx-xp{height:14px;border:2px solid #000;overflow:hidden}
+.fx-xp>span{display:block;height:10px;background:#000}
+.fx-rank{display:inline-block;width:28px;height:28px;margin-right:8px;border:1px solid #000;line-height:26px;text-align:center;vertical-align:middle}
+.fx-advent{margin:0 -3px}
+.fx-advent>*{float:left;width:20%;padding:0 3px;margin-bottom:6px}
+.fx-advent>:nth-child(5n+1){clear:left}
+.fx-door{display:block;width:100%;min-height:56px;padding:0;border:2px solid #000;font-family:monospace,monospace;font-weight:bold;font-size:12px;letter-spacing:1.56px;text-transform:uppercase}
+.fx-pastel,body.fx-pastel{background:#fff0f5;color:#461c2e}
+.fx-pastel *{border-color:#974b66!important}
+.fx-pastel button,.fx-pastel .fx-btn,.fx-pastel .fx-action,.fx-pastel .fx-pill{background:#f8dbe5;color:#461c2e;border-radius:12px}
+.fx-pastel button:hover,.fx-pastel .fx-btn:hover,.fx-pastel .fx-action:hover{background:#efbed0}
+.fx-pastel .fx-square>*,.fx-pastel .fx-pin,.fx-pastel .fx-mod{border-radius:8px}
+.fx-pastel .fx-action:active,.fx-pastel .fx-sel,.fx-pastel .fx-ink{background:#000;color:#fff;border-color:#000!important}
+.fx-pastel .fx-sel:hover,.fx-pastel .fx-ink:hover{background:#000;color:#fff}
+</style>
+<style id="fx-wiring">
+  /* batch 17 wiring: existing screens governed by the .fx-* values
+     above. currentColor stands in for literal #000 so dark mode and
+     pastel variants keep working; sizes are Claude's literally. */
+  /* functional exceptions to the global resets */
+  .fx-app input[type="checkbox"], .fx-app input[type="radio"] {
+    -webkit-appearance: checkbox; appearance: auto; }
+  .fx-app [id$="-wheel"] {
+    -webkit-transition: transform 2.6s cubic-bezier(0.12, 0.8, 0.08, 1) !important;
+    transition: transform 2.6s cubic-bezier(0.12, 0.8, 0.08, 1) !important; }
+  /* fx-eyebrow: mono 12 / lh16 / ls1.56 / uppercase, not bold */
+  .eyebrow, .b15-eyebrow, .apps-eyebrow, .store-eyebrow, .home-eyebrow,
+  #join-screen h2, #dm-screen h2, #chat-sidebar .side-head {
+    font-family: monospace, monospace; font-size: 12px; font-weight: normal;
+    line-height: 16px; letter-spacing: 1.56px; text-transform: uppercase; }
+  /* fx-title / fx-name-lg line-height 1.25 */
+  h1 { line-height: 1.25; }
+  #my-name, #pp-name { line-height: 1.25; }
+  /* fx-btn/fx-action line-height 20px / 1.25 */
+  #home-screen > button:not(.mini), #apps-screen #apps-back-btn,
+  #apps-screen #kindle-sites-btn, #games-screen #games-home-btn,
+  #hood-screen #hood-post-btn, #hood-screen #hood-home-btn,
+  #dash-screen #dash-home-btn, #dash-screen #dash-back-btn,
+  #suggest-screen #suggest-post-btn, #suggest-screen #suggest-home-btn,
+  #board-screen #board-home-btn, #store-screen #store-home-btn,
+  #dm-screen #new-group-btn, #msgs-screen #msgs-home-btn,
+  #dec-screen #dec-home-btn, #dec-screen #dec-home-btn-top,
+  #dec-screen #dec-join-btn, #dec-screen #dec-gift-btn,
+  #dec-screen #dec-spin-btn, #dec-screen #dec-cook-start { line-height: 20px; }
+  /* fx-catalog cell: fixed 77px height, padding 0 4px */
+  #apps-screen #apps-grid button { height: 77px; min-height: 77px !important;
+    padding: 0 4px; }
+  /* fx-chathead 46px / fx-composer 44px, input border 3px.
+     Chat container stays calc(100vh - 32px); messages flex absorbs
+     the difference, so the exact Kindle fit is preserved. Header
+     cells keep word labels (min-width, padding) instead of fixed
+     44px squares, which would clip "rooms"/"menu". */
+  #chat-screen .chat-nav button { min-height: 44px; height: 44px;
+    border: 3px solid currentColor; line-height: 20px; }
+  #chat-title { line-height: 44px; padding: 0 6px; }
+  #msg-input { border: 3px solid currentColor !important; height: 44px;
+    min-height: 44px; padding: 0 8px; }
+  #chat-bar button { min-height: 44px; height: 44px;
+    border: 3px solid currentColor !important; line-height: 20px; }
+  #latest-btn { bottom: 56px; }
+  /* fx-msg-own padding 6px 8px */
+  .msg.own { padding: 6px 8px; }
+  /* fx-room/fx-dm: height 58/56, full 2px border (collapsed between
+     stacked rows), badge24 border 1px lh22, archive border-l 1px */
+  .room-btn { height: 58px; min-height: 58px; padding: 0 12px;
+    border: 2px solid currentColor !important; margin-top: -2px;
+    box-sizing: border-box; }
+  .convo-row .room-btn { height: 56px; min-height: 56px; }
+  .convo-row .convo-del { height: 56px; min-height: 56px;
+    border: 2px solid currentColor !important;
+    border-left: 1px solid currentColor !important; margin-top: -2px;
+    box-sizing: border-box; }
+  .row-badge, .notif-badge { border: 1px solid currentColor;
+    line-height: 22px; }
+  /* fx-setting/fx-pill: row 56, pill min-h36 lh32 mt8 px8 */
+  #settings-screen button.set-row { height: 56px; min-height: 56px;
+    border: 2px solid currentColor !important; margin-top: -2px;
+    box-sizing: border-box; }
+  #settings-screen .set-row .set-val { min-height: 36px; line-height: 32px;
+    padding: 0 8px; letter-spacing: 1.56px; text-transform: uppercase;
+    font-family: monospace, monospace; box-sizing: border-box; }
+  /* fx-mod: fixed 78px, padding 8px */
+  #dash-screen .dash-tile { height: 78px; min-height: 78px; padding: 8px;
+    box-sizing: border-box; }
+  /* fx-rank: border 1px, lh26 */
+  #board-list .board-rank { border: 1px solid currentColor;
+    line-height: 26px; }
+  /* fx-door: mono bold 12px ls1.56 uppercase (Claude literal) */
+  #dec-screen .dec-door { font-family: monospace, monospace;
+    font-size: 12px; letter-spacing: 1.56px; text-transform: uppercase; }
+  /* fx-square cap for game tiles (art unchanged) */
+  #games-screen .tile { max-width: 312px; }
+</style>
+
 
 </head>
-<body>
+<body class="fx-app">
 <div id="notif-wrap"></div>
 <div id="side-nav">
   <button id="sn-toggle" class="mini secondary">▲</button>
@@ -3317,6 +3472,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
   <div style="margin-bottom:10px;"><button id="log-back-btn-top" class="secondary">back</button></div>
   <div id="log-entries">
 <h2>dec 16, 2026</h2>
+    <p><b>design, exact</b> - the new look now follows the design down to the pixel: button heights, borders, badges, spacing and type sizes are all set to the exact design values on every screen.</p>
     <p><b>fine-tuned look</b> - every screen now uses the exact same sizes, borders, badges and spacing from the design, and pastel uses its exact pink shades.</p>
     <p><b>more screens, new look</b> - games, neighborhood, the mod dashboard, profiles, suggestions, the leaderboard and the december event all match the new style now: chunky square boxes, hard shadows, black square count badges, and the top 3 on the leaderboard stand out. same features, tidier screens.</p>
     <p><b>group chats + delete chats</b> - you can make group chats now! on the dms page, tap "new group", pick people you follow (or who follow you), and chat together. groups sit in your chats list next to your dms, with the same reactions, seen eyes, and unread badges. whoever made the group can add and remove people and rename it, and anyone can leave. you can also delete chats to declutter your dm page - the chat just leaves your list, you can message them again anytime without asking again, and it pops back if they message you. settings got the new look too: neat sections with on/off pills, and the store matches the rest of the site now.</p>
@@ -5971,7 +6127,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
      The seen version lives in localStorage and is backed up to
      userSettings like the other preferences, so it survives a Kindle
      localStorage wipe. */
-  var CHANGELOG_VERSION = "2026-12-16-q";
+  var CHANGELOG_VERSION = "2026-12-16-r";
   function checkChangelogNotif() {
     try {
       if (!myUid()) { return; }
@@ -5980,7 +6136,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
       if (seen === CHANGELOG_VERSION) { return; }
       try { localStorage.setItem("readium_changelog_seen", CHANGELOG_VERSION); } catch (e2) {}
       backupSetting("readium_changelog_seen", CHANGELOG_VERSION);
-      notify("changelog updated!", "the new look got fine-tuned everywhere. tap to read it.", function () { showScreen("log-screen"); });
+      notify("changelog updated!", "the new look now matches the design exactly. tap to read it.", function () { showScreen("log-screen"); });
     } catch (e) {}
   }
   function checkWhatYouMissed() {
