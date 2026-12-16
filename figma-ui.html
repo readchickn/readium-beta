@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figma UI test — Readium Beta</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; background: #ffffff; color: #111111; max-width: 620px; margin: 0 auto; padding: 16px 12px; font-size: 17px; line-height: 1.45; }
+  body.wide { max-width: 980px; }
+  body.pastel { background: #fdf0f5; color: #5a3a4a; }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  body.wide .wrap { max-width: 980px; }
+  h1 { font-size: 28px; text-align: center; margin: 0 0 8px 0; }
+  p { margin: 0 0 16px 0; }
+  a { color: #111111; }
+  body.pastel a { color: #8a4a6a; }
+  .hidden { display: none; }
+  .note { font-size: 15px; color: #555555; }
+  body.pastel .note { color: #9a7a8a; }
+  .center { text-align: center; }
+  .eyebrow { font-family: "Courier New", monospace; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 4px 0; }
+  /* anchor index */
+  .index { border: 2px solid #111111; padding: 10px 12px; margin: 14px 0; overflow: hidden; }
+  body.pastel .index { border-color: #d8a8c0; border-radius: 12px; background: #ffffff; }
+  .index a { float: left; width: 48%; margin: 1%; box-sizing: border-box; border: 2px solid #111111; padding: 10px 8px; text-align: center; text-decoration: none; font-size: 16px; background: #ffffff; }
+  body.pastel .index a { border-color: #d8a8c0; border-radius: 10px; color: #8a4a6a; }
+  /* screen cards */
+  .screen { border: 2px solid #111111; box-shadow: 6px 6px 0 #111111; background: #ffffff; padding: 14px; margin: 22px 0; }
+  body.pastel .screen { border-color: #d8a8c0; box-shadow: 6px 6px 0 #e8c8d8; border-radius: 14px; }
+  .screen h2 { font-size: 22px; margin: 0 0 10px 0; border-bottom: 6px double #111111; padding-bottom: 6px; text-align: center; font-variant: small-caps; }
+  body.pastel .screen h2 { border-bottom-color: #d8a8c0; }
+  /* generic buttons */
+  button { font-family: inherit; font-size: 18px; padding: 10px 16px; background: #111111; color: #ffffff; border: 2px solid #111111; cursor: pointer; width: 100%; box-sizing: border-box; margin: 6px 0; min-height: 56px; }
+  button.secondary { background: #ffffff; color: #111111; }
+  button:disabled { background: #cccccc; border-color: #cccccc; color: #666666; cursor: default; }
+  body.pastel button { background: #b85a8a; border-color: #b85a8a; border-radius: 12px; }
+  body.pastel button.secondary { background: #ffffff; color: #8a4a6a; border-color: #d8a8c0; }
+  body.pastel button:disabled { background: #e8d0dc; border-color: #e8d0dc; color: #a88898; }
+  .pair { overflow: hidden; }
+  .pair button { float: left; width: 48%; margin: 1%; }
+  .acc-body { border: 2px solid #111111; border-top: none; padding: 10px 12px; margin: -6px 0 6px 0; font-size: 16px; }
+  body.pastel .acc-body { border-color: #d8a8c0; border-radius: 0 0 12px 12px; }
+  .logo { font-size: 34px; font-weight: bold; text-align: center; margin: 2px 0 0 0; }
+  .tagline { text-align: center; font-style: italic; margin: 0 0 10px 0; font-size: 16px; }
+  /* pinned row: labeled, tall */
+  .pinned { overflow: hidden; margin-top: 8px; }
+  .pinned button { float: left; width: 23%; margin: 1%; min-height: 64px; font-size: 15px; padding: 8px 2px; }
+  /* shared-border grids */
+  .grid { overflow: hidden; border-top: 2px solid #111111; border-left: 2px solid #111111; }
+  body.pastel .grid { border-color: #d8a8c0; }
+  .cell { float: left; width: 25%; box-sizing: border-box; border-right: 2px solid #111111; border-bottom: 2px solid #111111; background: #ffffff; color: #111111; margin: 0; min-height: 92px; padding: 10px 2px 8px 2px; font-size: 15px; }
+  body.pastel .cell { border-color: #d8a8c0; color: #8a4a6a; border-radius: 0; }
+  .cell .ico { display: block; font-size: 30px; line-height: 1.2; font-weight: bold; }
+  /* chat */
+  .chat-head { display: table; width: 100%; border: 2px solid #111111; box-sizing: border-box; }
+  body.pastel .chat-head { border-color: #d8a8c0; }
+  .chat-head div { display: table-cell; vertical-align: middle; text-align: center; padding: 10px 4px; border-right: 2px solid #111111; font-size: 16px; }
+  body.pastel .chat-head div { border-right-color: #d8a8c0; }
+  .chat-head div:last-child { border-right: none; }
+  .chat-head .ttl { font-weight: bold; font-size: 19px; }
+  .chat-head button { width: auto; min-height: 44px; margin: 0; padding: 6px 12px; font-size: 16px; }
+  .menu-row { border: 2px solid #111111; border-top: none; padding: 8px; overflow: hidden; }
+  body.pastel .menu-row { border-color: #d8a8c0; }
+  .menu-row button { float: left; width: 48%; margin: 1%; min-height: 48px; font-size: 16px; }
+  #chat-msgs { border: 2px solid #111111; border-top: none; height: 300px; overflow-y: auto; padding: 6px 10px; }
+  body.pastel #chat-msgs { border-color: #d8a8c0; }
+  .msg { padding: 6px 2px; border-bottom: 1px solid #111111; line-height: 1.35; font-size: 16px; }
+  body.pastel .msg { border-bottom-color: #e0b8cc; }
+  .msg b { margin-right: 6px; }
+  .msg .time { font-size: 13px; color: #555555; margin-left: 6px; }
+  .msg.own { text-align: right; }
+  .msg.own .bubble { display: inline-block; border: 2px solid #111111; padding: 6px 10px; background: #eeeeee; text-align: left; max-width: 85%; }
+  body.pastel .msg.own .bubble { border-color: #d8a8c0; background: #fbe4ef; border-radius: 12px; }
+  .typing { font-style: italic; font-size: 15px; color: #555555; padding: 6px 2px; min-height: 20px; }
+  .composer { display: table; width: 100%; margin-top: 8px; }
+  .composer .field, .composer .send { display: table-cell; vertical-align: middle; }
+  .composer .send { width: 96px; padding-left: 8px; }
+  .composer input { width: 100%; height: 52px; box-sizing: border-box; font-family: inherit; font-size: 16px; border: 2px solid #111111; padding: 8px 10px; }
+  body.pastel .composer input { border-color: #d8a8c0; border-radius: 12px; }
+  .composer button { height: 52px; min-height: 52px; margin: 0; }
+  /* room list */
+  .room { display: block; overflow: hidden; min-height: 56px; padding: 12px 8px; border-bottom: 1px solid #111111; color: #111111; text-decoration: none; box-sizing: border-box; }
+  body.pastel .room { border-bottom-color: #e0b8cc; color: #5a3a4a; }
+  .room .badge { float: right; min-width: 26px; padding: 3px 6px; background: #111111; color: #ffffff; text-align: center; font-weight: bold; font-size: 15px; }
+  body.pastel .room .badge { background: #b85a8a; border-radius: 8px; }
+  .room .rname { font-weight: bold; font-size: 18px; }
+  .room .rsub { display: block; font-size: 14px; color: #555555; font-style: italic; }
+  body.pastel .room .rsub { color: #9a7a8a; }
+  /* settings */
+  .group-head { font-family: "Courier New", monospace; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin: 16px 0 4px 0; border-bottom: 2px solid #111111; padding-bottom: 4px; }
+  body.pastel .group-head { border-bottom-color: #d8a8c0; }
+  .set-row { display: block; width: 100%; min-height: 56px; background: transparent; border: none; border-bottom: 1px solid #111111; font-size: 18px; text-align: left; margin: 0; padding: 10px 4px; color: #111111; box-sizing: border-box; overflow: hidden; }
+  body.pastel .set-row { border-bottom-color: #e0b8cc; color: #5a3a4a; background: transparent; }
+  .pill { float: right; min-width: 64px; text-align: center; padding: 5px 10px; border: 2px solid #111111; font-weight: bold; font-size: 15px; background: #ffffff; color: #111111; }
+  .pill.on { background: #111111; color: #ffffff; }
+  body.pastel .pill { border-color: #d8a8c0; color: #8a4a6a; border-radius: 999px; }
+  body.pastel .pill.on { background: #b85a8a; color: #ffffff; border-color: #b85a8a; }
+  /* store */
+  .xp-chip { display: inline-block; background: #111111; color: #ffffff; font-weight: bold; padding: 6px 14px; font-size: 17px; }
+  body.pastel .xp-chip { background: #b85a8a; border-radius: 999px; }
+  .store-grid { overflow: hidden; margin-top: 10px; }
+  .store-card { float: left; width: 48%; margin: 1%; box-sizing: border-box; border: 2px solid #111111; padding: 12px 10px; text-align: center; background: #ffffff; }
+  body.pastel .store-card { border-color: #d8a8c0; border-radius: 12px; }
+  .store-card .ico { display: block; font-size: 36px; font-weight: bold; line-height: 1.2; }
+  .store-card .iname { font-weight: bold; font-size: 18px; display: block; margin: 4px 0 2px 0; }
+  .store-card .price { display: block; font-size: 16px; margin-bottom: 8px; }
+  .store-card button { min-height: 52px; margin: 0; }
+  /* pastel home card */
+  .pastel-card { background: #fdf0f5; border-color: #d8a8c0; box-shadow: 6px 6px 0 #e8c8d8; border-radius: 14px; color: #5a3a4a; }
+  .pastel-card h2 { border-bottom-color: #d8a8c0; }
+  .pastel-card button { background: #b85a8a; border-color: #b85a8a; border-radius: 12px; }
+  .pastel-card button.secondary { background: #ffffff; color: #8a4a6a; border-color: #d8a8c0; }
+  .pastel-card .acc-body { border-color: #d8a8c0; border-radius: 0 0 12px 12px; }
+</style>
+<link rel="stylesheet" href="rekindle.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Figma UI test</h1>
+  <p class="center note">figma design test — not the real site. A recreation of the Figma Make mockup so it can be tried on a Kindle. Buttons work locally; nothing is saved.</p>
+  <div class="index">
+    <a href="#s-home">01 Home</a><a href="#s-apps">02 Apps</a>
+    <a href="#s-games">03 Games</a><a href="#s-chat">04 Chat room</a>
+    <a href="#s-rooms">05 Room list</a><a href="#s-settings">06 Settings</a>
+    <a href="#s-store">07 Store</a><a href="#s-pastel">08 Home · Pastel</a>
+  </div>
+
+  <!-- 01 HOME -->
+  <div class="screen" id="s-home">
+    <p class="eyebrow">01 · Home</p>
+    <p class="logo">Readium!</p>
+    <p class="tagline">hey yall this is chickn</p>
+    <button>messages</button>
+    <button class="secondary" onclick="toggleAcc('acc-dec')">december event</button>
+    <div class="acc-body hidden" id="acc-dec">Santa's Workshop + Advent Calendar. Craft toys, deliver them by sleigh, earn candy canes. (In the mockup this expands in place instead of opening a new page.)</div>
+    <div class="pair">
+      <button class="secondary">games</button><button class="secondary">neighborhood</button>
+      <button class="secondary">see all apps</button><button class="secondary" onclick="toggleAcc('acc-dash')">mod dashboard</button>
+    </div>
+    <div class="acc-body hidden" id="acc-dash">reports (2) · payment claims (1) · applications (0) · mod blogs (3)</div>
+    <p class="eyebrow" style="margin-top:12px;">pinned</p>
+    <div class="pinned">
+      <button class="secondary">fishing</button><button class="secondary">pet</button><button class="secondary">store</button><button class="secondary">blog</button>
+    </div>
+  </div>
+
+  <!-- 02 APPS -->
+  <div class="screen" id="s-apps">
+    <p class="eyebrow">02 · Apps</p>
+    <h2>all apps</h2>
+    <div class="grid">
+      <button class="cell"><span class="ico">&#9634;</span>daily planner</button><button class="cell"><span class="ico">&#9998;</span>notes</button><button class="cell"><span class="ico">&#9638;</span>calendar</button><button class="cell"><span class="ico">&#10003;</span>to-do list</button>
+      <button class="cell"><span class="ico">&#9728;</span>weather</button><button class="cell"><span class="ico">W</span>wordle</button><button class="cell"><span class="ico">&#8767;</span>snake</button><button class="cell"><span class="ico">2</span>2048</button>
+      <button class="cell"><span class="ico">&#9201;</span>timer</button><button class="cell"><span class="ico">&#9999;</span>sketchpad</button><button class="cell"><span class="ico">&#247;</span>calculator</button><button class="cell"><span class="ico">&#9835;</span>jukebox</button>
+    </div>
+  </div>
+
+  <!-- 03 GAMES -->
+  <div class="screen" id="s-games">
+    <p class="eyebrow">03 · Games</p>
+    <h2>games</h2>
+    <div class="grid">
+      <button class="cell"><span class="ico">W</span>wordle</button><button class="cell"><span class="ico">&#8767;</span>snake</button><button class="cell"><span class="ico">2</span>2048</button><button class="cell"><span class="ico">&#10040;</span>mines</button>
+      <button class="cell"><span class="ico">&#9822;</span>chess</button><button class="cell"><span class="ico">&#9679;</span>pong</button><button class="cell"><span class="ico">?</span>memory</button><button class="cell"><span class="ico">&#9824;</span>solitaire</button>
+    </div>
+  </div>
+
+  <!-- 04 CHAT -->
+  <div class="screen" id="s-chat">
+    <p class="eyebrow">04 · Chat room</p>
+    <div class="chat-head">
+      <div style="width:76px;"><button class="secondary">back</button></div>
+      <div style="width:76px;"><button class="secondary">home</button></div>
+      <div class="ttl">general</div>
+      <div style="width:76px;"><button class="secondary" onclick="toggleAcc('chat-menu')">menu</button></div>
+    </div>
+    <div class="menu-row hidden" id="chat-menu">
+      <button class="secondary">members</button><button class="secondary">star room</button>
+      <button class="secondary">report room</button><button class="secondary">mute</button>
+    </div>
+    <div id="chat-msgs">
+      <div class="msg"><b>mango</b>morning!! who finished the advent door today<span class="time">9:02am</span></div>
+      <div class="msg"><b>eggdemolisher</b>me, got a robot part. the sleigh cap is evil though<span class="time">9:03am</span></div>
+      <div class="msg"><b>lunavibe</b>500 a day is plenty if you craft the cheap toys first<span class="time">9:04am</span></div>
+      <div class="msg own"><span class="bubble"><b>you</b>testing the figma layout, ignore me</span></div>
+      <div class="msg"><b>nic</b>it actually looks clean on kindle ngl<span class="time">9:05am</span></div>
+    </div>
+    <p class="typing">mango is typing…</p>
+    <div class="composer">
+      <div class="field"><input id="chat-input" type="text" maxlength="500" placeholder="Type a message..." autocomplete="off"></div>
+      <div class="send"><button id="chat-send">Send</button></div>
+    </div>
+  </div>
+
+  <!-- 05 ROOM LIST -->
+  <div class="screen" id="s-rooms">
+    <p class="eyebrow">05 · Room list</p>
+    <h2>messages</h2>
+    <a class="room" href="#s-chat"><span class="badge">3</span><span class="rname">general</span><span class="rsub">everyone, everything</span></a>
+    <a class="room" href="#s-chat"><span class="badge">2</span><span class="rname">book club</span><span class="rsub">what are we reading this week</span></a>
+    <a class="room" href="#s-chat"><span class="badge">1</span><span class="rname">december event</span><span class="rsub">teams, toys, sleigh deliveries</span></a>
+    <a class="room" href="#s-chat"><span class="rname">art corner</span><span class="rsub">show your drawings</span></a>
+    <a class="room" href="#s-chat"><span class="rname">help desk</span><span class="rsub">stuck? ask here</span></a>
+  </div>
+
+  <!-- 06 SETTINGS -->
+  <div class="screen" id="s-settings">
+    <p class="eyebrow">06 · Settings</p>
+    <h2>settings</h2>
+    <p class="group-head">display</p>
+    <button class="set-row" onclick="toggleSet(this,'wide')">PC mode <span class="pill">OFF</span></button>
+    <button class="set-row" onclick="toggleSet(this,'pastel')">pastel look <span class="pill">OFF</span></button>
+    <button class="set-row" onclick="toggleSet(this,'')">show timestamps <span class="pill on">ON</span></button>
+    <p class="group-head">chat</p>
+    <button class="set-row" onclick="toggleSet(this,'')">typing indicators <span class="pill on">ON</span></button>
+    <button class="set-row" onclick="toggleSet(this,'')">send on enter <span class="pill">OFF</span></button>
+    <p class="note" style="margin-top:10px;">PC mode widens this page; pastel look actually recolors it. (The mockup's pastel toggle did nothing — this one works.)</p>
+  </div>
+
+  <!-- 07 STORE -->
+  <div class="screen" id="s-store">
+    <p class="eyebrow">07 · Store</p>
+    <h2>xp store</h2>
+    <p class="center"><span class="xp-chip">your xp: <span id="xp-bal">500</span></span></p>
+    <div class="store-grid">
+      <div class="store-card"><span class="ico">&#9733;</span><span class="iname">gold star</span><span class="price">100 xp</span><button onclick="buy(this,100)">Buy</button></div>
+      <div class="store-card"><span class="ico">&#9749;</span><span class="iname">tea badge</span><span class="price">150 xp</span><button onclick="buy(this,150)">Buy</button></div>
+      <div class="store-card"><span class="ico">&#9998;</span><span class="iname">name tag</span><span class="price">250 xp</span><button onclick="buy(this,250)">Buy</button></div>
+      <div class="store-card"><span class="ico">&#128214;</span><span class="iname">book badge</span><span class="price">300 xp</span><button onclick="buy(this,300)">Buy</button></div>
+    </div>
+    <p class="note center" id="store-msg" style="margin-top:10px;"></p>
+  </div>
+
+  <!-- 08 HOME PASTEL -->
+  <div class="screen pastel-card" id="s-pastel">
+    <p class="eyebrow">08 · Home · Pastel</p>
+    <p class="logo">Readium!</p>
+    <p class="tagline">hey yall this is chickn</p>
+    <button>messages</button>
+    <button class="secondary" onclick="toggleAcc('acc-dec-p')">december event</button>
+    <div class="acc-body hidden" id="acc-dec-p">Santa's Workshop + Advent Calendar. Craft toys, deliver them by sleigh, earn candy canes.</div>
+    <div class="pair">
+      <button class="secondary">games</button><button class="secondary">neighborhood</button>
+      <button class="secondary">see all apps</button><button class="secondary">mod dashboard</button>
+    </div>
+    <p class="eyebrow" style="margin-top:12px;">pinned</p>
+    <div class="pinned">
+      <button class="secondary">fishing</button><button class="secondary">pet</button><button class="secondary">store</button><button class="secondary">blog</button>
+    </div>
+  </div>
+
+  <p class="center note"><a href="index.html">back to beta</a> · <a href="https://readium.ink">back to Readium</a></p>
+</div>
+
+<script>
+function toggleAcc(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.className = el.className.indexOf("hidden") === -1 ? el.className + " hidden" : el.className.replace(" hidden", "");
+}
+function toggleSet(btn, mode) {
+  var pill = btn.getElementsByTagName("span")[0];
+  var on = pill.className.indexOf("on") === -1;
+  pill.className = on ? "pill on" : "pill";
+  pill.textContent = on ? "ON" : "OFF";
+  if (mode === "wide") { document.body.className = on ? (document.body.className + " wide").trim() : document.body.className.replace("wide", "").trim(); }
+  if (mode === "pastel") { document.body.className = on ? (document.body.className + " pastel").trim() : document.body.className.replace("pastel", "").trim(); }
+}
+var xpBal = 500;
+function buy(btn, price) {
+  var msg = document.getElementById("store-msg");
+  if (xpBal < price) { msg.textContent = "not enough xp for that one."; return; }
+  xpBal -= price;
+  document.getElementById("xp-bal").textContent = xpBal;
+  btn.disabled = true;
+  btn.textContent = "Owned";
+  msg.textContent = "bought! balance updated above.";
+}
+function sendChat() {
+  var input = document.getElementById("chat-input");
+  var text = input.value.replace(/^\s+|\s+$/g, "");
+  if (!text) return;
+  var box = document.getElementById("chat-msgs");
+  var d = document.createElement("div");
+  d.className = "msg own";
+  var b = document.createElement("span");
+  b.className = "bubble";
+  var name = document.createElement("b");
+  name.textContent = "you";
+  b.appendChild(name);
+  b.appendChild(document.createTextNode(text));
+  d.appendChild(b);
+  box.appendChild(d);
+  input.value = "";
+  box.scrollTop = box.scrollHeight;
+}
+document.getElementById("chat-send").onclick = sendChat;
+document.getElementById("chat-input").onkeydown = function (e) {
+  if (e.keyCode === 13) { sendChat(); }
+};
+</script>
+</body>
+</html>
