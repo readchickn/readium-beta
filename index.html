@@ -1570,6 +1570,135 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     box-shadow: 4px 4px 0 currentColor;
     min-height: 56px; box-sizing: border-box;
   }
+<style id="batch14-ui">
+  /* batch 14 (2026-12-16): group chats + delete chats + settings
+     restyle. Square thick borders, currentColor so pastel/dark follow
+     (pastel keeps its own colors via its !important rules). */
+  /* blank-badge bug: #messages-btn .notif-badge display:inline-block
+     outranked .notif-badge.hidden, so an empty white box showed at
+     zero / signed out. Hidden must always win. */
+  .notif-badge.hidden, #messages-btn .notif-badge.hidden {
+    display: none !important;
+  }
+  /* dm/group list rows with a small delete button on the right */
+  .convo-row { overflow: hidden; }
+  .convo-row .room-btn {
+    float: left; width: calc(100% - 62px); box-sizing: border-box;
+  }
+  .convo-row .convo-del {
+    float: right; width: 56px; min-height: 64px; margin: 0;
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    background: transparent !important; color: inherit !important;
+    font-size: 14px; padding: 4px 2px; box-sizing: border-box;
+  }
+  /* new-group picker */
+  #group-create-panel {
+    border: 3px solid currentColor; padding: 12px; margin: 8px 0;
+    box-sizing: border-box;
+  }
+  #group-create-panel input[type="text"] {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    min-height: 52px; box-sizing: border-box; width: 100%;
+  }
+  #group-people { max-height: 320px; overflow-y: auto; margin: 8px 0; }
+  #group-people button.pick-row {
+    display: block; width: 100%; box-sizing: border-box; text-align: left;
+    min-height: 52px; margin: 0; padding: 10px 8px; font-size: 17px;
+    background: transparent !important; color: inherit !important;
+    border: none !important; border-bottom: 1px solid currentColor !important;
+    border-radius: 0 !important; box-shadow: none !important;
+  }
+  #group-people button.pick-row.sel {
+    background: #111111 !important; color: #ffffff !important; font-weight: bold;
+  }
+  body.dark #group-people button.pick-row.sel {
+    background: #eeeeee !important; color: #111111 !important;
+  }
+  .group-seen { font-size: 13px; font-style: italic; opacity: 0.75; margin-top: 2px; }
+  /* settings (example screen 06): monospace eyebrow section heads,
+     toggle rows label-left with ON/OFF pill, whole row tappable,
+     square thick-border controls everywhere else. */
+  #settings-screen h1 { margin-bottom: 10px; }
+  #settings-screen .section-head {
+    font-family: "Courier New", monospace; font-size: 14px;
+    letter-spacing: 2px; text-transform: uppercase; text-align: left;
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor;
+    background: transparent !important; color: inherit !important;
+    min-height: 52px; padding: 10px 12px; margin: 10px 0 6px 0;
+    box-sizing: border-box; width: 100%;
+  }
+  #settings-screen .section-body {
+    border: 3px solid currentColor; border-radius: 0;
+    padding: 10px 12px; margin: 0 0 10px 0; box-sizing: border-box;
+  }
+  #settings-screen button.set-row {
+    display: block; width: 100%; box-sizing: border-box; text-align: left;
+    background: transparent !important; color: inherit !important;
+    border: none !important; border-bottom: 1px solid currentColor !important;
+    border-radius: 0 !important; box-shadow: none !important;
+    min-height: 56px; padding: 10px 4px; margin: 0; font-size: 18px;
+    overflow: hidden;
+  }
+  #settings-screen .set-row .set-val {
+    float: right; min-width: 64px; text-align: center;
+    padding: 5px 10px; border: 2px solid currentColor;
+    font-weight: bold; font-size: 15px; text-transform: uppercase;
+    background: transparent; color: inherit; box-sizing: border-box;
+  }
+  #settings-screen .set-row .set-val.on {
+    background: #111111; color: #ffffff; border-color: #111111;
+  }
+  body.dark #settings-screen .set-row .set-val.on {
+    background: #eeeeee; color: #111111; border-color: #eeeeee;
+  }
+  #settings-screen .section-body button:not(.mini):not(.set-row),
+  #settings-screen #settings-back-btn {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 3px 3px 0 currentColor;
+    min-height: 52px; margin: 6px 0; padding: 9px 12px;
+    box-sizing: border-box;
+  }
+  #settings-screen input[type="text"],
+  #settings-screen input[type="password"] {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    min-height: 52px; box-sizing: border-box; width: 100%;
+  }
+  #settings-screen .section-body button.mini {
+    border: 2px solid currentColor !important; border-radius: 0 !important;
+    min-height: 44px; padding: 6px 10px;
+  }
+  /* store (example screen 07): eyebrow + centered xp chip, square
+     cards with hard shadow, full-width inverted buy button */
+  .store-eyebrow { margin: 0 0 4px 0; }
+  #store-screen .xp-chip-row { text-align: center; }
+  #store-screen .store-card {
+    border: 3px solid currentColor; border-radius: 0;
+    box-shadow: 4px 4px 0 currentColor; padding: 12px 10px;
+  }
+  #store-screen .store-card button {
+    width: 100%; min-height: 52px; border-radius: 0 !important;
+    border: 3px solid #111111 !important;
+    background: #111111 !important; color: #ffffff !important;
+    font-weight: bold;
+  }
+  #store-screen .store-card button:disabled {
+    background: transparent !important; color: inherit !important;
+    border-color: currentColor !important; opacity: 0.65;
+  }
+  body.dark #store-screen .store-card button {
+    background: #eeeeee !important; color: #111111 !important;
+    border-color: #eeeeee !important;
+  }
+  body.dark #store-screen .store-card button:disabled {
+    background: transparent !important; color: inherit !important;
+    border-color: currentColor !important;
+  }
+  #store-screen #store-home-btn {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; min-height: 56px;
+    box-sizing: border-box;
+  }
 </style>
 </head>
 <body>
@@ -1721,6 +1850,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
 
 <!-- MESSAGE TILES -->
 <div id="msgs-screen" class="hidden">
+  <p class="eyebrow" style="margin:0 0 4px 0">messages</p>
   <h1>messages</h1>
   <button id="tile-main" class="tile"><span class="row-name">main chat</span><span class="row-sub">everyone, everything</span></button><button id="tile-create" class="tile secondary"><span class="row-name">create a room</span><span class="row-sub">start your own room</span></button><button id="tile-join" class="tile secondary"><span class="row-name">join a room</span><span class="row-sub">starred + public rooms</span></button><button id="tile-dms" class="tile secondary"><span id="tile-dms-badge" class="notif-badge hidden"></span><span class="row-name">dms</span><span class="row-sub">private chats</span></button><button id="tile-mentions" class="tile secondary"><span id="tile-mentions-badge" class="notif-badge hidden"></span><span class="row-name">mentions</span><span class="row-sub">where people tagged you</span></button>
   <button id="msgs-home-btn" class="secondary">home</button>
@@ -1750,8 +1880,9 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
 
 <!-- STORE -->
 <div id="store-screen" class="hidden">
+  <p class="eyebrow store-eyebrow">xp store</p>
   <h1>store</h1>
-  <p><span class="xp-chip">your xp: <b><span id="store-xp">0</span></b></span></p>
+  <p class="xp-chip-row"><span class="xp-chip">your xp: <b><span id="store-xp">0</span></b></span></p>
   <p style="font-size:15px">earn xp by chatting, posting, commenting, and winning games. spend it on flair. you can tip xp from someone's profile.</p>
   <div id="store-items"></div>
   <button id="store-home-btn" class="secondary">home</button>
@@ -2116,6 +2247,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
 
 <!-- DMS -->
 <div id="dm-screen" class="hidden">
+  <p class="eyebrow" style="margin:0 0 4px 0">direct messages</p>
   <h1>dms <span class="dm-dot dot hidden"></span></h1>
   <button id="dm-back-btn" class="secondary">back</button>
   <button id="dm-requests-btn" class="secondary condense-btn">requests</button>
@@ -2124,6 +2256,18 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
   <div id="dm-requests"><p>none</p></div>
   <h2>requests you sent</h2>
   <div id="dm-requests-out"><p>none</p></div>
+  </div>
+  <button id="new-group-btn" class="secondary">new group</button>
+  <div id="group-create-panel" class="hidden">
+    <h2>new group chat</h2>
+    <input id="group-name-input" type="text" maxlength="40" placeholder="group name (optional)" autocomplete="off">
+    <p style="font-size:16px">pick people (people you follow + your followers, up to 19):</p>
+    <input id="group-people-search" type="text" maxlength="20" placeholder="search people..." autocomplete="off">
+    <div id="group-people"><p>loading...</p></div>
+    <p id="group-picked-line" style="font-size:16px">nobody picked yet</p>
+    <button id="group-create-btn" class="secondary">create group</button>
+    <button id="group-cancel-btn" class="secondary">cancel</button>
+    <p id="group-create-error" style="font-size:16px"></p>
   </div>
   <h2>conversations</h2>
   <input id="dm-convo-search" type="text" maxlength="20" placeholder="search your chats..." autocomplete="off">
@@ -2281,6 +2425,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
 
 <!-- SETTINGS -->
 <div id="settings-screen" class="hidden">
+  <p class="eyebrow" style="margin:0 0 4px 0">settings</p>
   <h1>settings</h1>
   <button id="set-sec-clock" class="secondary section-head">clock +</button>
   <div id="set-body-clock" class="hidden section-body">
@@ -2779,6 +2924,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
   <div style="margin-bottom:10px;"><button id="log-back-btn-top" class="secondary">back</button></div>
   <div id="log-entries">
 <h2>dec 16, 2026</h2>
+    <p><b>group chats + delete chats</b> - you can make group chats now! on the dms page, tap "new group", pick people you follow (or who follow you), and chat together. groups sit in your chats list next to your dms, with the same reactions, seen eyes, and unread badges. whoever made the group can add and remove people and rename it, and anyone can leave. you can also delete chats to declutter your dm page - the chat just leaves your list, you can message them again anytime without asking again, and it pops back if they message you. settings got the new look too: neat sections with on/off pills, and the store matches the rest of the site now.</p>
     <p><b>new home + apps look</b> - home and the all apps screen got a fresh coat: chunky square buttons with hard shadows, a pinned row with its own label, and neat shared-border app boxes. everything still opens its own page, same as before.</p>
     <p><b>notification counts</b> - the messages button on home now shows how many notifications you have waiting, in a little square badge. the dms and mentions rows show their own counts too, so you can see exactly what is waiting before you tap.</p>
     <p><b>chat layout fixes</b> - messages are back to the classic layout: the name on its own line with the message under it. the rooms/chats list is a proper side panel now (it slides over the left of the chat on a kindle, and sits beside it on wide screens) instead of dropping down from the top. and the chat screen fits the kindle screen exactly, so the type box and send button are always right there at the bottom.</p>
@@ -3549,6 +3695,18 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
   var dmReqCount = 0;
   var mentionCount = 0;
   var unreadDmSet = {};
+  /* group chats (2026-12-16): mirrors of the DM state above.
+     unreadGroupSet holds gids with unread messages; lastGroupData is
+     the userGroups index; currentGroup caches the open group's meta. */
+  var groupMsgHas = false;
+  var unreadGroupSet = {};
+  var groupConvosRef = null;
+  var groupListRef = null;
+  var lastGroupData = null;
+  var groupNotifySeen = {};
+  var groupNotifyPrimed = false;
+  var currentGroup = null;
+  var groupSeenData = null;
   var presenceRef = null;
   var presenceHeartbeat = null;
   var onlineListRef = null;
@@ -4671,6 +4829,13 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     dmReqCount = 0;
     mentionCount = 0;
     unreadDmSet = {};
+    groupMsgHas = false;
+    unreadGroupSet = {};
+    lastGroupData = null;
+    groupNotifySeen = {};
+    groupNotifyPrimed = false;
+    currentGroup = null;
+    groupSeenData = null;
     updateNotifBadges();
     currentPfp = null;
     currentRefPath = null;
@@ -5165,7 +5330,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
 
   /* ---------- mentions ---------- */
   function updateMsgsDot() {
-    var on = dmHas || dmMsgHas || mentionHas;
+    var on = dmHas || dmMsgHas || mentionHas || groupMsgHas;
     var dots = document.getElementsByClassName("dm-dot");
     for (var i = 0; i < dots.length; i++) {
       dots[i].className = on ? "dm-dot dot" : "dm-dot dot hidden";
@@ -5184,7 +5349,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     }
   }
   function updateNotifBadges() {
-    var dmTotal = dmReqCount + Object.keys(unreadDmSet).length;
+    var dmTotal = dmReqCount + Object.keys(unreadDmSet).length + Object.keys(unreadGroupSet).length;
     setNotifBadge("tile-dms-badge", dmTotal);
     setNotifBadge("tile-mentions-badge", mentionCount);
     setNotifBadge("home-msg-badge", dmTotal + mentionCount);
@@ -5275,7 +5440,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
           else if ((n.refPath || "") === "suggestions") { enterSuggest(); }
           else if ((n.refPath || "") === "musechat") { enterDash(); openDashSection("dash-sec-musechat"); loadMuseChat(); }
           else if ((n.refPath || "") === "musetasks") { enterDash(); openDashSection("dash-sec-musetasks"); loadMuseTasks(); }
-          else { openChat(n.refPath, n.title || "chat", (n.refPath || "").indexOf("dms/") === 0 ? "dm" : "msgs"); }
+          else { openChat(n.refPath, n.title || "chat", ((n.refPath || "").indexOf("dms/") === 0 || (n.refPath || "").indexOf("groupMsgs/") === 0) ? "dm" : "msgs"); }
         };
         box.appendChild(b);
       })(keys[i]);
@@ -5411,7 +5576,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
      The seen version lives in localStorage and is backed up to
      userSettings like the other preferences, so it survives a Kindle
      localStorage wipe. */
-  var CHANGELOG_VERSION = "2026-12-16-n";
+  var CHANGELOG_VERSION = "2026-12-16-o";
   function checkChangelogNotif() {
     try {
       if (!myUid()) { return; }
@@ -5420,7 +5585,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
       if (seen === CHANGELOG_VERSION) { return; }
       try { localStorage.setItem("readium_changelog_seen", CHANGELOG_VERSION); } catch (e2) {}
       backupSetting("readium_changelog_seen", CHANGELOG_VERSION);
-      notify("changelog updated!", "home and apps got a new look. tap to read it.", function () { showScreen("log-screen"); });
+      notify("changelog updated!", "group chats are here, plus delete chats and a settings makeover. tap to read it.", function () { showScreen("log-screen"); });
     } catch (e) {}
   }
   function checkWhatYouMissed() {
@@ -5774,7 +5939,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
   try { chatSidebarOpen = lsGet("readium_chat_sidebar") === "1"; } catch (e) {}
   function chatSidebarLabel() {
     var refPath = currentRefPath || "";
-    return refPath.indexOf("dms/") === 0 ? "chats" : "rooms";
+    return (refPath.indexOf("dms/") === 0 || refPath.indexOf("groupMsgs/") === 0) ? "chats" : "rooms";
   }
   /* Chats on the side: the chats/rooms list is always a side panel on
      the left (rooms too, not just DMs). The batch11 CSS makes it an
@@ -5793,7 +5958,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     placeChatSidebar();
     var refPath = currentRefPath || "";
     var tog = document.getElementById("sidebar-toggle-btn");
-    var isChat = refPath.indexOf("rooms/") === 0 || refPath.indexOf("dms/") === 0;
+    var isChat = refPath.indexOf("rooms/") === 0 || refPath.indexOf("dms/") === 0 || refPath.indexOf("groupMsgs/") === 0;
     if (!tog) { return; }
     tog.className = isChat ? "secondary" : "secondary hidden";
     tog.textContent = chatSidebarLabel();
@@ -5814,7 +5979,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     var refPath = currentRefPath || "";
     var me = myUid();
     box.innerHTML = "";
-    if (refPath.indexOf("dms/") === 0) {
+    if (refPath.indexOf("dms/") === 0 || refPath.indexOf("groupMsgs/") === 0) {
       var head = document.createElement("p");
       head.className = "side-head";
       head.textContent = "your chats \u2014 tap to switch";
@@ -5847,6 +6012,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
         keys.forEach(function (otherUid) {
           var c = data[otherUid] || {};
           if (!c.dmId) { return; }
+          if (c.hiddenAt && c.hiddenAt >= (c.lastAt || 0)) { return; }
           var b = document.createElement("button");
           var hasUnread = c.dmId && (dmUnread[c.dmId] || (c.lastFrom && c.lastFrom !== me && (!c.readAt || (c.lastAt || 0) > c.readAt)));
           b.className = "secondary" + (("dms/" + c.dmId + "/messages" === refPath) ? " cur" : "") + (hasUnread ? " unread" : "");
@@ -5874,6 +6040,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
         all.textContent = "all DMs \u203A";
         all.onclick = function () { enterDmScreen(); };
         box.appendChild(all);
+        appendSidebarGroups(box, all, refPath);
       }, function () {
         var pe = document.createElement("p");
         pe.textContent = "couldn't load chats \u2014 check connection";
@@ -6023,7 +6190,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
       var newSet = {};
       for (var pi = 0; pi < others.length; pi++) {
         var pc = data[others[pi]] || {};
-        if (pc.dmId && pc.lastFrom && pc.lastFrom !== uid && (!pc.readAt || (pc.lastAt || 0) > pc.readAt)) { newSet[pc.dmId] = 1; }
+        if (pc.dmId && pc.lastFrom && pc.lastFrom !== uid && (!pc.readAt || (pc.lastAt || 0) > pc.readAt) && !(pc.hiddenAt && pc.hiddenAt >= (pc.lastAt || 0))) { newSet[pc.dmId] = 1; }
       }
       for (var sk in dmUnread) { if (dmUnread.hasOwnProperty(sk)) { newSet[sk] = 1; } }
       unreadDmSet = newSet;
@@ -6116,7 +6283,10 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
       });
     });
     dmConvoRef = db.ref("userDms/" + uid);
-    dmConvoRef.on("value", function (snap) { renderDmConvos(snap.val()); });
+    dmConvoRef.on("value", function (snap) { lastDmConvoData = snap.val(); renderDmConvos(); });
+    if (groupListRef) { groupListRef.off(); }
+    groupListRef = db.ref("userGroups/" + uid);
+    groupListRef.on("value", function (snap) { lastGroupData = snap.val(); renderDmConvos(); });
   }
 
   function renderDmRequests(data) {
@@ -6185,57 +6355,101 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     }
   }
 
-  function renderDmConvos(data) {
-    lastDmConvoData = data;
+  function renderDmConvos() {
     var box = document.getElementById("dm-convos");
+    if (!box) { return; }
     box.innerHTML = "";
-    var keys = data ? Object.keys(data) : [];
-    // starred chats stay at the top, then unread DMs, then most recent first
-    keys.sort(function (a, b) {
-      var ca = data[a] || {}, cb = data[b] || {};
-      var sa = ca.starred ? 1 : 0, sb = cb.starred ? 1 : 0;
+    var me = myUid();
+    var rows = [];
+    var data = lastDmConvoData || {};
+    Object.keys(data).forEach(function (otherUid) {
+      var c = data[otherUid] || {};
+      if (!c.dmId) { return; }
+      // declutter-hidden: stays off the list until a newer message
+      // arrives (lastAt passes hiddenAt) or the chat is reopened
+      if (c.hiddenAt && c.hiddenAt >= (c.lastAt || 0)) { return; }
+      rows.push({ kind: "dm", id: otherUid, c: c });
+    });
+    var gdata = lastGroupData || {};
+    Object.keys(gdata).forEach(function (gid) {
+      rows.push({ kind: "group", id: gid, c: gdata[gid] || {} });
+    });
+    function rowUnread(r) {
+      var c = r.c;
+      if (r.kind === "dm" && c.dmId && dmUnread[c.dmId]) { return true; }
+      return !!(c.lastFrom && c.lastFrom !== me && (!c.readAt || (c.lastAt || 0) > c.readAt));
+    }
+    // starred chats stay at the top, then unread, then most recent first
+    rows.sort(function (a, b) {
+      var sa = a.c.starred ? 1 : 0, sb = b.c.starred ? 1 : 0;
       if (sa !== sb) { return sb - sa; }
-      var mu = myUid();
-      var ua = !!(ca.dmId && (dmUnread[ca.dmId] || (ca.lastFrom && ca.lastFrom !== mu && (!ca.readAt || (ca.lastAt || 0) > ca.readAt))));
-      var ub = !!(cb.dmId && (dmUnread[cb.dmId] || (cb.lastFrom && cb.lastFrom !== mu && (!cb.readAt || (cb.lastAt || 0) > cb.readAt))));
+      var ua = rowUnread(a) ? 1 : 0, ub = rowUnread(b) ? 1 : 0;
       if (ua !== ub) { return ub - ua; }
-      return (cb.lastAt || 0) - (ca.lastAt || 0);
+      return (b.c.lastAt || b.c.at || 0) - (a.c.lastAt || a.c.at || 0);
     });
     if (dmConvoFilter) {
-      keys = keys.filter(function (k) { return ((data[k] || {}).name || "").toLowerCase().indexOf(dmConvoFilter) !== -1; });
+      rows = rows.filter(function (r) {
+        return String(r.c.name || "").toLowerCase().indexOf(dmConvoFilter) !== -1;
+      });
     }
-    if (!keys.length) { box.innerHTML = dmConvoFilter ? "<p class=\"empty-note\">no chats match that search</p>" : "<p class=\"empty-note\">none yet</p>"; return; }
-    for (var i = 0; i < keys.length; i++) {
-      (function (otherUid) {
-        var c = data[otherUid] || {};
-        if (!c.dmId) { return; }
-        var b = document.createElement("button");
-        var me = myUid();
-        var hasUnread = c.dmId && (dmUnread[c.dmId] || (c.lastFrom && c.lastFrom !== me && (!c.readAt || (c.lastAt || 0) > c.readAt)));
-        b.className = "room-btn secondary" + (hasUnread ? " unread" : "");
-        if (hasUnread) {
-          var bd = document.createElement("span");
-          bd.className = "row-badge";
-          bd.textContent = "new";
-          b.appendChild(bd);
-        }
-        var nm = document.createElement("span");
-        nm.className = "row-name";
-        nm.textContent = (c.starred ? "\u2605 " : "") + cleanName(c.name || "dm", otherUid);
-        b.appendChild(nm);
-        appendNameBadges(b, otherUid, c.name);
-        var dsub = document.createElement("span");
-        dsub.className = "row-sub";
-        dsub.textContent = c.lastAt ? ("last message " + (c.lastFrom === me ? "you \u00b7 " : "") + fmtMsgStamp(c.lastAt)) : "no messages yet";
-        b.appendChild(dsub);
-
+    if (!rows.length) {
+      box.innerHTML = dmConvoFilter
+        ? "<p class=\"empty-note\">no chats match that search</p>"
+        : "<p class=\"empty-note\">none yet</p>";
+      return;
+    }
+    rows.forEach(function (r) {
+      var c = r.c;
+      var hasUnread = rowUnread(r);
+      var wrap = document.createElement("div");
+      wrap.className = "convo-row";
+      var b = document.createElement("button");
+      b.className = "room-btn secondary" + (hasUnread ? " unread" : "");
+      if (hasUnread) {
+        var bd = document.createElement("span");
+        bd.className = "row-badge";
+        bd.textContent = "new";
+        b.appendChild(bd);
+      }
+      var nm = document.createElement("span");
+      nm.className = "row-name";
+      if (r.kind === "group") {
+        nm.textContent = (c.starred ? "\u2605 " : "") + (c.name || "group chat");
+      } else {
+        nm.textContent = (c.starred ? "\u2605 " : "") + cleanName(c.name || "dm", r.id);
+      }
+      b.appendChild(nm);
+      if (r.kind === "dm") { appendNameBadges(b, r.id, c.name); }
+      var dsub = document.createElement("span");
+      dsub.className = "row-sub";
+      var lastBit = c.lastAt
+        ? ("last message " + (c.lastFrom === me ? "you \u00b7 " : "") + fmtMsgStamp(c.lastAt))
+        : "no messages yet";
+      dsub.textContent = (r.kind === "group")
+        ? ("group \u00b7 " + (c.memberCount || "?") + " people \u00b7 " + lastBit)
+        : lastBit;
+      b.appendChild(dsub);
+      if (r.kind === "group") {
+        b.onclick = function () { openGroup(r.id, c.name || "group chat"); };
+      } else {
         b.onclick = function () { openDm(c.dmId, c.name || "dm"); };
-        box.appendChild(b);
-      })(keys[i]);
-    }
+      }
+      wrap.appendChild(b);
+      var del = document.createElement("button");
+      del.className = "convo-del secondary";
+      del.textContent = "delete";
+      del.title = (r.kind === "group") ? "leave this group" : "delete this chat from your list";
+      if (r.kind === "group") {
+        del.onclick = function () { confirmLeaveGroup(r.id, c.name || "group chat"); };
+      } else {
+        del.onclick = function () { confirmDeleteDm(r.id, c.name || "dm"); };
+      }
+      wrap.appendChild(del);
+      box.appendChild(wrap);
+    });
   }
   function refreshDmDots() {
-    if (lastDmConvoData) { renderDmConvos(lastDmConvoData); }
+    renderDmConvos();
   }
 
   /* search your existing chats by name (the button below searches all users) */
@@ -6280,6 +6494,16 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     if (!me) { errF("You need to be logged in."); return; }
     if (me === toUid) { errF("That's you!"); return; }
     if (myBlocks[toUid]) { errF("You blocked " + name + " — unblock them first."); return; }
+    // already have a chat with them (maybe declutter-deleted)? reopen it
+    // directly - deleting a chat never means requesting again
+    db.ref("userDms/" + me + "/" + toUid).once("value", function (csnap) {
+      var c = csnap.val() || {};
+      if (c.dmId) { openDm(c.dmId, c.name || name); return; }
+      sendDmRequest(toUid, name, okF, errF);
+    }, function () { sendDmRequest(toUid, name, okF, errF); });
+  }
+  function sendDmRequest(toUid, name, okF, errF) {
+    var me = myUid();
     okF("Sending request to " + name + "...");
     var reqData = { fromUid: me, fromName: displayName(), at: Date.now() };
     // don't let blocked users send requests to the person who blocked them
@@ -6414,6 +6638,12 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     if (dmReqListRef) { dmReqListRef.off(); dmReqListRef = null; }
     if (dmConvoRef) { dmConvoRef.off(); dmConvoRef = null; }
     if (dmReqOutRef) { dmReqOutRef.off(); dmReqOutRef = null; }
+    if (groupListRef) { groupListRef.off(); groupListRef = null; }
+    // reopening un-hides a declutter-deleted chat
+    var _other = dmOtherUid(dmId);
+    if (_other && myUid()) {
+      db.ref("userDms/" + myUid() + "/" + _other + "/hiddenAt").remove();
+    }
     if (dmId) { markDmRead(dmId); markDmSeen(dmId); }
     if (dmId && unreadDmSet[dmId]) { delete unreadDmSet[dmId]; }
     if (dmId && dmUnread[dmId]) {
@@ -6427,6 +6657,553 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     updateNotifBadges();
     openChat("dms/" + dmId + "/messages", "dm: " + otherName, "dm");
   }
+
+  /* ---------- group chats + delete chats (2026-12-16) ----------
+     Groups mirror DMs: groupChats/<gid> meta, groupMsgs/<gid> messages
+     (same renderer), userGroups/<uid>/<gid> index driving list +
+     unread badges, groupSeen/<gid>/<uid> seen stamps, typing g_<gid>.
+     Delete chat (DM) = declutter-hide via hiddenAt on my userDms
+     entry; no re-request needed, convo reappears on a new message. */
+  function currentGroupId() {
+    var refPath = currentRefPath || "";
+    if (refPath.indexOf("groupMsgs/") !== 0) { return null; }
+    return refPath.split("/")[1] || null;
+  }
+  function confirmDeleteDm(otherUid, name, fromChat) {
+    var me = myUid();
+    if (!me || !otherUid) { return; }
+    askConfirm("delete this chat from your list? you can still message them anytime.", function () {
+      db.ref("userDms/" + me + "/" + otherUid).update({ hiddenAt: Date.now() }, function (err) {
+        if (err) { flashNotice("couldn't delete that chat - try again."); return; }
+        if (lastDmConvoData && lastDmConvoData[otherUid]) {
+          lastDmConvoData[otherUid].hiddenAt = Date.now();
+        }
+        flashNotice("chat deleted from your list.");
+        if (fromChat) { enterDmScreen(); } else { renderDmConvos(); }
+        updateMsgsDot();
+      });
+    }, false, "", "delete chat");
+  }
+  function confirmLeaveGroup(gid, name, fromChat) {
+    var me = myUid();
+    if (!me || !gid) { return; }
+    askConfirm("leave the group \"" + name + "\"? you will stop getting its messages.", function () {
+      db.ref("groupChats/" + gid + "/members/" + me).remove(function (err) {
+        if (err) { flashNotice("couldn't leave that group - try again."); return; }
+        db.ref("userGroups/" + me + "/" + gid).remove();
+        if (lastGroupData) { delete lastGroupData[gid]; }
+        if (unreadGroupSet[gid]) { delete unreadGroupSet[gid]; }
+        groupMsgHas = Object.keys(unreadGroupSet).length > 0;
+        flashNotice("you left the group.");
+        if (fromChat) { enterDmScreen(); } else { renderDmConvos(); }
+        updateMsgsDot();
+      });
+    }, false, "", "leave group");
+  }
+  function deleteGroupChat(gid, name) {
+    askConfirm("delete the group \"" + name + "\" for everyone? all its messages go away. this can't be undone.", function () {
+      db.ref("groupChats/" + gid).once("value", function (snap) {
+        var meta = snap.val() || {};
+        var members = meta.members ? Object.keys(meta.members) : [];
+        // order matters: messages + indexes first, meta last (the
+        // membership rules checks need the meta alive)
+        db.ref("groupMsgs/" + gid).remove(function (err) {
+          if (err) { flashNotice("couldn't delete that group - try again."); return; }
+          var up = {};
+          members.forEach(function (uid) { up["userGroups/" + uid + "/" + gid] = null; });
+          db.ref().update(up, function () {
+            db.ref("groupChats/" + gid).remove(function (err2) {
+              if (err2) { flashNotice("group messages deleted, but the group shell is still there - tell a mod."); return; }
+              if (lastGroupData) { delete lastGroupData[gid]; }
+              flashNotice("group deleted.");
+              enterDmScreen();
+            });
+          });
+        });
+      }, function () { flashNotice("couldn't load that group - try again."); });
+    }, false, "", "delete group");
+  }
+  function markGroupRead(gid) {
+    var me = myUid();
+    if (!me || !gid) { return; }
+    db.ref("userGroups/" + me + "/" + gid).once("value", function (snap) {
+      var c = snap.val() || {};
+      var la = (typeof c.lastAt === "number") ? c.lastAt : 0;
+      db.ref("userGroups/" + me + "/" + gid).update({ readAt: Math.max(la, Date.now()) });
+    }, function () {
+      db.ref("userGroups/" + me + "/" + gid).update({ readAt: Date.now() });
+    });
+  }
+  function markGroupSeen(gid) {
+    var me = myUid();
+    if (!me || !gid) { return; }
+    db.ref("userGroups/" + me + "/" + gid).once("value", function (snap) {
+      var c = snap.val() || {};
+      var la = (typeof c.lastAt === "number") ? c.lastAt : 0;
+      db.ref("groupSeen/" + gid + "/" + me).set(Math.max(la, Date.now()));
+    }, function () {
+      db.ref("groupSeen/" + gid + "/" + me).set(Date.now());
+    });
+  }
+  function renderGroupSeen() {
+    if (!currentRefPath || currentRefPath.indexOf("groupMsgs/") !== 0) { return; }
+    var me = myUid();
+    for (var k in msgEls) {
+      if (msgEls.hasOwnProperty(k)) {
+        var w0 = msgEls[k].wrap;
+        if (w0) { var old = w0.getElementsByClassName("group-seen")[0]; if (old) { w0.removeChild(old); } }
+      }
+    }
+    if (!me || !groupSeenData) { return; }
+    // seen-by line under my own messages: eye + how many others saw it
+    for (var k2 in msgEls) {
+      if (!msgEls.hasOwnProperty(k2)) { continue; }
+      var rec = msgEls[k2];
+      var m2 = rec.msg || {};
+      if (m2.uid !== me) { continue; }
+      var t2 = (typeof m2.ts === "number") ? m2.ts : 0;
+      var n = 0;
+      for (var uid in groupSeenData) {
+        if (uid !== me && typeof groupSeenData[uid] === "number" && groupSeenData[uid] >= t2) { n++; }
+      }
+      if (!n || !rec.wrap) { continue; }
+      var el = document.createElement("div");
+      el.className = "group-seen";
+      var eye = document.createElement("img");
+      eye.className = "emoji-img";
+      eye.src = DM_EYE_SRC;
+      eye.alt = "";
+      eye.draggable = false;
+      eye.style.width = "14px";
+      eye.style.height = "14px";
+      el.appendChild(eye);
+      el.appendChild(document.createTextNode(" seen by " + n));
+      rec.wrap.appendChild(el);
+    }
+  }
+  function stampGroupIndexes(gid, ts, me) {
+    var members = (currentGroup && currentGroup.gid === gid && currentGroup.members)
+      ? Object.keys(currentGroup.members) : null;
+    var stamp = function (uids) {
+      var up = {};
+      uids.forEach(function (uid) {
+        up["userGroups/" + uid + "/" + gid + "/lastAt"] = ts;
+        up["userGroups/" + uid + "/" + gid + "/lastFrom"] = me;
+      });
+      db.ref().update(up);
+    };
+    if (members && members.length) { stamp(members); return; }
+    db.ref("groupChats/" + gid + "/members").once("value", function (snap) {
+      var v = snap.val() || {};
+      stamp(Object.keys(v));
+    }, function () {});
+  }
+  function openGroup(gid, name) {
+    if (dmReqListRef) { dmReqListRef.off(); dmReqListRef = null; }
+    if (dmConvoRef) { dmConvoRef.off(); dmConvoRef = null; }
+    if (dmReqOutRef) { dmReqOutRef.off(); dmReqOutRef = null; }
+    if (groupListRef) { groupListRef.off(); groupListRef = null; }
+    markGroupRead(gid);
+    markGroupSeen(gid);
+    if (unreadGroupSet[gid]) {
+      delete unreadGroupSet[gid];
+      groupMsgHas = Object.keys(unreadGroupSet).length > 0;
+    }
+    updateMsgsDot();
+    db.ref("groupChats/" + gid).once("value", function (snap) {
+      var meta = snap.val();
+      if (!meta) { flashNotice("that group is gone."); enterDmScreen(); return; }
+      currentGroup = { gid: gid, name: meta.name || name || "group chat",
+        createdBy: meta.createdBy || "", members: meta.members || {} };
+      openChat("groupMsgs/" + gid, currentGroup.name, "dm");
+    }, function () {
+      flashNotice("couldn't open that group - you might not be in it anymore.");
+      enterDmScreen();
+    });
+  }
+  /* global watcher: group unread counts + new-message notices */
+  function watchGroupMessages() {
+    var uid = myUid();
+    if (!uid) { return; }
+    if (groupConvosRef) { groupConvosRef.off(); }
+    groupConvosRef = db.ref("userGroups/" + uid);
+    groupConvosRef.on("value", function (snap) {
+      var data = snap.val() || {};
+      lastGroupData = data;
+      var newSet = {};
+      Object.keys(data).forEach(function (gid) {
+        var c = data[gid] || {};
+        if (c.lastFrom && c.lastFrom !== uid && (!c.readAt || (c.lastAt || 0) > c.readAt)) {
+          newSet[gid] = 1;
+        }
+        var seenAt = groupNotifySeen[gid] || 0;
+        if (groupNotifyPrimed && c.lastAt && c.lastAt > seenAt &&
+            c.lastFrom && c.lastFrom !== uid && !myBlocks[c.lastFrom] &&
+            currentRefPath !== "groupMsgs/" + gid) {
+          (function (g, cc) {
+            notify("new message in " + (cc.name || "group chat"), "tap to open the group", function () {
+              openGroup(g, cc.name || "group chat");
+            });
+          })(gid, c);
+        }
+        if (c.lastAt && c.lastAt > seenAt) { groupNotifySeen[gid] = c.lastAt; }
+      });
+      groupNotifyPrimed = true;
+      unreadGroupSet = newSet;
+      groupMsgHas = Object.keys(newSet).length > 0;
+      updateMsgsDot();
+    });
+  }
+  function appendSidebarGroups(box, beforeEl, refPath) {
+    var me = myUid();
+    if (!me) { return; }
+    db.ref("userGroups/" + me).once("value", function (snap) {
+      var data = snap.val() || {};
+      var gids = Object.keys(data);
+      gids.sort(function (a, b) {
+        return ((data[b] || {}).lastAt || 0) - ((data[a] || {}).lastAt || 0);
+      });
+      gids.forEach(function (gid) {
+        var c = data[gid] || {};
+        var b = document.createElement("button");
+        var hasUnread = !!(c.lastFrom && c.lastFrom !== me && (!c.readAt || (c.lastAt || 0) > c.readAt));
+        b.className = "secondary" + (("groupMsgs/" + gid === refPath) ? " cur" : "") + (hasUnread ? " unread" : "");
+        if (hasUnread) {
+          var bd = document.createElement("span");
+          bd.className = "row-badge";
+          bd.textContent = "new";
+          b.appendChild(bd);
+        }
+        var nm = document.createElement("span");
+        nm.className = "row-name";
+        nm.textContent = c.name || "group chat";
+        b.appendChild(nm);
+        var ssub = document.createElement("span");
+        ssub.className = "row-sub";
+        ssub.textContent = "group \u00b7 " + (c.memberCount || "?") + " people" +
+          (c.lastAt ? (" \u00b7 last message " + fmtMsgStamp(c.lastAt)) : "");
+        b.appendChild(ssub);
+        b.onclick = function () { openGroup(gid, c.name || "group chat"); };
+        if (beforeEl && beforeEl.parentNode === box) { box.insertBefore(b, beforeEl); }
+        else { box.appendChild(b); }
+      });
+    }, function () {});
+  }
+  /* people I can add: following + followers, minus me and blocked */
+  function loadGroupPeople(cb) {
+    var me = myUid();
+    if (!me) { cb([]); return; }
+    var people = {};
+    var done = 0;
+    var finish = function () {
+      done++;
+      if (done < 2) { return; }
+      var list = Object.keys(people).map(function (uid) {
+        return { uid: uid, name: people[uid] };
+      });
+      list.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+      cb(list);
+    };
+    var take = function (snap) {
+      var v = snap.val() || {};
+      Object.keys(v).forEach(function (uid) {
+        if (uid === me || myBlocks[uid]) { return; }
+        var nm = (v[uid] && v[uid].name) || "";
+        if (nm && !people[uid]) { people[uid] = nm; }
+      });
+      finish();
+    };
+    db.ref("follows/" + me).once("value", take, finish);
+    db.ref("followers/" + me).once("value", take, finish);
+  }
+  var groupPicked = {};
+  var groupPeopleCache = [];
+  function renderGroupPeople() {
+    var box = document.getElementById("group-people");
+    if (!box) { return; }
+    var q = (document.getElementById("group-people-search").value || "")
+      .replace(/^\s+|\s+$/g, "").toLowerCase();
+    box.innerHTML = "";
+    var shown = 0;
+    groupPeopleCache.forEach(function (p) {
+      if (q && p.name.toLowerCase().indexOf(q) === -1) { return; }
+      shown++;
+      var b = document.createElement("button");
+      b.className = "pick-row secondary" + (groupPicked[p.uid] ? " sel" : "");
+      b.textContent = (groupPicked[p.uid] ? "\u2713 " : "") + cleanName(p.name, p.uid);
+      b.onclick = function () {
+        if (groupPicked[p.uid]) { delete groupPicked[p.uid]; }
+        else {
+          if (Object.keys(groupPicked).length >= 19) {
+            flashNotice("groups hold up to 20 people (including you).");
+            return;
+          }
+          groupPicked[p.uid] = p.name;
+        }
+        renderGroupPeople();
+      };
+      box.appendChild(b);
+    });
+    if (!shown) {
+      box.innerHTML = q
+        ? "<p class=\"empty-note\">nobody matches that search</p>"
+        : "<p class=\"empty-note\">follow someone (or get a follower) first, then you can add them</p>";
+    }
+    var names = Object.keys(groupPicked).map(function (uid) { return groupPicked[uid]; });
+    document.getElementById("group-picked-line").textContent = names.length
+      ? ("picked (" + names.length + "): " + names.join(", "))
+      : "nobody picked yet";
+  }
+  document.getElementById("new-group-btn").onclick = function () {
+    var panel = document.getElementById("group-create-panel");
+    var opening = panel.className.indexOf("hidden") !== -1;
+    panel.className = opening ? "" : "hidden";
+    if (!opening) { return; }
+    groupPicked = {};
+    document.getElementById("group-name-input").value = "";
+    document.getElementById("group-people-search").value = "";
+    document.getElementById("group-create-error").textContent = "";
+    document.getElementById("group-people").innerHTML = "<p>loading...</p>";
+    loadGroupPeople(function (list) {
+      groupPeopleCache = list;
+      renderGroupPeople();
+    });
+  };
+  document.getElementById("group-cancel-btn").onclick = function () {
+    document.getElementById("group-create-panel").className = "hidden";
+  };
+  document.getElementById("group-people-search").oninput = function () { renderGroupPeople(); };
+  document.getElementById("group-create-btn").onclick = function () {
+    var me = myUid();
+    var errEl = document.getElementById("group-create-error");
+    if (!me) { errEl.textContent = "sign in first."; return; }
+    var pickedUids = Object.keys(groupPicked);
+    if (!pickedUids.length) { errEl.textContent = "pick at least one person."; return; }
+    if (pickedUids.length + 1 > 20) { errEl.textContent = "groups hold up to 20 people (including you)."; return; }
+    if (lastGroupData && Object.keys(lastGroupData).length >= 50) {
+      errEl.textContent = "you are in 50 groups already - leave one first.";
+      return;
+    }
+    var name = document.getElementById("group-name-input").value.replace(/^\s+|\s+$/g, "");
+    if (!name) {
+      name = pickedUids.map(function (uid) { return groupPicked[uid]; }).join(", ");
+      if (name.length > 40) { name = name.substring(0, 37) + "..."; }
+    }
+    if (name.length > 40) { name = name.substring(0, 40); }
+    if (hasBannedWord(name)) { errEl.textContent = "pick a cleaner group name."; return; }
+    var now = Date.now();
+    var members = {};
+    members[me] = true;
+    pickedUids.forEach(function (uid) { members[uid] = true; });
+    var gid = db.ref("groupChats").push().key;
+    errEl.textContent = "making your group...";
+    // two-step create: meta first, then everyone's index entry
+    db.ref("groupChats/" + gid).set(
+      { name: name, createdBy: me, at: now, members: members },
+      function (err) {
+        if (err) { errEl.textContent = "couldn't make the group - try again."; return; }
+        var up = {};
+        Object.keys(members).forEach(function (uid) {
+          up["userGroups/" + uid + "/" + gid] = {
+            name: name, at: now, memberCount: Object.keys(members).length,
+            lastFrom: me, lastAt: now, readAt: (uid === me ? now : 0)
+          };
+        });
+        db.ref().update(up, function (err2) {
+          if (err2) { errEl.textContent = "group made, but adding people hit a snag - check your chats list."; return; }
+          document.getElementById("group-create-panel").className = "hidden";
+          flashNotice("group made!");
+          openGroup(gid, name);
+        });
+      });
+  };
+  function groupMemberName(uid, cb) {
+    db.ref("users/" + uid).once("value", function (snap) {
+      var v = snap.val() || {};
+      cb(v.name || "someone");
+    }, function () { cb("someone"); });
+  }
+  function syncGroupIndexes(gid, meta) {
+    var members = meta.members ? Object.keys(meta.members) : [];
+    var up = {};
+    members.forEach(function (uid) {
+      up["userGroups/" + uid + "/" + gid + "/name"] = meta.name || "group chat";
+      up["userGroups/" + uid + "/" + gid + "/memberCount"] = members.length;
+    });
+    db.ref().update(up);
+  }
+  function renderGroupMenu() {
+    var menu = document.getElementById("dm-menu");
+    var gid = currentGroupId();
+    if (!menu || !gid) { return; }
+    var me = myUid();
+    menu.innerHTML = "<p>loading...</p>";
+    db.ref("groupChats/" + gid).once("value", function (snap) {
+      var meta = snap.val();
+      menu.innerHTML = "";
+      if (!meta) {
+        var pn = document.createElement("p");
+        pn.textContent = "this group is gone";
+        menu.appendChild(pn);
+        return;
+      }
+      currentGroup = { gid: gid, name: meta.name || "group chat",
+        createdBy: meta.createdBy || "", members: meta.members || {} };
+      var memberUids = Object.keys(meta.members || {});
+      var isCreator = meta.createdBy === me;
+      var amMember = !!(meta.members && meta.members[me]);
+      var head = document.createElement("p");
+      head.className = "eyebrow";
+      head.textContent = "members (" + memberUids.length + ")";
+      menu.appendChild(head);
+      var listBox = document.createElement("div");
+      menu.appendChild(listBox);
+      memberUids.forEach(function (uid) {
+        var row = document.createElement("p");
+        row.style.fontSize = "16px";
+        row.style.margin = "6px 0";
+        listBox.appendChild(row);
+        groupMemberName(uid, function (nm) {
+          row.textContent = cleanName(nm, uid) +
+            (uid === meta.createdBy ? " (made the group)" : "") +
+            (uid === me ? " (you)" : "");
+          if (isCreator && uid !== me) {
+            var rm = document.createElement("button");
+            rm.className = "mini secondary";
+            rm.textContent = "remove";
+            rm.onclick = function () {
+              askConfirm("remove " + nm + " from the group?", function () {
+                db.ref("groupChats/" + gid + "/members/" + uid).remove(function (err) {
+                  if (err) { flashNotice("couldn't remove them - try again."); return; }
+                  db.ref("userGroups/" + uid + "/" + gid).remove();
+                  delete meta.members[uid];
+                  syncGroupIndexes(gid, meta);
+                  flashNotice(nm + " removed from the group.");
+                  renderGroupMenu();
+                });
+              }, false, "", "remove");
+            };
+            row.appendChild(document.createTextNode(" "));
+            row.appendChild(rm);
+          }
+        });
+      });
+      if (isCreator) {
+        var addHead = document.createElement("p");
+        addHead.className = "eyebrow";
+        addHead.textContent = "add people";
+        menu.appendChild(addHead);
+        var addBox = document.createElement("div");
+        addBox.innerHTML = "<p>loading...</p>";
+        menu.appendChild(addBox);
+        loadGroupPeople(function (list) {
+          addBox.innerHTML = "";
+          var any = false;
+          list.forEach(function (p) {
+            if (meta.members && meta.members[p.uid]) { return; }
+            any = true;
+            var b = document.createElement("button");
+            b.className = "secondary";
+            b.textContent = "add " + cleanName(p.name, p.uid);
+            b.onclick = function () {
+              if (Object.keys(meta.members || {}).length >= 20) {
+                flashNotice("groups hold up to 20 people.");
+                return;
+              }
+              db.ref("groupChats/" + gid + "/members/" + p.uid).set(true, function (err) {
+                if (err) { flashNotice("couldn't add them - try again."); return; }
+                meta.members[p.uid] = true;
+                db.ref("userGroups/" + p.uid + "/" + gid).set({
+                  name: meta.name || "group chat", at: Date.now(),
+                  memberCount: Object.keys(meta.members).length,
+                  lastFrom: me, lastAt: Date.now(), readAt: 0
+                });
+                syncGroupIndexes(gid, meta);
+                flashNotice(p.name + " added to the group.");
+                renderGroupMenu();
+              });
+            };
+            addBox.appendChild(b);
+          });
+          if (!any) {
+            addBox.innerHTML = "<p class=\"empty-note\">nobody else to add (following + followers only)</p>";
+          }
+        });
+        var renameBtn = document.createElement("button");
+        renameBtn.className = "secondary";
+        renameBtn.textContent = "rename group";
+        renameBtn.onclick = function () {
+          askConfirm("new group name:", function (notes) {
+            var nm2 = String(notes || "").replace(/^\s+|\s+$/g, "").substring(0, 40);
+            if (!nm2) { flashNotice("name can't be empty."); return; }
+            if (hasBannedWord(nm2)) { flashNotice("pick a cleaner group name."); return; }
+            db.ref("groupChats/" + gid + "/name").set(nm2, function (err) {
+              if (err) { flashNotice("couldn't rename - try again."); return; }
+              meta.name = nm2;
+              syncGroupIndexes(gid, meta);
+              document.getElementById("chat-title").textContent = nm2;
+              currentChatTitle = nm2;
+              flashNotice("group renamed.");
+              renderGroupMenu();
+            });
+          }, true, meta.name || "", "rename");
+        };
+        menu.appendChild(renameBtn);
+      }
+      var clearBtn = document.createElement("button");
+      clearBtn.className = "secondary";
+      clearBtn.textContent = "clear this chat";
+      clearBtn.onclick = function () {
+        askConfirm("Clear this chat? Old messages will be hidden for you. Everyone else keeps their copy.", function () {
+          var at = Date.now();
+          currentDmClearedAt = at;
+          db.ref("userGroups/" + me + "/" + gid).update({ clearedAt: at });
+          var mbox = document.getElementById("messages");
+          if (mbox) { mbox.innerHTML = ""; }
+          msgEls = {};
+          menu.className = "hidden";
+          flashNotice("chat cleared.");
+        });
+      };
+      menu.appendChild(clearBtn);
+      if (amMember) {
+        var leaveBtn = document.createElement("button");
+        leaveBtn.className = "secondary menu-danger";
+        leaveBtn.textContent = "leave group";
+        leaveBtn.onclick = function () {
+          menu.className = "hidden";
+          confirmLeaveGroup(gid, meta.name || "group chat", true);
+        };
+        menu.appendChild(leaveBtn);
+      }
+      if (isCreator || isMod || isFounder) {
+        var delBtn = document.createElement("button");
+        delBtn.className = "secondary menu-danger";
+        delBtn.textContent = "delete group";
+        delBtn.onclick = function () {
+          menu.className = "hidden";
+          deleteGroupChat(gid, meta.name || "group chat");
+        };
+        menu.appendChild(delBtn);
+      }
+    }, function () {
+      menu.innerHTML = "<p>couldn't load the group menu</p>";
+    });
+  }
+  /* settings pills (example screen 06): the on/off text is the source
+     of truth (existing writers set it); this just paints the pill.
+     Runs on entering settings and after any tap inside it, so every
+     toggle keeps its exact old behavior + persistence. */
+  function syncSetPills() {
+    var vals = document.getElementsByClassName("set-val");
+    for (var i = 0; i < vals.length; i++) {
+      var on = String(vals[i].textContent || "").replace(/^\s+|\s+$/g, "").toLowerCase() === "on";
+      vals[i].className = on ? "set-val on" : "set-val";
+    }
+  }
+  document.getElementById("settings-screen").addEventListener("click", function () {
+    setTimeout(syncSetPills, 0);
+  });
 
   /* ---------- mod dashboard ---------- */
   function setTileCount(sec, label, n) {
@@ -7817,6 +8594,7 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     document.getElementById("pw-msg").textContent = "";
     document.getElementById("new-pw-input").value = "";
     showScreen("settings-screen");
+    syncSetPills();
   }
   document.getElementById("city-save-btn").onclick = function () {
     var city = document.getElementById("city-input").value.replace(/^\s+|\s+$/g, "").toLowerCase();
@@ -10933,16 +11711,18 @@ function lhWbInit() {
   function updateDmMenuBtn() {
     var btn = document.getElementById("dm-menu-btn");
     if (!btn) { return; }
-    var hasMenu = !!(currentDmId() || currentRoomId());
+    var hasMenu = !!(currentDmId() || currentRoomId() || currentGroupId());
     btn.className = hasMenu ? "secondary" : "secondary hidden";
     var menu = document.getElementById("dm-menu");
     if (menu && !hasMenu) { menu.className = "hidden"; }
   }
   function toggleDmMenu() {
     var menu = document.getElementById("dm-menu");
-    if (!menu || !(currentDmId() || currentRoomId())) { return; }
+    if (!menu || !(currentDmId() || currentRoomId() || currentGroupId())) { return; }
     if (menu.className.indexOf("hidden") === -1) { menu.className = "hidden"; return; }
-    if (currentDmId()) { renderDmMenu(); } else { renderRoomMenu(); }
+    if (currentDmId()) { renderDmMenu(); }
+    else if (currentGroupId()) { renderGroupMenu(); }
+    else { renderRoomMenu(); }
     menu.className = "";
   }
   function renderDmMenu() {
@@ -11012,6 +11792,16 @@ function lhWbInit() {
         });
       };
       menu.appendChild(clearBtn);
+      // delete chat = declutter: hides it from my list only, no
+      // re-request needed to talk again (2026-12-16)
+      var delBtn = document.createElement("button");
+      delBtn.className = "secondary menu-danger";
+      delBtn.textContent = "delete chat";
+      delBtn.onclick = function () {
+        menu.className = "hidden";
+        confirmDeleteDm(otherUid, name, true);
+      };
+      menu.appendChild(delBtn);
       // view profile
       var profBtn = document.createElement("button");
       profBtn.className = "secondary";
@@ -11045,6 +11835,7 @@ function lhWbInit() {
     currentRefPath = refPath;
     dmOpenedAt = Date.now();
     currentDmClearedAt = 0;
+    if (refPath.indexOf("groupMsgs/") !== 0) { currentGroup = null; groupSeenData = null; }
     if (isDmChat0(refPath)) {
       (function (rp) {
         var other = dmOtherUid(rp.split("/")[1]);
@@ -11068,8 +11859,31 @@ function lhWbInit() {
         }
       })(refPath);
     }
+    if (refPath.indexOf("groupMsgs/") === 0) {
+      (function (rp) {
+        var gid = rp.split("/")[1];
+        var me3 = myUid();
+        if (gid && me3) {
+          db.ref("userGroups/" + me3 + "/" + gid + "/clearedAt").once("value", function (csnap) {
+            if (currentRefPath !== rp) { return; }
+            var cat = csnap.val();
+            if (typeof cat === "number" && cat > 0) {
+              currentDmClearedAt = cat;
+              Object.keys(msgEls).forEach(function (k) {
+                var rec = msgEls[k];
+                if (rec && rec.msg && rec.msg.ts && rec.msg.ts <= cat) {
+                  if (rec.wrap && rec.wrap.parentNode) { rec.wrap.parentNode.removeChild(rec.wrap); }
+                  delete msgEls[k];
+                }
+              });
+            }
+          }, function () {});
+        }
+      })(refPath);
+    }
     // report lives inside the DM menu now, so the standalone button stays hidden
     var isDmChat = refPath.indexOf("dms/") === 0;
+    var isGroupChat = refPath.indexOf("groupMsgs/") === 0;
     document.getElementById("dm-report-btn").className = "mini secondary hidden";
     currentChatTitle = title;
     updateStarBtn(); updateRoomBtns();
@@ -11078,6 +11892,7 @@ function lhWbInit() {
     if (dmMenuEl) { dmMenuEl.className = "hidden"; }
     if (refPath.indexOf("rooms/") === 0) { currentConvoKey = "r_" + refPath.split("/")[1]; }
     else if (refPath.indexOf("dms/") === 0) { currentConvoKey = "d_" + refPath.split("/")[1]; }
+    else if (refPath.indexOf("groupMsgs/") === 0) { currentConvoKey = "g_" + refPath.split("/")[1]; }
     else { currentConvoKey = "x"; }
     var box = document.getElementById("messages");
     box.innerHTML = "<p>loading...</p>";
@@ -11085,7 +11900,7 @@ function lhWbInit() {
     showScreen("chat-screen");
     // first DM opened: show the chats side panel by default (unless she
     // already opened/closed it herself, which the saved setting remembers)
-    if (isDmChat) {
+    if (isDmChat || isGroupChat) {
       var sbPref = null;
       try { sbPref = lsGet("readium_chat_sidebar"); } catch (e) {}
       if (sbPref === null || sbPref === undefined) {
@@ -11115,6 +11930,9 @@ function lhWbInit() {
         if (isDmChat && mv.uid && mv.uid !== myUid() && mv.ts && mv.ts > dmOpenedAt) {
           markDmRead(refPath.split("/")[1]); markDmSeen(refPath.split("/")[1]);
         }
+        if (isGroupChat && mv.uid && mv.uid !== myUid() && mv.ts && mv.ts > dmOpenedAt) {
+          markGroupRead(refPath.split("/")[1]); markGroupSeen(refPath.split("/")[1]);
+        }
       });
       messagesQuery.on("child_removed", function (s2) {
         var rec = msgEls[s2.key];
@@ -11132,7 +11950,7 @@ function lhWbInit() {
             cbox.scrollTop = beforeTop - (beforeH - cbox.scrollHeight);
           }
         }
-        delete msgEls[s2.key]; renderDmSeen();
+        delete msgEls[s2.key]; renderDmSeen(); renderGroupSeen();
       });
       messagesQuery.on("child_changed", function (s2) {
         var mv2 = s2.val() || {};
@@ -11156,6 +11974,10 @@ function lhWbInit() {
       if (isDmChat) {
         dmSeenRef = db.ref("dmSeen/" + refPath.split("/")[1]);
         dmSeenRef.on("value", function (s3) { dmSeenData = s3.val() || {}; renderDmSeen(); });
+      }
+      if (isGroupChat) {
+        dmSeenRef = db.ref("groupSeen/" + refPath.split("/")[1]);
+        dmSeenRef.on("value", function (s3) { groupSeenData = s3.val() || {}; renderGroupSeen(); });
       }
     };
     // users map is cached once per session (2026-11-27 usage fix: fetching
@@ -11337,7 +12159,8 @@ function lhWbInit() {
     if (msgEls[pushId]) { return; }
     // cleared DM: messages from before the clear stay hidden (2026-12-16)
     if (currentDmClearedAt && m && m.ts && m.ts <= currentDmClearedAt &&
-        (currentRefPath || "").indexOf("dms/") === 0) { return; }
+        ((currentRefPath || "").indexOf("dms/") === 0 ||
+         (currentRefPath || "").indexOf("groupMsgs/") === 0)) { return; }
     // hidden for users I've blocked
     if (m && m.uid && myBlocks[m.uid]) { return; }
     // track who has chatted here (for @all) - runs after the block/dedup
@@ -11545,7 +12368,7 @@ function lhWbInit() {
       try { box.scrollTop = wrap.offsetTop; } catch (e) {}
     }
     msgEls[pushId] = { reactionsDiv: reactionsDiv, bodyDiv: bodyDiv, tsSpan: ts, wrap: wrap, msg: m };
-    updateReactions(pushId, m.reactions); renderDmSeen();
+    updateReactions(pushId, m.reactions); renderDmSeen(); renderGroupSeen();
     if (chatNearBottom) { box.scrollTop = box.scrollHeight; }
   }
 
@@ -11753,6 +12576,9 @@ function lhWbInit() {
             db.ref("userDms/" + me + "/" + other2).update({ lastAt: msg.ts, lastFrom: me });
             db.ref("userDms/" + other2 + "/" + me).update({ lastAt: msg.ts, lastFrom: me });
           }
+        }
+        if (currentRefPath && currentRefPath.indexOf("groupMsgs/") === 0) {
+          stampGroupIndexes(currentRefPath.split("/")[1], msg.ts, me);
         }
         clearTyping();
         sendMentions(text, sentRef ? sentRef.key : null);
@@ -25929,6 +26755,7 @@ function alcRenderRecipes() {
       watchXp();
       watchDmRequests();
       watchDmMessages();
+      watchGroupMessages();
       watchPvpChallenges();
       syncTimezoneFromCloud();
       updatePollDot();
@@ -25966,6 +26793,7 @@ function alcRenderRecipes() {
           if (auth.currentUser) {
             watchDmRequests();
             watchDmMessages();
+            watchGroupMessages();
             watchBlockNotifs();
           }
         } catch (e) {}
@@ -25991,6 +26819,8 @@ function alcRenderRecipes() {
       if (xpRef) { xpRef.off(); xpRef = null; }
       if (dmReqRef) { dmReqRef.off(); dmReqRef = null; }
       if (dmConvosRef) { dmConvosRef.off(); dmConvosRef = null; }
+      if (groupConvosRef) { groupConvosRef.off(); groupConvosRef = null; }
+      if (groupListRef) { groupListRef.off(); groupListRef = null; }
       if (dmSeenRef) { dmSeenRef.off(); dmSeenRef = null; } dmSeenData = null;
       if (blocksRef) { blocksRef.off(); blocksRef = null; }
       if (blockNotifsRef) { blockNotifsRef.off(); blockNotifsRef = null; }
