@@ -2667,6 +2667,245 @@ a.fx-btn,a.fx-action{line-height:50px}
     background: #fff !important; color: #000 !important; }
 </style>
 
+<style id="fx-wiring2">
+  /* batch 20 wiring: round-2 fixes. Leftover pre-plate rules with ID
+     selectors were beating the plate classes; these rules win them back.
+     Claude v3 block above stays verbatim. */
+  .fx-page { box-sizing: border-box; }
+  .fx-bar .fx-title { line-height: 27px; }
+  h2.fx-group, .fx-page .fx-group { padding: 8px 12px; margin: 0; }
+
+  /* 1-2. home logo + pinned row as plate */
+  .fx-logo { text-align: center; }
+  .fx-logo img.logo-img { display: block; margin: 0 auto; max-width: 240px;
+    max-height: 100px; width: auto; height: auto; }
+  #pinned-apps.fx-pins { display: table; width: 100%; table-layout: fixed;
+    overflow: visible; clear: both; }
+  #pinned-apps.fx-pins > * { display: table-cell; vertical-align: middle;
+    height: 64px; text-align: center; }
+  #pinned-apps.fx-pins > .fx-mono { width: 76px; text-align: left;
+    font-weight: bold; }
+  #pinned-apps button.pin-cell { float: none; width: 100%; margin: 0;
+    min-height: 64px; padding: 4px 2px; border: none; box-shadow: none;
+    background: transparent; color: inherit; box-sizing: border-box; }
+  #pinned-apps .fx-pin { display: block; width: 32px; height: 32px;
+    margin: 0 auto; border: 1px solid; line-height: 30px; text-align: center;
+    font-size: 16px; box-sizing: border-box; }
+  #pinned-apps .pin-label { display: block; margin-top: 3px; font-size: 11px;
+    line-height: 13px; font-weight: bold; text-transform: capitalize;
+    white-space: normal; word-wrap: break-word; }
+
+  /* 3. games: labels under tile, never clipped by tile border */
+  #games-screen #games-grid .fx-game, #games-screen .tile.fx-game {
+    float: left; width: 33.3333%; margin: 0 0 8px 0; padding: 0 4px;
+    border: none !important; box-shadow: none; min-height: 118px;
+    background: transparent; color: inherit; box-sizing: border-box;
+    text-align: center; vertical-align: top; }
+  #games-screen .fx-tile { display: block; width: 78px; height: 78px;
+    margin: 0 auto 5px; border: 2px solid; line-height: 74px;
+    overflow: hidden; box-sizing: border-box; text-align: center; }
+  #games-screen .fx-tile img { max-width: 72px; max-height: 72px;
+    width: auto; height: auto; vertical-align: middle; }
+  #games-screen .fx-game-label { display: block; font-size: 14px;
+    line-height: 17px; font-weight: bold; white-space: normal;
+    word-wrap: break-word; }
+  #open-games .fx-row { width: 100%; box-sizing: border-box; }
+
+  /* 4. leaderboard: framed, visible, segmented tabs, top-3 black */
+  #board-screen.fx-page { max-width: 504px; margin: 0 auto; }
+  #board-tabs.fx-tabs { margin: 0; border-bottom: 2px solid; overflow: hidden; }
+  #board-screen #board-tabs .board-tab { float: left; width: 25%; margin: 0;
+    height: 56px; min-height: 56px; padding: 0 2px; border: none !important;
+    border-right: 2px solid !important; box-shadow: none;
+    background: transparent !important; color: inherit !important;
+    font-size: 14px; font-weight: bold; line-height: 17px;
+    box-sizing: border-box; }
+  #board-screen #board-tabs .board-tab:last-child { border-right: none !important; }
+  #board-screen #board-tabs .board-tab.on, #board-screen #board-tabs .board-tab.fx-sel {
+    background: #000 !important; color: #fff !important; }
+  body.fx-dark #board-screen #board-tabs .board-tab.on,
+  body.fx-dark #board-screen #board-tabs .board-tab.fx-sel {
+    background: #fff !important; color: #000 !important; }
+  body.fx-pink #board-screen #board-tabs .board-tab.fx-sel { background: #793750 !important; }
+  body.fx-blue #board-screen #board-tabs .board-tab.fx-sel { background: #2f4d75 !important; }
+  body.fx-mint #board-screen #board-tabs .board-tab.fx-sel { background: #2a5c47 !important; }
+  body.fx-lavender #board-screen #board-tabs .board-tab.fx-sel { background: #553f7d !important; }
+  body.fx-peach #board-screen #board-tabs .board-tab.fx-sel { background: #7a472a !important; }
+  #board-list .board-row.fx-rankrow { display: table; width: 100%;
+    height: 56px; min-height: 56px; margin: 0; padding: 0 12px;
+    border: none; border-bottom: 2px solid; background: transparent;
+    color: inherit; box-sizing: border-box; font-size: 14px; }
+  #board-list .board-row.fx-rankrow > * { display: table-cell;
+    vertical-align: middle; }
+  #board-list .board-rank.fx-count { width: 28px; min-width: 28px;
+    height: 28px; padding: 0; background: #000; color: #fff;
+    font-family: monospace, monospace; font-size: 12px; font-weight: bold;
+    line-height: 28px; text-align: center; }
+  #board-list .board-name { padding-left: 12px; font-weight: bold;
+    word-wrap: break-word; }
+  #board-list .board-xp.fx-score { text-align: right; white-space: nowrap;
+    font-weight: bold; padding-left: 8px; }
+  #board-list .board-row.rank1, #board-list .board-row.rank2,
+  #board-list .board-row.rank3 { background: #000 !important;
+    color: #fff !important; border-bottom: 2px solid #000; }
+  #board-list .board-row.rank1 .board-rank, #board-list .board-row.rank2 .board-rank,
+  #board-list .board-row.rank3 .board-rank { background: #fff; color: #000;
+    border: 1px solid #fff; line-height: 26px; }
+  #board-list .board-row.me { outline: 2px solid; outline-offset: -2px; }
+  body.fx-dark #board-list .board-row.rank1, body.fx-dark #board-list .board-row.rank2,
+  body.fx-dark #board-list .board-row.rank3 { background: #fff !important;
+    color: #000 !important; border-bottom-color: #fff; }
+  body.fx-dark #board-list .board-row.rank1 .board-rank,
+  body.fx-dark #board-list .board-row.rank2 .board-rank,
+  body.fx-dark #board-list .board-row.rank3 .board-rank {
+    background: #000; color: #fff; border-color: #000; }
+  body.fx-dark #board-list .board-rank.fx-count { background: #fff; color: #000; }
+  #board-list > p { padding: 12px; margin: 0; }
+
+  /* 5. store: 2-across full frame, white Buy, level baselines */
+  #store-items.fx-store { overflow: hidden; margin: 0; }
+  #store-items > .store-card { float: left; width: 50%; margin: 0;
+    padding: 8px; min-height: 224px; border: none;
+    border-bottom: 2px solid; box-shadow: none; box-sizing: border-box;
+    text-align: center; }
+  #store-items > .store-card.store-card-l { clear: left;
+    border-right: 2px solid; }
+  #store-items > p, #store-items > div:not(.store-card) { clear: both;
+    float: none; width: auto; padding: 8px 12px; margin: 0;
+    box-sizing: border-box; }
+  .store-card .store-card-ico { display: block; height: 27px; margin: 0 0 4px; }
+  .store-card .store-card-name { height: 24px; margin: 0 0 4px; font-size: 16px;
+    line-height: 24px; font-weight: bold; overflow: hidden;
+    white-space: nowrap; text-overflow: ellipsis; }
+  .store-card .store-card-price { height: 20px; margin: 0 0 4px;
+    font-size: 14px; line-height: 20px; }
+  .store-card .store-card-desc { height: 40px; margin: 0 0 8px;
+    font-size: 14px; line-height: 20px; overflow: hidden; }
+  #store-screen .store-card button.store-buy { display: block; width: 100%;
+    min-height: 56px; margin: 0; padding: 0 8px; border: 3px solid #000 !important;
+    background: #fff !important; color: #000 !important; font-size: 14px;
+    font-weight: bold; box-shadow: none; box-sizing: border-box; }
+  #store-screen .store-card button.store-buy:disabled { background: #fff !important;
+    color: #000 !important; opacity: 0.55; }
+  body.fx-dark #store-screen .store-card button.store-buy {
+    background: #000 !important; color: #fff !important;
+    border-color: #fff !important; }
+
+  /* 6. neighborhood: icon cell clear of text, ruled rows */
+  #hood-feed .fx-post.fx-house { position: relative; min-height: 56px;
+    margin: 0; padding: 8px 48px 8px 56px; border: none;
+    border-bottom: 2px solid; box-shadow: none; background: transparent;
+    color: inherit; box-sizing: border-box; }
+  #hood-feed .fx-house > .fx-box { position: absolute; left: 12px; top: 12px;
+    width: 32px; height: 32px; margin: 0; border: 1px solid;
+    line-height: 30px; text-align: center; box-sizing: border-box; }
+  #hood-feed .fx-post > strong { display: block; line-height: 20px; }
+  #hood-feed .fx-post > .fx-sub { display: block; line-height: 20px; }
+  #hood-feed .fx-count { right: 12px; top: 14px; }
+
+  /* 7. overflows: settings, profile inputs, suggestions, search, labels */
+  #settings-screen .fx-setting.section-head { display: block;
+    width: calc(100% - 24px); max-width: calc(100% - 24px); height: 56px;
+    margin: 0 12px; padding: 0 12px; border: none; border-bottom: 2px solid;
+    background: transparent; color: inherit; text-align: left;
+    line-height: 54px; box-sizing: border-box; overflow: hidden; }
+  #settings-screen .fx-pill { float: right; min-width: 48px; max-width: 40%;
+    margin: 13px 0 0 8px; box-sizing: border-box; }
+  #settings-screen .section-body { margin: 0 12px; padding: 12px 0;
+    box-sizing: border-box; overflow: hidden; }
+  #settings-screen .section-body input, #settings-screen .section-body button {
+    max-width: 100%; box-sizing: border-box; }
+  #profile-screen input, #profile-screen textarea, #profile-screen label {
+    display: block; width: calc(100% - 24px); max-width: calc(100% - 24px);
+    margin-left: 12px; margin-right: 12px; box-sizing: border-box; }
+  #profile-screen textarea { min-height: 72px; padding: 8px; }
+  #profile-screen > button:not(.fx-backbar) { width: calc(100% - 24px);
+    margin-left: 12px; margin-right: 12px; box-sizing: border-box; }
+  #suggest-screen .fx-tabs { margin: 0 12px; border: 2px solid;
+    box-sizing: border-box; overflow: hidden; }
+  #suggest-screen .fx-pad .fx-tabs { margin: 0; }
+  #suggest-screen .fx-tab { box-sizing: border-box; }
+  .fx-search { display: table; width: 100%; height: 56px; padding: 0 8px;
+    border: 3px solid; box-sizing: border-box; background: transparent; }
+  .fx-search > span { display: table-cell; width: 25px;
+    vertical-align: middle; text-align: center; }
+  .fx-search input { display: table-cell; width: 100%; height: 50px;
+    margin: 0; padding: 0 4px; border: none !important; outline: none;
+    background: transparent; color: inherit; box-sizing: border-box;
+    box-shadow: none !important; }
+  #join-screen #private-input, #join-screen #join-private-btn {
+    width: calc(100% - 24px); margin-left: 12px; margin-right: 12px;
+    box-sizing: border-box; }
+
+  /* 7b. chat: sidebar overlays, composer never overflows, menu/title */
+  #chat-screen { height: calc(100vh - 32px); height: calc(100dvh - 32px);
+    box-sizing: border-box; overflow: hidden; }
+  #chat-main { width: 100%; min-width: 0; box-sizing: border-box; }
+  @media (max-width: 899px) {
+    #chat-screen.side #chat-sidebar { position: absolute; left: 0; top: 58px;
+      bottom: 0; z-index: 30; width: 250px; max-width: 82%;
+      max-height: none; margin: 0; box-sizing: border-box;
+      overflow-y: auto; }
+  }
+  .fx-chathead { box-sizing: border-box; }
+  #chat-title { display: block; height: 56px; margin: 0; padding: 0 4px;
+    line-height: 56px; text-align: center; vertical-align: middle;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dm-menu-btn.fx-r { color: inherit; background: transparent; z-index: 2;
+    font-size: 22px; font-weight: bold; line-height: 54px; }
+  #chat-bar.fx-composer { display: table; width: 100%; table-layout: fixed;
+    padding: 8px; border-top: 2px solid; box-sizing: border-box; }
+  #chat-bar.fx-composer > * { display: table-cell; vertical-align: middle;
+    min-width: 0; }
+  #chat-bar .fx-start { width: 50px; padding-right: 6px; }
+  #chat-bar .fx-end { width: 82px; padding-left: 6px; white-space: nowrap; }
+  #msg-input { width: 100%; min-width: 0; box-sizing: border-box; }
+  #send-btn { width: 76px; min-height: 56px; margin: 0; padding: 0 8px;
+    white-space: nowrap; box-sizing: border-box; }
+
+  /* 8. room list rows */
+  #starred-rooms .fx-row, #public-rooms .fx-row { width: 100%; margin: 0;
+    padding: 8px 48px 8px 12px; border: none; border-bottom: 2px solid;
+    background: transparent; color: inherit; text-align: left;
+    box-sizing: border-box; }
+  .fx-row .row-name, .fx-row .fx-name { display: block; font-weight: bold;
+    line-height: 20px; }
+  .fx-row .row-sub:empty { display: none; }
+
+  /* 9. december: compact team images, stats wrap cleanly */
+  #dec-screen .team-logo, #dec-board-list img.dec-board-team {
+    width: 56px; height: 56px; max-width: 56px; max-height: 56px;
+    vertical-align: middle; margin: 2px 6px 2px 2px; }
+  #dec-board-list .dec-row { padding: 8px 12px; border-bottom: 2px solid;
+    line-height: 20px; box-sizing: border-box; }
+  #dec-statusbar.fx-team { height: auto; min-height: 56px; padding: 10px 12px;
+    line-height: 24px; box-sizing: border-box; overflow: hidden; }
+  #dec-statusbar > span { margin-right: 10px; }
+  #dec-countdown, #dec-team-line, #dec-parts-line { display: inline-block;
+    margin-top: 4px; }
+
+  /* 10. profile stats + badges, no dead gap */
+  #profile-screen .profile-stats { margin: 8px 8px 0; }
+  #profile-screen .profile-stats .fx-stat { display: block; width: 100%;
+    min-height: 64px; margin: 0; padding: 8px 4px; border: 2px solid;
+    background: transparent; color: inherit; text-align: center;
+    box-sizing: border-box; }
+  #profile-screen .profile-stats .fx-stat b { display: block;
+    font-size: 18px; line-height: 22px; }
+  #profile-screen .profile-stats .fx-stat span { display: block;
+    font-size: 14px; line-height: 20px; }
+  #my-badges, #pp-badges { margin: 8px 12px; padding: 8px;
+    border: 2px solid; box-sizing: border-box; line-height: 32px; }
+  #my-badges img, #pp-badges img { width: 28px; height: 28px;
+    vertical-align: middle; }
+  #profile-screen > h2, #profile-screen > p { margin: 8px 12px; }
+
+  /* 11. verified badges black, not blue */
+  .founder-check { filter: none; }
+  .verified-star { filter: grayscale(1) contrast(1.5); }
+  body.fx-dark .founder-check { filter: invert(1); }
+  body.fx-dark .verified-star { filter: grayscale(1) contrast(1.2) brightness(1.35); }
+</style>
 
 </head>
 <body class="fx-app">
@@ -2685,7 +2924,7 @@ a.fx-btn,a.fx-action{line-height:50px}
 <div id="home-screen">
   <div class="fx-home">
   <div class="fx-logo">
-  <img src="http://readium.ink/christmas-logo.gif" alt="Readium!" class="logo-img">
+  <img src="https://readchickn.github.io/readium/christmas-logo.gif" alt="Readium!" class="logo-img">
   <p class="subtext" id="home-tagline">December event is LIVE!!! -chickn</p>
   <p class="subtext" style="font-size:14px">beta site - test version. real site: <a href="http://readium.ink">readium.ink</a></p>
   </div>
@@ -2860,7 +3099,7 @@ a.fx-btn,a.fx-action{line-height:50px}
 
 <!-- STORE -->
 <div id="store-screen" class="hidden">
-  <div class="fx-bar"><h1 class="fx-title">Store</h1><span class="fx-chip"><span id="store-xp">0</span> XP</span></div>
+  <div class="fx-bar"><h1 class="fx-title">XP Store</h1><span class="fx-chip"><span id="store-xp">0</span> XP</span></div>
   <div id="store-items" class="fx-store fx-cf"></div>
   <p class="fx-note">earn xp by chatting, posting, commenting, and winning games. spend it on flair. you can tip xp from someone's profile.</p>
   <button id="store-home-btn" class="fx-backbar secondary">&larr; Back</button>
@@ -3247,7 +3486,7 @@ a.fx-btn,a.fx-action{line-height:50px}
 
 <!-- DMS -->
 <div id="dm-screen" class="hidden">
-  <div class="fx-bar"><h1 class="fx-title">DMs</h1><svg class="fx-ico" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg></div>
+  <div class="fx-bar"><h1 class="fx-title">Direct Messages</h1><svg class="fx-ico" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg></div>
   <div class="fx-pad">
   <button id="new-group-btn" class="fx-btn fx-block fx-ink">+ New Group</button>
   <div id="group-create-panel" class="hidden">
@@ -3414,11 +3653,13 @@ a.fx-btn,a.fx-action{line-height:50px}
   <button id="save-profile-btn">save profile</button>
   <div id="profile-ok"></div>
   <button id="settings-btn" class="secondary">settings</button>
-  <button id="following-btn" class="secondary condense-btn">following</button>
+  <div class="fx-g2 fx-cf profile-stats">
+  <div><button id="following-btn" class="secondary condense-btn fx-stat"><b>0</b><span>Following</span></button></div>
+  <div><button id="followers-btn" class="secondary condense-btn fx-stat"><b>0</b><span>Followers</span></button></div>
+  </div>
   <div id="following-wrap" style="display:none">
   <div id="following-list"><p>not following anyone yet</p></div>
   </div>
-  <button id="followers-btn" class="secondary condense-btn">followers</button>
   <div id="followers-wrap" style="display:none">
   <div id="followers-list"><p>nobody follows you yet</p></div>
   </div>
@@ -3927,6 +4168,7 @@ a.fx-btn,a.fx-action{line-height:50px}
   <div style="margin-bottom:10px;"><button id="log-back-btn-top" class="secondary">back</button></div>
   <div id="log-entries">
 <h2>dec 16, 2026</h2>
+    <p><b>design fixes</b> - the home logo shows again, pinned apps are neat squares in a row, game names are written out in full under their tiles, and the leaderboard is its own framed page with the top 3 in black. store buy buttons are white, neighborhood rows line up, and a bunch of screens that spilled past the edge fit properly now.</p>
     <p><b>design, rebuilt</b> - the screens themselves were rebuilt to match the design plates: titled bars with icons, back bars at the bottom, home buttons with icons and a pinned row of squares, neat rows for rooms and chats, and cards for suggestions. same features, plate layout.</p>
     <p><b>design, matched</b> - every screen was rebuilt to match the design plates: framed pages, square count badges, exact button and row sizes, and the chat header and message box from the design.</p>
     <p><b>design, exact</b> - the new look now follows the design down to the pixel: button heights, borders, badges, spacing and type sizes are all set to the exact design values on every screen.</p>
@@ -5690,7 +5932,7 @@ a.fx-btn,a.fx-action{line-height:50px}
      SVG so it works offline on Kindle. Shown only for the two founder
      accounts: matched by exact UID first, and by exact username
      (chickn / chicknofficial) where a record carries no UID. */
-  var FOUNDER_CHECK_SRC = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%231d9bf0%22%20fill-rule%3D%22evenodd%22%20d%3D%22M15.67%207.066l-1.08-1.34a1.5%201.5%200%200%201-.309-.77l-.19-1.698a1.51%201.51%200%200%200-1.329-1.33l-1.699-.19c-.3-.03-.56-.159-.78-.329L8.945.33a1.504%201.504%200%200%200-1.878%200l-1.34%201.08a1.5%201.5%200%200%201-.77.31l-1.698.19c-.7.08-1.25.63-1.33%201.329l-.19%201.699c-.03.3-.159.56-.329.78L.33%207.055a1.504%201.504%200%200%200%200%201.878l1.08%201.34c.17.22.28.48.31.77l.19%201.698c.08.7.63%201.25%201.329%201.33l1.699.19c.3.03.56.159.78.329l1.339%201.08c.55.439%201.329.439%201.878%200l1.34-1.08c.22-.17.48-.28.77-.31l1.698-.19c.7-.08%201.25-.63%201.33-1.329l.19-1.699c.03-.3.159-.56.329-.78l1.08-1.339a1.504%201.504%200%200%200%200-1.878zM6.5%2012.01L3%208.51l1.5-1.5l2%202l5-5L13%205.56l-6.5%206.45z%22%2F%3E%3C%2Fsvg%3E";
+  var FOUNDER_CHECK_SRC = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%23000000%22%20fill-rule%3D%22evenodd%22%20d%3D%22M15.67%207.066l-1.08-1.34a1.5%201.5%200%200%201-.309-.77l-.19-1.698a1.51%201.51%200%200%200-1.329-1.33l-1.699-.19c-.3-.03-.56-.159-.78-.329L8.945.33a1.504%201.504%200%200%200-1.878%200l-1.34%201.08a1.5%201.5%200%200%201-.77.31l-1.698.19c-.7.08-1.25.63-1.33%201.329l-.19%201.699c-.03.3-.159.56-.329.78L.33%207.055a1.504%201.504%200%200%200%200%201.878l1.08%201.34c.17.22.28.48.31.77l.19%201.698c.08.7.63%201.25%201.329%201.33l1.699.19c.3.03.56.159.78.329l1.339%201.08c.55.439%201.329.439%201.878%200l1.34-1.08c.22-.17.48-.28.77-.31l1.698-.19c.7-.08%201.25-.63%201.33-1.329l.19-1.699c.03-.3.159-.56.329-.78l1.08-1.339a1.504%201.504%200%200%200%200-1.878zM6.5%2012.01L3%208.51l1.5-1.5l2%202l5-5L13%205.56l-6.5%206.45z%22%2F%3E%3C%2Fsvg%3E";
   function isFounderName(name, uid) {
     if (isFounderDisplayUid(uid)) { return true; }
     var n = String(name || "").toLowerCase();
@@ -6618,7 +6860,7 @@ a.fx-btn,a.fx-action{line-height:50px}
      The seen version lives in localStorage and is backed up to
      userSettings like the other preferences, so it survives a Kindle
      localStorage wipe. */
-  var CHANGELOG_VERSION = "2026-12-16-t";
+  var CHANGELOG_VERSION = "2026-12-16-u";
   function checkChangelogNotif() {
     try {
       if (!myUid()) { return; }
@@ -6627,7 +6869,7 @@ a.fx-btn,a.fx-action{line-height:50px}
       if (seen === CHANGELOG_VERSION) { return; }
       try { localStorage.setItem("readium_changelog_seen", CHANGELOG_VERSION); } catch (e2) {}
       backupSetting("readium_changelog_seen", CHANGELOG_VERSION);
-      notify("changelog updated!", "the screens were rebuilt to match the design plates. tap to read it.", function () { showScreen("log-screen"); });
+      notify("changelog updated!", "design fixes are in: logo, pins, games, leaderboard and more. tap to read it.", function () { showScreen("log-screen"); });
     } catch (e) {}
   }
   function checkWhatYouMissed() {
@@ -6890,7 +7132,7 @@ a.fx-btn,a.fx-action{line-height:50px}
         b.appendChild(sub);
         b.onclick = function () { openChat("rooms/" + id + "/messages", "room: " + id, "msgs"); };
         roomCountLabel(id, function (n) {
-          sub.textContent = n + " message" + (n === 1 ? "" : "s");
+          sub.textContent = "";
           bd.textContent = n;
           bd.title = n + " message" + (n === 1 ? "" : "s");
           bd.className = "row-badge fx-count";
@@ -7152,7 +7394,7 @@ a.fx-btn,a.fx-action{line-height:50px}
         b.appendChild(sub);
         b.onclick = function () { openChat("rooms/" + id + "/messages", "room: " + id, "msgs"); };
         roomCountLabel(id, function (n) {
-          sub.textContent = n + " message" + (n === 1 ? "" : "s");
+          sub.textContent = "";
           bd.textContent = n;
           bd.title = n + " message" + (n === 1 ? "" : "s");
           bd.className = "row-badge fx-count";
@@ -9589,7 +9831,7 @@ a.fx-btn,a.fx-action{line-height:50px}
       var v = snap.val() || {};
       var ks = Object.keys(v);
       var fBtn = document.getElementById("following-btn");
-      if (fBtn) { fBtn.textContent = "following (" + ks.length + ")"; }
+      if (fBtn) { fBtn.innerHTML = "<b>" + ks.length + "</b><span>Following</span>"; }
       if (!ks.length) { box.innerHTML = "<p>not following anyone yet</p>"; return; }
       for (var i = 0; i < ks.length; i++) {
         (function (k) {
@@ -9607,7 +9849,7 @@ a.fx-btn,a.fx-action{line-height:50px}
       var v = snap.val() || {};
       var ks = Object.keys(v);
       var foBtn = document.getElementById("followers-btn");
-      if (foBtn) { foBtn.textContent = "followers (" + ks.length + ")"; }
+      if (foBtn) { foBtn.innerHTML = "<b>" + ks.length + "</b><span>Followers</span>"; }
       if (!ks.length) { box.innerHTML = "<p>nobody follows you yet</p>"; return; }
       for (var i = 0; i < ks.length; i++) {
         (function (k) {
@@ -18180,7 +18422,7 @@ function watchXp() {
     myXp = (v && typeof v.xp === "number") ? v.xp : 0;
     refreshHome();
     var sx = document.getElementById("store-xp");
-    if (sx) { sx.textContent = myXp; }
+    if (sx) { sx.textContent = String(myXp).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   });
   if (storeRef) { storeRef.off(); storeRef = null; }
   storeRef = db.ref("store/" + u.uid);
@@ -18240,7 +18482,7 @@ function closeBoardPopup() {
   document.getElementById("board-popup").className = "hidden";
 }
 document.getElementById("board-popup-close").onclick = closeBoardPopup;
-function enterBoard() { openXpBoardPopup(); }
+function enterBoard() { if (!myUid()) { flashNotice("sign in to see the leaderboard."); return; } showScreen("board-screen"); loadBoard(document.getElementById("board-list"), document.getElementById("board-tabs")); }
 function openXpBoardPopup() {
   if (!myUid()) { flashNotice("sign in to see the leaderboard."); return; }
   boardPopupKind = "xp";
@@ -18256,7 +18498,7 @@ function openXpBoardPopup() {
   });
   loadBoard(document.getElementById("board-popup-list"), tabsBox);
 }
-document.getElementById("top-board-btn").onclick = function () { openXpBoardPopup(); };
+document.getElementById("top-board-btn").onclick = function () { enterBoard(); };
 function loadBoard(listEl, tabsBox) {
   var tabs = tabsBox ? tabsBox.getElementsByTagName("button") : document.getElementsByClassName("board-tab");
   for (var i = 0; i < tabs.length; i++) {
@@ -18309,8 +18551,9 @@ function loadBoard(listEl, tabsBox) {
           var row = document.createElement("div");
           row.className = "board-row fx-rankrow" + (r.uid === me ? " me" : "") + (rank >= 0 && rank < 3 ? " rank" + (rank + 1) + " fx-top" : "");
           var rk = document.createElement("span");
-          rk.className = "board-rank fx-count"; rk.textContent = (rank < 0) ? "\u2013" : String(rank + 1);
+          rk.className = "board-rank fx-count fx-n"; rk.textContent = (rank < 0) ? "\u2013" : String(rank + 1);
           var nm = document.createElement("span");
+          nm.className = "board-name";
           var urec = users[r.uid];
           nm.textContent = cleanName((urec && urec.name) || "???", r.uid);
           if (nm.textContent === "???" && r.uid) {
@@ -18326,7 +18569,7 @@ function loadBoard(listEl, tabsBox) {
           var ptt = petTagFor(urec ? urec.pet : null);
 
           var xp = document.createElement("span");
-          xp.className = "board-xp fx-score"; xp.textContent = r.xp + " xp";
+          xp.className = "board-xp fx-score"; xp.textContent = String(r.xp).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " xp";
           row.appendChild(rk); row.appendChild(nm);
           if (ptt) { row.appendChild(ptt); }
           row.appendChild(xp);
@@ -18489,7 +18732,7 @@ function renderStore() {
   if (!box) { return; }
   box.innerHTML = "";
   var sx = document.getElementById("store-xp");
-  if (sx) { sx.textContent = myXp; }
+  if (sx) { sx.textContent = String(myXp).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   // owned pets/themes pickers
   var ownedPets = [], ownedThemes = [];
   for (var i = 0; i < storeItems.length; i++) {
@@ -18525,7 +18768,7 @@ function renderStore() {
   for (var j = 0; j < storeItems.length; j++) {
     (function (it) {
       var card = document.createElement("div");
-      card.className = "store-card";
+      card.className = "store-card" + (j % 2 === 0 ? " store-card-l" : "");
       var tag = "";
       if (it.until && !storeOwned(it.id)) { tag = itemExpired(it) ? " (gone!)" : " (until " + untilLabel(it.until) + ")"; }
       var ic = document.createElement("span");
@@ -18538,7 +18781,7 @@ function renderStore() {
       card.appendChild(nm);
       var pr = document.createElement("p");
       pr.className = "store-card-price";
-      pr.textContent = it.cost + " xp" + (storeOwned(it.id) ? " (owned)" : "") + tag;
+      pr.textContent = String(it.cost).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " xp" + (storeOwned(it.id) ? " (owned)" : "") + tag;
       card.appendChild(pr);
       var d = document.createElement("p");
       d.className = "store-card-desc";
@@ -27851,7 +28094,7 @@ function alcRenderRecipes() {
       }
     }
     // games: her art inside fx-tile + bold label beneath
-    var gameLabels = { "g-tile-ttt": "Tic-Tac-Toe", "g-tile-snake": "Snake", "g-tile-cookie": "Cookie Clicker", "g-tile-starfall": "Starfall", "g-tile-trail": "Oregon Trail", "g-tile-2048": "2048", "g-tile-outbreak": "Outbreak", "g-tile-fishing": "Fishing", "g-tile-wyr": "Would You Rather" };
+    var gameLabels = { "g-tile-ttt": "Tic-Tac-Toe", "g-tile-c4": "Connect Four", "g-tile-chess": "Chess", "g-tile-pic": "Pictionary", "g-tile-life": "Life Sim", "g-tile-gol": "Game of Life", "g-tile-sol": "Solitaire", "g-tile-critter": "Critter Catch", "g-tile-alc": "Alchemy", "g-tile-gamble": "Play Your Luck", "g-tile-snake": "Snake", "g-tile-cookie": "Cookie Clicker", "g-tile-starfall": "Starfall", "g-tile-trail": "Oregon Trail", "g-tile-2048": "2048", "g-tile-outbreak": "Outbreak", "g-tile-fishing": "Fishing", "g-tile-wyr": "Would You Rather" };
     var tiles = document.querySelectorAll("#games-grid .tile");
     for (var g = 0; g < tiles.length; g++) {
       var tile = tiles[g];
@@ -29028,7 +29271,7 @@ function loadDecBoard() {
           var rk = document.createElement("span");
           rk.textContent = (rank + 1) + ". ";
           var im = document.createElement("img");
-          im.src = DEC_ART.teams[r.team]; im.alt = DEC_TEAM_NAMES[r.team];
+          im.className = "team-logo dec-board-team"; im.src = DEC_ART.teams[r.team]; im.alt = DEC_TEAM_NAMES[r.team];
           var nm = document.createElement("span");
           nm.textContent = DEC_TEAM_NAMES[r.team] + " — " + r.canes + " candy canes";
           row.appendChild(rk); row.appendChild(im); row.appendChild(nm);
