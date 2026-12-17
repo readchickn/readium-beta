@@ -2087,100 +2087,329 @@ body.colorsoft .lh-note-arrow.off { color:#cbb89a; }
     box-shadow: none; padding: 8px 12px; font-size: 14px; }
 </style>
 <style id="claude-fx">
-/* Readium .fx-* : Claude-written 2026-12-16 from Figma Make values summary.
-   Correction: settings pill min-width 48px (figma min-w-12), not 192px. */
-body{margin:0;background:#fff;color:#000;font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.5}
-button,input{font:inherit;color:inherit}
-.fx-app,.fx-app *{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-transition:none;transition:none;-webkit-animation:none;animation:none}
-.fx-app h1,.fx-app h2,.fx-app p{margin:0}
-button,input{margin:0;border-radius:0;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
-button{background:#fff;font-weight:bold;font-size:14px}
-.fx-frame{-webkit-box-shadow:3px 3px 0 #000;box-shadow:3px 3px 0 #000;margin-right:3px}
+/* Readium .fx-* v2 : from index.css, App.tsx, MoreScreens.tsx.
+   "DEV" = deliberate difference from the Figma source.
+   Kindle 536px. No flex, grid, gap, variables or motion.
+   Borders have no colour on purpose: like Tailwind v4 they follow the text colour,
+   which is what makes dark mode work. */
+
+/* ---------- reset: only inside .fx-* elements, so unconverted screens are untouched ---------- */
+.fx-app{margin:0;background:#fff;color:#000;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.fx-app *,.fx-app *:before,.fx-app *:after{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-transition:none;transition:none;-webkit-animation:none;animation:none}
+.fx-page h1,.fx-page h2,.fx-page h3,.fx-page h4,.fx-page p{margin:0;font-size:16px;line-height:24px}
+.fx-btn,.fx-action,.fx-hit,.fx-cell,.fx-game,.fx-setting,.fx-mod,.fx-door,.fx-tab,.fx-input{margin:0;padding:0;border:0 solid;border-radius:0;background:transparent;color:inherit;font-family:inherit;font-size:14px;line-height:20px;text-decoration:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+.fx-ico{display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:square;stroke-linejoin:miter}
+
+/* ---------- page and frame (one screen per page) ---------- */
+.fx-page{max-width:504px;margin:0 auto;padding:12px 0} /* DEV: Figma standalone is 420px */
+.fx-pc .fx-page{max-width:900px} /* DEV: keeps Readium's PC mode */
+.fx-frame{border:2px solid;-webkit-box-shadow:3px 3px 0 #000;box-shadow:3px 3px 0 #000;margin-right:3px;min-height:406px}
 .fx-cf:after{content:"";display:table;clear:both}
-.fx-eyebrow,.fx-mono{font-family:monospace,monospace;font-size:12px;line-height:16px;letter-spacing:1.56px;text-transform:uppercase}
-.fx-bold{font-weight:bold}
-.fx-title{font-size:22px;font-weight:bold;line-height:1.25}
-.fx-name-lg{font-size:28px;font-weight:bold;line-height:1.25}
-.fx-stat{font-size:18px;font-weight:bold}
-.fx-btn,.fx-action{display:inline-block;min-height:56px;padding:0 8px;border:3px solid #000;background:#fff;color:#000;text-align:center;text-decoration:none;font-size:14px;font-weight:bold;line-height:20px;vertical-align:middle}
-.fx-action{line-height:1.25}
+
+/* ---------- type ---------- */
+.fx-page .fx-title{font-size:22px;font-weight:bold;line-height:27px}
+.fx-page .fx-sm{font-size:14px;line-height:20px}
+.fx-page .fx-tight{line-height:1.25}
+.fx-i{font-style:italic}
+.fx-mono,.fx-page .fx-mono{font-family:monospace,monospace;font-size:12px;line-height:16px;letter-spacing:1.56px;text-transform:uppercase}
+.fx-b,.fx-page .fx-b{font-weight:bold}
+
+/* ---------- title bar, back bar ---------- */
+.fx-bar{position:relative;min-height:56px;padding:13px 44px 14px 12px;border-bottom:2px solid}
+.fx-bar>.fx-ico{position:absolute;right:12px;top:17px}
+.fx-bar>.fx-chip{position:absolute;right:12px;top:15px}
+.fx-backbar{display:block;width:100%;height:56px;border-top:2px solid;line-height:54px;text-align:center;font-size:14px;font-weight:bold;color:inherit;text-decoration:none}
+.fx-noline{border-top:0}
+
+/* ---------- buttons ---------- */
+.fx-btn,.fx-action{display:inline-block;min-height:56px;padding:0 8px;border:3px solid;text-align:center;font-weight:bold;vertical-align:middle}
+.fx-action{line-height:17px}
 a.fx-btn,a.fx-action{line-height:50px}
-.fx-btn>*+*{margin-left:8px}
+.fx-btn .fx-ico{margin-right:8px;margin-top:-3px}
 .fx-block{display:block;width:100%}
-.fx-h44{min-height:44px;height:44px;padding:0}
-.fx-app .fx-action:active,.fx-app .fx-ink,.fx-app .fx-sel{border-color:#000;background:#000;color:#fff}
-.fx-card{border:2px solid #000;padding:12px}
-.fx-card-s{border:2px solid #000;padding:8px}
-.fx-header{border-bottom:2px solid #000}
-.fx-row{display:block;width:100%;height:56px;padding:0 12px;border:2px solid #000;line-height:52px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#000;text-decoration:none}
-.fx-stack>*+*{margin-top:8px}
-.fx-stack6>*+*{margin-top:6px}
-.fx-g2,.fx-g3,.fx-g4{margin:0 -4px}
-.fx-g2>*,.fx-g3>*,.fx-g4>*{float:left;padding:0 4px;margin-bottom:8px}
+
+/* ---------- column helpers: parent > wrapper > control ---------- */
+.fx-g2,.fx-g3{margin:0 -4px}
+.fx-g2>*,.fx-g3>*{float:left;padding:0 4px;margin-bottom:8px}
 .fx-g2>*{width:50%}
 .fx-g3>*{width:33.3333%}
-.fx-g4>*{width:25%}
-.fx-g2>:nth-child(2n+1),.fx-g3>:nth-child(3n+1),.fx-g4>:nth-child(4n+1){clear:left}
-.fx-pin{width:32px;height:32px;display:block;margin:0 auto;border:1px solid #000}
-.fx-catalog{border-top:2px solid #000;border-left:2px solid #000}
-.fx-catalog>*{float:left;width:25%;height:77px;padding:0 4px;border:0;border-right:2px solid #000;border-bottom:2px solid #000;text-align:center;overflow:hidden}
-.fx-chathead{position:relative;height:46px;padding:0 50px 0 100px;border-bottom:2px solid #000}
-.fx-chathead .fx-title{height:44px;line-height:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.fx-composer{position:relative;height:44px;padding:0 50px}
-.fx-composer input{display:block;width:100%;height:44px;padding:0 8px;border:3px solid #000}
-.fx-a,.fx-b,.fx-c{position:absolute;top:0;width:44px;height:44px;min-height:44px;padding:0;border:3px solid #000;overflow:hidden}
-.fx-a{left:0}
-.fx-b{left:50px}
-.fx-c{right:0}
-.fx-msg{padding:6px 0;border-bottom:1px solid #000;word-wrap:break-word}
-.fx-msg-own{background:#e6e6e6;border:1px solid #000;padding:6px 8px;display:table;margin-left:auto;max-width:85%}
-.fx-room,.fx-dm{position:relative;display:block;height:58px;padding:0 12px;border:2px solid #000;line-height:54px;overflow:hidden;white-space:nowrap;color:#000;text-decoration:none}
-.fx-dm{height:56px;line-height:52px;padding-right:52px}
-.fx-avatar{display:inline-block;width:36px;height:36px;border:1px solid #000;vertical-align:middle;margin-right:8px;line-height:34px;text-align:center;overflow:hidden}
-.fx-badge24{float:right;min-width:24px;height:24px;margin-top:15px;padding:0 4px;border:1px solid #000;font-family:monospace,monospace;font-size:12px;line-height:22px;text-align:center}
-.fx-app .fx-archive{position:absolute;top:0;right:0;width:44px;height:52px;padding:0;border:0;border-left:1px solid #000}
-.fx-setting{height:56px;padding:0 12px;border:2px solid #000;line-height:52px;overflow:hidden}
-.fx-pill{float:right;min-width:48px;min-height:36px;margin-top:8px;padding:0 8px;border:2px solid #000;font-family:monospace,monospace;font-size:12px;letter-spacing:1.56px;text-transform:uppercase;line-height:32px;text-align:center}
-.fx-square{position:relative;width:100%;max-width:312px;margin:0 auto}
-.fx-square:before{content:"";display:block;padding-top:100%}
-.fx-square>*{position:absolute;top:0;left:0;width:100%;height:100%;border:2px solid #000;overflow:hidden}
-.fx-mod{display:block;width:100%;height:78px;padding:8px;border:2px solid #000;overflow:hidden;text-align:left}
-.fx-avatar-lg{width:64px;height:64px;border:2px solid #000;overflow:hidden}
-.fx-badge28{display:inline-block;width:28px;height:28px;border:2px solid #000;line-height:24px;text-align:center;vertical-align:middle}
-.fx-xp{height:14px;border:2px solid #000;overflow:hidden}
-.fx-xp>span{display:block;height:10px;background:#000}
-.fx-rank{display:inline-block;width:28px;height:28px;margin-right:8px;border:1px solid #000;line-height:26px;text-align:center;vertical-align:middle}
-.fx-advent{margin:0 -3px}
+.fx-g2>:nth-child(2n+1),.fx-g3>:nth-child(3n+1){clear:left}
+.fx-g2>.fx-span{width:100%;clear:both}
+.fx-tight6{margin:0 -3px}
+.fx-tight6>*{padding:0 3px;margin-bottom:6px}
+.fx-pad{padding:12px}
+.fx-pad>.fx-g2,.fx-pad>.fx-g3{margin-bottom:-8px}
+.fx-pad>.fx-g3.fx-tight6{margin-bottom:-6px}
+
+/* ---------- 01/08 home ---------- */
+.fx-home{padding:12px}
+.fx-logo{text-align:center;padding:8px 0 16px}
+.fx-page .fx-logo h1{margin-top:4px;font-size:36px;line-height:36px;font-weight:bold;letter-spacing:-2.34px}
+.fx-page .fx-logo p{margin-top:8px;font-size:14px;line-height:20px;font-style:italic}
+.fx-home .fx-g2{margin-bottom:-8px}
+.fx-pins{display:table;width:100%;margin-top:12px;padding-top:4px;border-top:1px solid}
+.fx-pins>*{display:table-cell;vertical-align:middle;width:44px;height:56px;text-align:center;color:inherit}
+.fx-pins>.fx-mono{width:auto;text-align:left;font-weight:bold}
+.fx-pin{display:inline-block;width:32px;height:32px;border:1px solid;line-height:28px}
+
+/* ---------- 02 apps: 4-across, shared borders ---------- */
+.fx-catalog{overflow:hidden} /* fill the last row with empty .fx-cell so the bottom line spans */
+.fx-cell{display:block;float:left;width:25%;height:77px;padding:4px 2px;border-right:2px solid;border-bottom:2px solid;text-align:center;font-weight:bold;line-height:15px;overflow:hidden;word-wrap:break-word}
+.fx-cell:nth-child(4n){border-right:0}
+.fx-cell .fx-ico,.fx-cell img{display:block;margin:0 auto 4px}
+.fx-page .fx-note{padding:12px;font-size:14px;line-height:20px;font-style:italic}
+
+/* ---------- 09 games: 3-across, 78px tiles, HER art inside .fx-tile ---------- */
+.fx-games{padding:12px 8px 4px}
+.fx-game{display:block;float:left;width:33.3333%;min-height:104px;padding:0 4px;margin-bottom:8px;text-align:center;font-weight:bold;line-height:17px;vertical-align:top}
+.fx-games>:nth-child(3n+1){clear:left}
+.fx-tile{display:block;width:78px;height:78px;margin:0 auto 4px;border:2px solid;line-height:74px;overflow:hidden}
+.fx-tile img,.fx-tile svg{width:56px;height:56px;vertical-align:middle}
+
+/* ---------- 04 chat ---------- */
+.fx-chathead{position:relative;height:58px;padding:0 44px 0 88px;border-bottom:2px solid}
+.fx-chathead>.fx-hit{position:absolute;top:0;width:44px;height:56px;line-height:54px;text-align:center;color:inherit}
+.fx-chathead>.fx-l{left:0;border-right:1px solid}
+.fx-chathead>.fx-l+.fx-l{left:44px}
+.fx-chathead>.fx-r{right:0;border-left:1px solid;font-size:18px;font-weight:bold}
+.fx-page .fx-chathead h1{padding:0 4px;text-align:center;font-size:14px;line-height:56px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-menu{border-bottom:2px solid}
+.fx-menu>*{display:block;float:left;width:50%;height:56px;line-height:56px;font-size:14px;text-align:center;font-weight:bold}
+.fx-menu>:nth-child(odd){border-right:1px solid}
+.fx-menu>.fx-danger{float:none;clear:both;width:100%;border:0;border-top:2px solid} /* DEV: room delete */
+.fx-log{height:270px;padding:0 10px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fx-page .fx-loghead{padding:8px 0;border-bottom:1px solid;text-align:center}
+.fx-msg{padding:6px 0;border-bottom:1px solid;font-size:14px;line-height:19px;word-wrap:break-word}
+.fx-who{display:block;font-weight:bold} /* DEV: Mia wants the name above the message */
+.fx-own{text-align:right}
+.fx-own>.fx-bubble{display:inline-block;max-width:100%;padding:4px 8px;border:1px solid;background:#e6e6e6;text-align:left}
+.fx-time{white-space:nowrap}
+.fx-composer{display:table;width:100%;padding:8px;border-top:2px solid}
+.fx-composer>*{display:table-cell;vertical-align:middle}
+.fx-composer>.fx-end{width:1%;white-space:nowrap;padding-left:6px}
+.fx-composer>.fx-start{width:50px;padding-right:6px} /* DEV: Readium's emoji button */
+.fx-composer>.fx-start>*{width:44px;padding:0}
+.fx-input{display:block;width:100%;height:56px;padding:0 8px;border:2px solid}
+.fx-input:focus{outline:2px solid;outline-offset:2px}
+
+/* ---------- 05 rooms, 16 DMs ---------- */
+.fx-row{position:relative;display:block;min-height:58px;padding:4px 12px;border-bottom:2px solid;color:inherit;text-decoration:none}
+.fx-row>strong,.fx-row>span.fx-name{display:block;line-height:20px;font-weight:normal}
+.fx-row>strong{font-weight:bold}
+.fx-row>.fx-sub{display:block;font-size:14px;line-height:20px}
+.fx-row.fx-has{padding-right:48px}
+.fx-row>.fx-count,.fx-hit>.fx-count{position:absolute;right:12px;top:50%;margin-top:-14px}
+.fx-row>.fx-count.fx-24{width:24px;height:24px;line-height:24px;margin-top:-12px}
+.fx-dm{position:relative;padding-right:44px;border-bottom:2px solid}
+.fx-dm>.fx-main{display:block;width:100%;position:relative;min-height:56px;padding:8px 48px 8px 12px;text-align:left;color:inherit;word-wrap:break-word}
+.fx-dm>.fx-main b,.fx-dm>.fx-main span.fx-sub{display:block;line-height:1.25}
+.fx-dm>.fx-main b{font-size:16px}
+.fx-sub{font-size:14px}
+.fx-dm>.fx-del{position:absolute;top:0;right:0;bottom:0;width:44px;border-left:1px solid;text-align:center}
+.fx-dm .fx-main>.fx-count{position:absolute;right:12px;top:50%;margin-top:-14px}
+.fx-section{position:relative;height:56px;padding:0 12px;border-top:2px solid;border-bottom:2px solid;line-height:52px}
+.fx-section>.fx-count{position:absolute;right:12px;top:12px}
+.fx-split{display:table;width:100%}
+.fx-split>*{display:table-cell;vertical-align:middle}
+.fx-split>.fx-end{width:1%;white-space:nowrap;padding-left:6px}
+
+/* ---------- 06 settings ---------- */
+.fx-page .fx-group{padding:8px 12px;border-bottom:1px solid;font-weight:bold}
+.fx-setting{display:block;width:100%;height:56px;padding:0 12px;border-bottom:2px solid;line-height:54px;text-align:left}
+.fx-page .fx-pill{line-height:24px}
+.fx-pill{float:right;min-width:48px;height:28px;margin-top:13px;padding:0 6px;border:2px solid;font-weight:bold;line-height:24px;text-align:center}
+
+/* ---------- 07 store: 2-across, shared borders ---------- */
+.fx-store>*{float:left;width:50%;padding:8px;border-bottom:2px solid;text-align:center}
+.fx-store>:nth-child(odd){clear:left;border-right:2px solid}
+.fx-store .fx-ico{display:block;margin:0 auto 4px}
+
+/* ---------- 10 neighborhood ---------- */
+.fx-search{display:table;width:100%;height:56px;border:3px solid;padding:0 8px}
+.fx-search>*{display:table-cell;vertical-align:middle}
+.fx-search>span{width:25px}
+.fx-search input{width:100%;border:0;outline:0;background:transparent;color:inherit;font-family:inherit;font-size:14px}
+.fx-list{border-top:2px solid}
+.fx-list>:last-child{border-bottom:0}
+.fx-house{position:relative;min-height:56px;padding:6px 48px 6px 52px}
+.fx-house>.fx-box{position:absolute;left:12px;top:50%;margin-top:-16px;width:32px;height:32px;border:1px solid;line-height:28px;text-align:center}
+.fx-house>strong,.fx-house>.fx-sub{line-height:20px}
+
+/* ---------- 11 mod dashboard: 2-across ---------- */
+.fx-mod{display:block;width:100%;min-height:78px;padding:6px 8px;border:2px solid;text-align:left;font-weight:bold;line-height:17px}
+.fx-mod>.fx-top-line{display:block;height:28px;margin-bottom:16px}
+.fx-mod>.fx-top-line>.fx-ico{margin-top:5px}
+.fx-mod .fx-count{float:right}
+
+/* ---------- 12 profile ---------- */
+.fx-id{display:table}
+.fx-id>*{display:table-cell;vertical-align:middle}
+.fx-avatar{width:64px;height:64px;border:2px solid;text-align:center}
+.fx-id>.fx-who2{padding-left:12px}
+.fx-page .fx-id h1{margin-top:4px;font-size:28px;line-height:28px;font-weight:bold;word-wrap:break-word}
+.fx-mt{margin-top:12px}
+.fx-badge{display:inline-block;width:28px;height:28px;margin-right:6px;border:1px solid;line-height:24px;text-align:center}
+.fx-xpline{overflow:hidden;font-size:14px;line-height:20px;margin-bottom:4px}
+.fx-xpline>span{float:right}
+.fx-xp{height:14px;border:2px solid;overflow:hidden}
+.fx-xp>span{display:block;height:10px;background:#000} /* width:N% inline */
+.fx-stat{min-height:56px;border:2px solid;padding-top:6px;text-align:center}
+.fx-stat b{display:block;font-size:18px;line-height:22px}
+.fx-stat span{display:block;font-size:14px;line-height:20px}
+.fx-decor{min-height:56px;padding:6px 2px;border:2px solid;text-align:center;font-size:14px;line-height:20px}
+.fx-decor .fx-ico{display:block;margin:0 auto 4px}
+.fx-sectiontop{border-top:2px solid}
+
+/* ---------- 10-15 option tabs, 13 suggestions ---------- */
+.fx-tabs{overflow:hidden;border-bottom:2px solid}
+.fx-tab{display:block;float:left;width:33.3333%;height:56px;text-align:center;font-weight:bold;line-height:17px;border-right:2px solid #000}
+.fx-tab:last-child{border-right:0}
+.fx-card{border:2px solid;padding:8px}
+.fx-stack>*{margin-bottom:8px}
+.fx-stack>:last-child{margin-bottom:0}
+.fx-cardtop{display:table;width:100%;margin-bottom:8px}
+.fx-cardtop>*{display:table-cell;vertical-align:top}
+.fx-cardtop>.fx-end{width:1%;white-space:nowrap;padding-left:8px}
+
+/* ---------- 14 leaderboard ---------- */
+.fx-rankrow{display:table;width:100%;height:56px;padding:0 12px;border-bottom:2px solid;color:inherit;text-decoration:none}
+.fx-rankrow>*{display:table-cell;vertical-align:middle}
+.fx-rankrow>.fx-n{width:36px}
+.fx-rankrow>.fx-score{text-align:right;white-space:nowrap;font-size:14px;font-weight:bold;padding-left:8px}
+
+/* ---------- 15 December ---------- */
+.fx-team{overflow:hidden;min-height:56px;padding:15px 12px;border-bottom:2px solid}
+.fx-team>b{float:left;font-size:14px;line-height:24px}
+.fx-team>.fx-chip{float:right}
+.fx-advent{padding:12px 9px 6px}
 .fx-advent>*{float:left;width:20%;padding:0 3px;margin-bottom:6px}
-.fx-advent>:nth-child(5n+1){clear:left}
-.fx-door{display:block;width:100%;min-height:56px;padding:0;border:2px solid #000;font-family:monospace,monospace;font-weight:bold;font-size:12px;letter-spacing:1.56px;text-transform:uppercase}
-.fx-pastel,body.fx-pastel{background:#fff0f5;color:#461c2e}
-.fx-pastel *{border-color:#974b66!important}
-.fx-pastel button,.fx-pastel .fx-btn,.fx-pastel .fx-action,.fx-pastel .fx-pill{background:#f8dbe5;color:#461c2e;border-radius:12px}
-.fx-pastel button:hover,.fx-pastel .fx-btn:hover,.fx-pastel .fx-action:hover{background:#efbed0}
-.fx-pastel .fx-square>*,.fx-pastel .fx-pin,.fx-pastel .fx-mod{border-radius:8px}
-.fx-pastel .fx-action:active,.fx-pastel .fx-sel,.fx-pastel .fx-ink{background:#000;color:#fff;border-color:#000!important}
-.fx-pastel .fx-sel:hover,.fx-pastel .fx-ink:hover{background:#000;color:#fff}
+.fx-door{display:block;width:100%;height:56px;border:2px solid;font-family:monospace,monospace;font-weight:bold}
+.fx-toy{text-align:center;padding:6px}
+.fx-toy .fx-ico{display:block;margin:0 auto 4px}
+
+/* ---------- chips and counts ---------- */
+.fx-chip{display:inline-block;padding:4px 8px;background:#000;color:#fff;font-family:monospace,monospace;font-size:12px;line-height:16px;letter-spacing:1.56px;text-transform:uppercase;font-weight:bold}
+.fx-chip.fx-votes{padding:2px 6px;font-weight:normal;letter-spacing:0;text-transform:none}
+.fx-count{display:inline-block;width:28px;height:28px;background:#000;color:#fff;font-family:monospace,monospace;font-size:12px;font-weight:bold;line-height:28px;text-align:center}
+
+/* ---------- filled states: keep after all components ---------- */
+.fx-app .fx-ink,.fx-app .fx-sel{background:#000;color:#fff;border-color:#000}
+.fx-app .fx-sel .fx-count{border:1px solid #fff;line-height:26px}
+.fx-app .fx-top{background:#000;color:#fff;border-color:#fff}
+.fx-app .fx-top .fx-count{border:1px solid #fff;line-height:26px}
+/* press feedback. DEV: Figma's :hover is left out because it sticks on touch screens */
+.fx-app .fx-action:active,.fx-app .fx-btn:active,.fx-app .fx-door:active{background:#000;color:#fff;border-color:#000}
+
+/* ---------- pastel: <body class="fx-app fx-pink">. Only pink is from Figma;
+   replace the other four palettes with Readium's current hex values. ---------- */
+.fx-app.fx-pink{background:#fff0f5;color:#461c2e}
+.fx-pink .fx-btn,.fx-pink .fx-action{background:#f8dbe5;border-color:#974b66;border-radius:12px}
+.fx-pink .fx-pin,.fx-pink .fx-tile,.fx-pink .fx-mod{border-radius:8px}
+.fx-pink .fx-pin{background:#f8dbe5}
+.fx-pink .fx-ink,.fx-pink .fx-sel,.fx-pink .fx-btn.fx-ink,.fx-pink .fx-action.fx-ink,.fx-pink .fx-action.fx-sel,.fx-pink .fx-tab.fx-sel,.fx-pink .fx-chip,.fx-pink .fx-count,.fx-pink .fx-top,.fx-pink .fx-btn:active,.fx-pink .fx-action:active,.fx-pink .fx-door:active{background:#793750;color:#fff;border-color:#793750}
+.fx-pink .fx-xp>span{background:#793750}
+.fx-pink .fx-top{border-color:#fff0f5}
+.fx-pink .fx-frame{-webkit-box-shadow:3px 3px 0 #461c2e;box-shadow:3px 3px 0 #461c2e}
+.fx-app.fx-blue{background:#f0f6ff;color:#152a45}
+.fx-blue .fx-btn,.fx-blue .fx-action{background:#dbe8f8;border-color:#4a6890;border-radius:12px}
+.fx-blue .fx-pin,.fx-blue .fx-tile,.fx-blue .fx-mod{border-radius:8px}
+.fx-blue .fx-pin{background:#dbe8f8}
+.fx-blue .fx-ink,.fx-blue .fx-sel,.fx-blue .fx-btn.fx-ink,.fx-blue .fx-action.fx-ink,.fx-blue .fx-action.fx-sel,.fx-blue .fx-tab.fx-sel,.fx-blue .fx-chip,.fx-blue .fx-count,.fx-blue .fx-top,.fx-blue .fx-btn:active,.fx-blue .fx-action:active,.fx-blue .fx-door:active{background:#2f4d75;color:#fff;border-color:#2f4d75}
+.fx-blue .fx-xp>span{background:#2f4d75}
+.fx-blue .fx-top{border-color:#f0f6ff}
+.fx-blue .fx-frame{-webkit-box-shadow:3px 3px 0 #152a45;box-shadow:3px 3px 0 #152a45}
+.fx-app.fx-mint{background:#effaf4;color:#143628}
+.fx-mint .fx-btn,.fx-mint .fx-action{background:#d8f0e3;border-color:#3f7a62;border-radius:12px}
+.fx-mint .fx-pin,.fx-mint .fx-tile,.fx-mint .fx-mod{border-radius:8px}
+.fx-mint .fx-pin{background:#d8f0e3}
+.fx-mint .fx-ink,.fx-mint .fx-sel,.fx-mint .fx-btn.fx-ink,.fx-mint .fx-action.fx-ink,.fx-mint .fx-action.fx-sel,.fx-mint .fx-tab.fx-sel,.fx-mint .fx-chip,.fx-mint .fx-count,.fx-mint .fx-top,.fx-mint .fx-btn:active,.fx-mint .fx-action:active,.fx-mint .fx-door:active{background:#2a5c47;color:#fff;border-color:#2a5c47}
+.fx-mint .fx-xp>span{background:#2a5c47}
+.fx-mint .fx-top{border-color:#effaf4}
+.fx-mint .fx-frame{-webkit-box-shadow:3px 3px 0 #143628;box-shadow:3px 3px 0 #143628}
+.fx-app.fx-lavender{background:#f6f1ff;color:#2e1f48}
+.fx-lavender .fx-btn,.fx-lavender .fx-action{background:#e7ddf8;border-color:#6f5a96;border-radius:12px}
+.fx-lavender .fx-pin,.fx-lavender .fx-tile,.fx-lavender .fx-mod{border-radius:8px}
+.fx-lavender .fx-pin{background:#e7ddf8}
+.fx-lavender .fx-ink,.fx-lavender .fx-sel,.fx-lavender .fx-btn.fx-ink,.fx-lavender .fx-action.fx-ink,.fx-lavender .fx-action.fx-sel,.fx-lavender .fx-tab.fx-sel,.fx-lavender .fx-chip,.fx-lavender .fx-count,.fx-lavender .fx-top,.fx-lavender .fx-btn:active,.fx-lavender .fx-action:active,.fx-lavender .fx-door:active{background:#553f7d;color:#fff;border-color:#553f7d}
+.fx-lavender .fx-xp>span{background:#553f7d}
+.fx-lavender .fx-top{border-color:#f6f1ff}
+.fx-lavender .fx-frame{-webkit-box-shadow:3px 3px 0 #2e1f48;box-shadow:3px 3px 0 #2e1f48}
+.fx-app.fx-peach{background:#fff5ee;color:#48240f}
+.fx-peach .fx-btn,.fx-peach .fx-action{background:#fbe2d2;border-color:#9a6544;border-radius:12px}
+.fx-peach .fx-pin,.fx-peach .fx-tile,.fx-peach .fx-mod{border-radius:8px}
+.fx-peach .fx-pin{background:#fbe2d2}
+.fx-peach .fx-ink,.fx-peach .fx-sel,.fx-peach .fx-btn.fx-ink,.fx-peach .fx-action.fx-ink,.fx-peach .fx-action.fx-sel,.fx-peach .fx-tab.fx-sel,.fx-peach .fx-chip,.fx-peach .fx-count,.fx-peach .fx-top,.fx-peach .fx-btn:active,.fx-peach .fx-action:active,.fx-peach .fx-door:active{background:#7a472a;color:#fff;border-color:#7a472a}
+.fx-peach .fx-xp>span{background:#7a472a}
+.fx-peach .fx-top{border-color:#fff5ee}
+.fx-peach .fx-frame{-webkit-box-shadow:3px 3px 0 #48240f;box-shadow:3px 3px 0 #48240f}
+
+/* ---------- dark: not in Figma, a straight inversion ---------- */
+.fx-app.fx-dark{background:#000;color:#fff}
+.fx-dark .fx-frame{-webkit-box-shadow:3px 3px 0 #fff;box-shadow:3px 3px 0 #fff}
+.fx-dark .fx-tab{border-right-color:#fff}
+.fx-dark .fx-own>.fx-bubble{background:#222}
+.fx-dark .fx-ink,.fx-dark .fx-sel,.fx-dark .fx-btn.fx-ink,.fx-dark .fx-action.fx-ink,.fx-dark .fx-action.fx-sel,.fx-dark .fx-tab.fx-sel,.fx-dark .fx-chip,.fx-dark .fx-count,.fx-dark .fx-top,.fx-dark .fx-btn:active,.fx-dark .fx-action:active,.fx-dark .fx-door:active{background:#fff;color:#000;border-color:#fff}
+.fx-dark .fx-xp>span{background:#fff}
+.fx-dark .fx-top{border-color:#000}
+.fx-dark .fx-sel .fx-count,.fx-dark .fx-top .fx-count{border-color:#000}
+.fx-dark .fx-tile{background:#fff;color:#000;border-color:#fff}
+.fx-dark .fx-tile.fx-sel{background:#999;color:#000}
 </style>
 <style id="fx-wiring">
-  /* batch 17 wiring: existing screens governed by the .fx-* values
-     above. currentColor stands in for literal #000 so dark mode and
-     pastel variants keep working; sizes are Claude's literally. */
-  /* functional exceptions to the global resets */
+  /* batch 18 wiring: existing screens governed by the v2 .fx-* values
+     above. Borders use currentColor (v2: border colour follows text,
+     which is what makes dark mode work). Geometry uses !important
+     where older batch/pastel rules would otherwise win; colours are
+     left to the pastel/dark rules except the black-square states. */
   .fx-app input[type="checkbox"], .fx-app input[type="radio"] {
     -webkit-appearance: checkbox; appearance: auto; }
   .fx-app [id$="-wheel"] {
     -webkit-transition: transform 2.6s cubic-bezier(0.12, 0.8, 0.08, 1) !important;
     transition: transform 2.6s cubic-bezier(0.12, 0.8, 0.08, 1) !important; }
-  /* fx-eyebrow: mono 12 / lh16 / ls1.56 / uppercase, not bold */
+
+  /* page: fx-page max 504 + body padding 12 = 528; pc fx-page 900 */
+  body.fx-app { max-width: 528px; padding: 12px; font-size: 16px;
+    line-height: 1.5; font-family: Georgia, "Times New Roman", serif; }
+  body.fx-app.pc-mode { max-width: 924px; }
+  /* frame: border 2, shadow 3px 3px 0, min-height 406, pad 12 */
+  #home-screen, #apps-screen, #msgs-screen, #store-screen,
+  #board-screen, #dec-screen, #hood-screen, #suggest-screen,
+  #join-screen, #dm-screen, #dash-screen, #profile-screen,
+  #settings-screen, #games-screen {
+    border: 2px solid; box-shadow: 3px 3px 0 #000; margin-right: 3px;
+    min-height: 406px; padding: 12px; box-sizing: border-box;
+    font-size: 14px; line-height: 20px; }
+  body.fx-dark #home-screen, body.fx-dark #apps-screen,
+  body.fx-dark #msgs-screen, body.fx-dark #store-screen,
+  body.fx-dark #board-screen, body.fx-dark #dec-screen,
+  body.fx-dark #hood-screen, body.fx-dark #suggest-screen,
+  body.fx-dark #join-screen, body.fx-dark #dm-screen,
+  body.fx-dark #dash-screen, body.fx-dark #profile-screen,
+  body.fx-dark #settings-screen, body.fx-dark #games-screen {
+    box-shadow: 3px 3px 0 #fff; }
+  body.fx-pink #home-screen, body.fx-pink #apps-screen,
+  body.fx-pink #msgs-screen, body.fx-pink #store-screen,
+  body.fx-pink #board-screen, body.fx-pink #dec-screen,
+  body.fx-pink #hood-screen, body.fx-pink #suggest-screen,
+  body.fx-pink #join-screen, body.fx-pink #dm-screen,
+  body.fx-pink #dash-screen, body.fx-pink #profile-screen,
+  body.fx-pink #settings-screen, body.fx-pink #games-screen {
+    box-shadow: 3px 3px 0 #461c2e; }
+
+  /* type: title 22/27, eyebrow mono 12 ls1.56, body-sm 14/20 */
+  h1 { font-size: 22px !important; font-weight: bold; line-height: 27px;
+    min-height: 56px; padding: 13px 12px 14px 12px; margin: 0 0 12px 0;
+    border-bottom: 2px solid; box-sizing: border-box; text-align: left;
+    font-variant: normal; }
+  #chat-title { min-height: 0; margin: 0; border-bottom: none; }
   .eyebrow, .b15-eyebrow, .apps-eyebrow, .store-eyebrow, .home-eyebrow,
   #join-screen h2, #dm-screen h2, #chat-sidebar .side-head {
-    font-family: monospace, monospace; font-size: 12px; font-weight: normal;
-    line-height: 16px; letter-spacing: 1.56px; text-transform: uppercase; }
-  /* fx-title / fx-name-lg line-height 1.25 */
-  h1 { line-height: 1.25; }
-  #my-name, #pp-name { line-height: 1.25; }
-  /* fx-btn/fx-action line-height 20px / 1.25 */
+    font-family: monospace, monospace; font-size: 12px; font-weight: bold;
+    line-height: 16px; letter-spacing: 1.56px; text-transform: uppercase;
+    border-bottom: none; margin: 0 0 8px 0; padding: 0; }
+  h2 { font-size: 22px; line-height: 27px; }
+
+  /* fx-btn/fx-action: 56 / 3px / px8 / 14 bold / lh20, no shadow */
   #home-screen > button:not(.mini), #apps-screen #apps-back-btn,
   #apps-screen #kindle-sites-btn, #games-screen #games-home-btn,
   #hood-screen #hood-post-btn, #hood-screen #hood-home-btn,
@@ -2190,55 +2419,491 @@ a.fx-btn,a.fx-action{line-height:50px}
   #dm-screen #new-group-btn, #msgs-screen #msgs-home-btn,
   #dec-screen #dec-home-btn, #dec-screen #dec-home-btn-top,
   #dec-screen #dec-join-btn, #dec-screen #dec-gift-btn,
-  #dec-screen #dec-spin-btn, #dec-screen #dec-cook-start { line-height: 20px; }
-  /* fx-catalog cell: fixed 77px height, padding 0 4px */
-  #apps-screen #apps-grid button { height: 77px; min-height: 77px !important;
-    padding: 0 4px; }
-  /* fx-chathead 46px / fx-composer 44px, input border 3px.
-     Chat container stays calc(100vh - 32px); messages flex absorbs
-     the difference, so the exact Kindle fit is preserved. Header
-     cells keep word labels (min-width, padding) instead of fixed
-     44px squares, which would clip "rooms"/"menu". */
-  #chat-screen .chat-nav button { min-height: 44px; height: 44px;
-    border: 3px solid currentColor; line-height: 20px; }
-  #chat-title { line-height: 44px; padding: 0 6px; }
-  #msg-input { border: 3px solid currentColor !important; height: 44px;
-    min-height: 44px; padding: 0 8px; }
-  #chat-bar button { min-height: 44px; height: 44px;
-    border: 3px solid currentColor !important; line-height: 20px; }
-  #latest-btn { bottom: 56px; }
-  /* fx-msg-own padding 6px 8px */
-  .msg.own { padding: 6px 8px; }
-  /* fx-room/fx-dm: height 58/56, full 2px border (collapsed between
-     stacked rows), badge24 border 1px lh22, archive border-l 1px */
-  .room-btn { height: 58px; min-height: 58px; padding: 0 12px;
-    border: 2px solid currentColor !important; margin-top: -2px;
+  #dec-screen #dec-spin-btn, #dec-screen #dec-cook-start,
+  #settings-screen .section-body button:not(.mini):not(.set-row),
+  #settings-screen #settings-back-btn, #profile-screen button:not(.mini),
+  #dm-screen > button, #join-screen > button {
+    min-height: 56px !important; height: auto; border: 3px solid !important;
+    border-radius: 0; padding: 0 8px !important; font-size: 14px !important;
+    font-weight: bold; line-height: 20px; box-shadow: none !important;
+    box-sizing: border-box; font-family: Georgia, "Times New Roman", serif; }
+  /* fx-backbar: h56 border-t2 lh54 centred (home/back exits) */
+  #apps-screen #apps-back-btn, #games-screen #games-home-btn,
+  #hood-screen #hood-home-btn, #dash-screen #dash-home-btn,
+  #suggest-screen #suggest-home-btn, #board-screen #board-home-btn,
+  #store-screen #store-home-btn, #msgs-screen #msgs-home-btn,
+  #dec-screen #dec-home-btn, #profile-screen #profile-home-btn,
+  #settings-screen #settings-back-btn, #dm-screen #dm-back-btn,
+  #join-screen #join-back-btn {
+    height: 56px; border: none !important; border-top: 2px solid !important;
+    line-height: 54px; background: transparent !important;
+    color: inherit !important; width: 100%; margin: 12px 0 0 0; clear: both; }
+
+  /* fx-count: 28px black square, mono 12 bold, lh28 (not pills) */
+  .row-badge, .notif-badge, #dash-screen .dash-badge,
+  #suggest-list .sug-vote-badge, #board-list .board-rank {
+    display: inline-block; width: 28px; height: 28px; min-width: 28px;
+    padding: 0; margin-left: 8px; background: #000; color: #fff;
+    border: none; font-family: monospace, monospace; font-size: 12px;
+    font-weight: bold; line-height: 28px; text-align: center;
+    box-sizing: border-box; vertical-align: middle; }
+  .notif-badge.hidden, #messages-btn .notif-badge.hidden {
+    display: none !important; }
+  #messages-btn .notif-badge { background: #fff; color: #000; float: none; }
+  body.fx-dark .row-badge, body.fx-dark .notif-badge,
+  body.fx-dark #dash-screen .dash-badge,
+  body.fx-dark #suggest-list .sug-vote-badge,
+  body.fx-dark #board-list .board-rank { background: #fff; color: #000; }
+  body.fx-dark #messages-btn .notif-badge { background: #000; color: #fff; }
+  /* fx-chip: mono 12 ls1.56 uppercase, pad 4/8, black */
+  .xp-chip, #dec-screen .dec-statusbar > span:first-child {
+    display: inline-block; padding: 4px 8px; background: #000; color: #fff;
+    font-family: monospace, monospace; font-size: 12px; line-height: 16px;
+    letter-spacing: 1.56px; text-transform: uppercase; font-weight: bold; }
+  body.fx-dark .xp-chip,
+  body.fx-dark #dec-screen .dec-statusbar > span:first-child {
+    background: #fff; color: #000; }
+
+  /* inputs: fx-input h56 border2 px8 14px; search border3 */
+  #dm-screen input[type="text"], #join-screen input[type="text"],
+  #suggest-screen input[type="text"], #settings-screen input[type="text"],
+  #settings-screen input[type="password"], #hood-screen textarea,
+  #hood-screen select, #suggest-screen select,
+  #profile-screen textarea, #profile-screen input[type="date"],
+  #group-create-panel input[type="text"] {
+    height: 56px; min-height: 56px; border: 2px solid !important;
+    border-radius: 0; padding: 0 8px; font-size: 14px !important;
+    font-family: Georgia, "Times New Roman", serif;
     box-sizing: border-box; }
-  .convo-row .room-btn { height: 56px; min-height: 56px; }
-  .convo-row .convo-del { height: 56px; min-height: 56px;
-    border: 2px solid currentColor !important;
-    border-left: 1px solid currentColor !important; margin-top: -2px;
+  #hood-screen textarea { height: 56px; padding: 8px; }
+  #room-search, #dm-convo-search, #group-people-search {
+    border: 3px solid !important; }
+
+  /* 01 home: pad12, logo pb16, nav gap8, pins hairline */
+  #home-screen .logo-img { display: block; margin: 8px auto 0 auto;
+    max-height: 100px; }
+  #home-tagline { margin-top: 8px; margin-bottom: 16px; font-size: 14px;
+    line-height: 20px; font-style: italic; text-align: center; }
+  #home-screen > button:not(.mini) {
+    float: left; width: calc(50% - 4px); margin: 0 0 8px 0; }
+  #home-screen > #games-btn, #home-screen > #home-apps-btn {
+    margin-right: 8px; }
+  #home-screen > #messages-btn, #home-screen > #dec-btn {
+    width: 100%; margin-right: 0; }
+  #home-screen > #messages-btn { background: #000; color: #fff;
+    border-color: #000 !important; }
+  body.fx-dark #home-screen > #messages-btn { background: #fff;
+    color: #000; border-color: #fff !important; }
+  body.pc-mode #home-screen > button:not(.mini) {
+    width: calc(33.333% - 6px); margin-right: 8px; }
+  .home-eyebrow { clear: both; margin: 12px 0 0 0; padding-top: 4px;
+    border-top: 1px solid; }
+  #pinned-apps { overflow: hidden; }
+  #pinned-apps button {
+    float: left; width: calc(25% - 6px); margin: 0 8px 0 0;
+    min-height: 56px; height: 56px; font-size: 14px; font-weight: bold;
+    line-height: 17px; border: 1px solid; border-radius: 0;
+    box-shadow: none; padding: 4px 2px; box-sizing: border-box; }
+  #pinned-apps button:nth-child(4n) { margin-right: 0; }
+  #pinned-apps .empty-note { width: 100%; margin: 0; padding: 12px;
+    border: 1px solid; box-sizing: border-box; }
+
+  /* 02 apps catalog: cells 77, shared 2px, frame shadow */
+  #apps-grid { border: 2px solid; box-shadow: 3px 3px 0 #000;
+    margin: 0 3px 12px 0; overflow: hidden; }
+  body.fx-dark #apps-grid { box-shadow: 3px 3px 0 #fff; }
+  #apps-screen #apps-grid button {
+    float: left; width: 25%; height: 77px; min-height: 77px !important;
+    padding: 4px 2px; margin: 0; border: none !important;
+    border-right: 2px solid !important; border-bottom: 2px solid !important;
+    border-radius: 0 !important; font-size: 14px !important;
+    font-weight: bold; line-height: 15px; box-shadow: none !important;
+    box-sizing: border-box; overflow: hidden; }
+  #apps-screen #apps-grid button:nth-child(4n) { border-right: none !important; }
+  body.pc-mode #apps-screen #apps-grid button { width: 16.666%; }
+  .app-ico { display: block; font-size: 20px; line-height: 24px;
+    margin: 0 auto 4px; }
+
+  /* 05/16 rows: min-h58 pad 4/12 border-b2, name/sub 14/20 */
+  #msgs-screen .tile, .room-btn {
+    display: block; width: 100%; min-height: 58px; padding: 4px 12px;
+    margin: 0; text-align: left; font-size: 14px; line-height: 20px;
+    background: transparent !important; color: inherit !important;
+    border: none !important; border-bottom: 2px solid !important;
+    border-radius: 0 !important; box-shadow: none !important;
     box-sizing: border-box; }
-  .row-badge, .notif-badge { border: 1px solid currentColor;
-    line-height: 22px; }
-  /* fx-setting/fx-pill: row 56, pill min-h36 lh32 mt8 px8 */
-  #settings-screen button.set-row { height: 56px; min-height: 56px;
-    border: 2px solid currentColor !important; margin-top: -2px;
+  #msgs-screen .tile .row-name, .room-btn .row-name {
+    display: block; font-size: 14px; line-height: 20px; font-weight: bold; }
+  .row-sub { display: block; font-size: 14px; line-height: 20px;
+    font-style: normal; opacity: 1; margin: 0; }
+  .room-btn .pfp, #dm-screen .pfp { width: 36px; height: 36px;
+    border: 1px solid; box-sizing: border-box; }
+  .convo-row { position: relative; overflow: hidden;
+    border-bottom: 2px solid; }
+  .convo-row .room-btn { float: left; width: calc(100% - 44px);
+    min-height: 56px; padding: 8px 48px 8px 12px;
+    border-bottom: none !important; }
+  .convo-row .room-btn .row-name { font-size: 16px; line-height: 1.25; }
+  .convo-row .convo-del { float: right; width: 44px; min-height: 56px;
+    height: 100%; margin: 0; padding: 0; font-size: 14px;
+    background: transparent !important; color: inherit !important;
+    border: none !important; border-left: 1px solid !important;
+    border-radius: 0 !important; box-shadow: none !important;
     box-sizing: border-box; }
-  #settings-screen .set-row .set-val { min-height: 36px; line-height: 32px;
-    padding: 0 8px; letter-spacing: 1.56px; text-transform: uppercase;
-    font-family: monospace, monospace; box-sizing: border-box; }
-  /* fx-mod: fixed 78px, padding 8px */
-  #dash-screen .dash-tile { height: 78px; min-height: 78px; padding: 8px;
+  #dm-screen #dm-requests-btn {
+    height: 56px; border: none !important;
+    border-top: 2px solid !important; border-bottom: 2px solid !important;
+    background: transparent !important; color: inherit !important;
+    font-family: monospace, monospace; font-size: 12px !important;
+    letter-spacing: 1.56px; text-transform: uppercase; text-align: left;
+    padding: 0 12px !important; line-height: 52px; width: 100%;
+    margin: 0 0 8px 0; }
+  #dm-screen #new-group-btn { background: #000 !important; color: #fff !important;
+    border-color: #000 !important; width: 100%; margin: 0 0 8px 0; }
+  body.fx-dark #dm-screen #new-group-btn { background: #fff !important;
+    color: #000 !important; border-color: #fff !important; }
+  #group-create-panel { border: 2px solid; padding: 12px; margin: 8px 0;
     box-sizing: border-box; }
-  /* fx-rank: border 1px, lh26 */
-  #board-list .board-rank { border: 1px solid currentColor;
-    line-height: 26px; }
-  /* fx-door: mono bold 12px ls1.56 uppercase (Claude literal) */
-  #dec-screen .dec-door { font-family: monospace, monospace;
-    font-size: 12px; letter-spacing: 1.56px; text-transform: uppercase; }
-  /* fx-square cap for game tiles (art unchanged) */
-  #games-screen .tile { max-width: 312px; }
+  #group-people button.pick-row { min-height: 56px; padding: 8px 12px;
+    font-size: 14px; border-bottom: 2px solid !important; }
+  #group-people button.pick-row.sel { background: #000 !important;
+    color: #fff !important; }
+  body.fx-dark #group-people button.pick-row.sel { background: #fff !important;
+    color: #000 !important; }
+
+  /* 06 settings: group mono pad8/12 border-b1, row56, pill 48x28 */
+  #settings-screen .section-head {
+    font-family: monospace, monospace; font-size: 12px; font-weight: bold;
+    letter-spacing: 1.56px; text-transform: uppercase; text-align: left;
+    border: none !important; border-bottom: 1px solid !important;
+    box-shadow: none !important; background: transparent !important;
+    color: inherit !important; min-height: 0; height: auto;
+    padding: 8px 12px; margin: 12px 0 0 0; width: 100%;
+    box-sizing: border-box; }
+  #settings-screen .section-body { border: none; padding: 0; margin: 0; }
+  #settings-screen button.set-row {
+    display: block; width: 100%; height: 56px; min-height: 56px;
+    padding: 0 12px; margin: 0; font-size: 14px; line-height: 54px;
+    text-align: left; background: transparent !important;
+    color: inherit !important; border: none !important;
+    border-bottom: 2px solid !important; border-radius: 0 !important;
+    box-shadow: none !important; box-sizing: border-box; overflow: hidden; }
+  #settings-screen .set-row .set-val {
+    float: right; min-width: 48px; height: 28px; margin-top: 13px;
+    padding: 0 6px; border: 2px solid; font-family: monospace, monospace;
+    font-size: 12px; font-weight: bold; letter-spacing: 1.56px;
+    text-transform: uppercase; line-height: 24px; text-align: center;
+    box-sizing: border-box; }
+  #settings-screen .set-row .set-val.on { background: #000; color: #fff;
+    border-color: #000; }
+  body.fx-dark #settings-screen .set-row .set-val.on { background: #fff;
+    color: #000; border-color: #fff; }
+
+  /* 07 store: 2-across shared borders, card pad8, buy inverted */
+  #store-items { overflow: hidden; }
+  #store-screen .store-card {
+    float: left; width: 50%; margin: 0; padding: 8px; min-height: 0;
+    border: none; border-bottom: 2px solid; border-radius: 0;
+    box-shadow: none; text-align: center; box-sizing: border-box; }
+  #store-screen .store-card:nth-child(odd) { clear: left;
+    border-right: 2px solid; }
+  .store-card .store-card-name { font-size: 14px; font-weight: bold;
+    line-height: 20px; margin: 0 0 4px 0; }
+  .store-card .store-card-price, .store-card .store-card-desc {
+    font-size: 14px; line-height: 20px; margin: 0 0 8px 0; }
+  #store-screen .store-card button {
+    width: 100%; min-height: 56px; border: 3px solid #000 !important;
+    border-radius: 0 !important; background: #000 !important;
+    color: #fff !important; font-size: 14px; font-weight: bold;
+    line-height: 17px; padding: 0 8px; box-shadow: none !important; }
+  #store-screen .store-card button:disabled {
+    background: transparent !important; color: inherit !important;
+    border-color: currentColor !important; opacity: 0.65; }
+  body.fx-dark #store-screen .store-card button {
+    background: #fff !important; color: #000 !important;
+    border-color: #fff !important; }
+
+  /* 09 games: 3-across, tile box 78 border2, her art inside */
+  #games-screen .tile {
+    float: left; width: 33.3333%; min-height: 104px; margin: 0 0 8px 0;
+    padding: 0 4px; border: none !important; border-radius: 0 !important;
+    background: transparent !important; box-shadow: none !important;
+    font-size: 14px; font-weight: bold; line-height: 17px;
+    text-align: center; box-sizing: border-box; }
+  #games-screen .tile:nth-of-type(3n+1) { clear: left; }
+  #games-screen .tile img.g-logo-img {
+    display: block; width: 78px; height: 78px; margin: 0 auto 4px;
+    border: 2px solid; box-sizing: border-box; }
+  body.fx-dark #games-screen .tile img.g-logo-img {
+    background: #fff; border-color: #fff; }
+
+  /* 10 neighborhood: rows border-b2, avatar32 border1 */
+  #hood-feed .req-row { border: none !important;
+    border-bottom: 2px solid !important; border-radius: 0 !important;
+    box-shadow: none; padding: 6px 12px; margin: 0; font-size: 14px;
+    line-height: 20px; min-height: 56px; box-sizing: border-box; }
+  #hood-feed .pfp { width: 32px; height: 32px; border: 1px solid;
+    box-sizing: border-box; }
+  #hood-screen #hood-post-btn { width: 100%; margin: 8px 0; }
+
+  /* 11 dashboard: tiles 78 pad6/8 border2, count TR, label below */
+  #dash-tiles { overflow: hidden; margin: 0 -4px; }
+  #dash-screen .dash-tile {
+    float: left; width: calc(50% - 8px); margin: 0 4px 8px 4px;
+    min-height: 78px; height: 78px; padding: 6px 8px; text-align: left;
+    border: 2px solid !important; border-radius: 0 !important;
+    box-shadow: none; font-size: 14px; font-weight: bold; line-height: 17px;
+    box-sizing: border-box; overflow: hidden; }
+  #dash-screen .dash-tile small { display: block; font-weight: normal;
+    font-size: 14px; line-height: 20px; margin-top: 16px; }
+  #dash-screen .dash-badge { float: right; margin: 0; }
+
+  /* 12 profile: avatar64 border2, name28/28, badges28, stat boxes */
+  #profile-screen #my-pfp .pfp, #profile-card .pfp {
+    width: 64px; height: 64px; border: 2px solid; border-radius: 0 !important;
+    box-shadow: none; box-sizing: border-box; }
+  #my-name, #pp-name { font-size: 28px; font-weight: bold;
+    line-height: 28px; margin-top: 4px; }
+  #pp-badges, #my-badges { border: none; padding: 0; margin: 8px 0; }
+  #pp-badges img, #my-badges img { width: 28px; height: 28px;
+    border: 1px solid; margin-right: 6px; box-sizing: border-box;
+    vertical-align: middle; }
+  #profile-screen #following-btn, #profile-screen #followers-btn {
+    float: left; width: calc(50% - 4px); min-height: 56px;
+    border: 2px solid !important; padding-top: 6px; text-align: center;
+    font-size: 14px; line-height: 20px; margin: 8px 0; }
+  #profile-screen #following-btn { margin-right: 8px; }
+  #profile-card { border: 2px solid; border-radius: 0 !important;
+    box-shadow: 3px 3px 0 #000; padding: 12px; }
+  #profile-card button:not(.mini) {
+    float: left; width: calc(33.333% - 4px); margin: 0 6px 8px 0;
+    min-height: 56px; border: 3px solid !important; border-radius: 0 !important;
+    box-shadow: none; font-size: 14px; font-weight: bold; line-height: 17px;
+    padding: 0 8px; box-sizing: border-box; }
+  #profile-card #pp-dm-btn, #profile-card #pp-reqdm-btn {
+    background: #000 !important; color: #fff !important;
+    border-color: #000 !important; }
+  body.fx-dark #profile-card #pp-dm-btn,
+  body.fx-dark #profile-card #pp-reqdm-btn {
+    background: #fff !important; color: #000 !important;
+    border-color: #fff !important; }
+  #profile-card #pp-report-btn, #profile-card #pp-block-btn {
+    border: 2px solid !important; font-weight: normal; }
+
+  /* 13 suggestions: cards border2 pad8, count28, action56 */
+  #suggest-list .req-row { border: 2px solid !important;
+    border-radius: 0 !important; box-shadow: none; padding: 8px;
+    margin: 0 0 8px 0; font-size: 14px; line-height: 20px;
+    box-sizing: border-box; }
+  #suggest-list .req-row button.mini {
+    min-height: 56px; border: 3px solid !important; border-radius: 0 !important;
+    font-size: 14px; font-weight: bold; line-height: 17px;
+    padding: 0 8px; margin: 8px 6px 0 0; box-shadow: none; }
+  #suggest-screen #suggest-post-btn { width: 100%; margin: 8px 0; }
+
+  /* 14 leaderboard: tabs h56 shared, rows56, top3 black */
+  #board-tabs { overflow: hidden; border-bottom: 2px solid; margin: 0; }
+  #board-screen .board-tab {
+    float: left; width: 25%; height: 56px; min-height: 56px; margin: 0;
+    padding: 0 2px; border: none !important;
+    border-right: 2px solid #000 !important; border-radius: 0 !important;
+    background: transparent !important; color: inherit !important;
+    font-size: 14px; font-weight: bold; line-height: 17px;
+    box-shadow: none !important; box-sizing: border-box; }
+  #board-screen .board-tab:last-child { border-right: none !important; }
+  body.fx-dark #board-screen .board-tab { border-right-color: #fff !important; }
+  #board-screen .board-tab.on { background: #000 !important;
+    color: #fff !important; }
+  body.fx-dark #board-screen .board-tab.on { background: #fff !important;
+    color: #000 !important; }
+  #board-list .board-row {
+    min-height: 56px; height: 56px; padding: 0 12px; font-size: 14px;
+    line-height: 20px; border-bottom: 2px solid !important;
+    box-sizing: border-box; align-items: center; }
+  #board-list .board-xp { font-size: 14px; font-weight: bold;
+    margin-left: auto; }
+  #board-list .board-row.rank1, #board-list .board-row.rank2,
+  #board-list .board-row.rank3 {
+    background: #000 !important; color: #fff !important;
+    border: none !important; border-bottom: 2px solid #fff !important;
+    margin: 0; font-weight: bold; }
+  #board-list .board-row.rank1 .board-rank,
+  #board-list .board-row.rank2 .board-rank,
+  #board-list .board-row.rank3 .board-rank {
+    border: 1px solid #fff; line-height: 26px; }
+  body.fx-dark #board-list .board-row.rank1,
+  body.fx-dark #board-list .board-row.rank2,
+  body.fx-dark #board-list .board-row.rank3 {
+    background: #fff !important; color: #000 !important;
+    border-bottom-color: #000 !important; }
+  body.fx-dark #board-list .board-row.rank1 .board-rank,
+  body.fx-dark #board-list .board-row.rank2 .board-rank,
+  body.fx-dark #board-list .board-row.rank3 .board-rank {
+    border-color: #000; }
+
+  /* 15 december: team bar, tabs, craft 2-across, doors mono14 */
+  #dec-screen .dec-statusbar {
+    min-height: 56px; padding: 15px 12px; margin: 0 0 8px 0;
+    border: none !important; border-bottom: 2px solid !important;
+    border-radius: 0 !important; box-shadow: none; font-size: 14px;
+    line-height: 24px; box-sizing: border-box; overflow: hidden; }
+  #dec-screen .dec-tabs { overflow: hidden; border-bottom: 2px solid;
+    margin: 0 0 8px 0; }
+  #dec-screen .dec-tab {
+    float: left; width: 20%; height: 56px; min-height: 56px; margin: 0;
+    padding: 0 2px; border: none !important;
+    border-right: 2px solid #000 !important; border-radius: 0 !important;
+    background: transparent !important; color: inherit !important;
+    font-size: 14px; font-weight: bold; line-height: 17px;
+    box-shadow: none !important; box-sizing: border-box; }
+  #dec-screen .dec-tab:last-child { border-right: none !important; }
+  body.fx-dark #dec-screen .dec-tab { border-right-color: #fff !important; }
+  #dec-screen .dec-tab.sel { background: #000 !important;
+    color: #fff !important; }
+  body.fx-dark #dec-screen .dec-tab.sel { background: #fff !important;
+    color: #000 !important; }
+  #dec-screen .dec-row2, #dec-screen .dec-shop-cell {
+    border: 2px solid; border-radius: 0; box-shadow: none; padding: 8px;
+    margin: 0 0 8px 0; font-size: 14px; line-height: 20px;
+    box-sizing: border-box; }
+  #dec-screen .dec-row2 button, #dec-screen .dec-shop-cell button {
+    min-height: 56px; border: 3px solid #000 !important;
+    border-radius: 0 !important; background: #000 !important;
+    color: #fff !important; font-size: 14px; font-weight: bold;
+    line-height: 17px; padding: 0 8px; box-shadow: none !important; }
+  body.fx-dark #dec-screen .dec-row2 button,
+  body.fx-dark #dec-screen .dec-shop-cell button {
+    background: #fff !important; color: #000 !important;
+    border-color: #fff !important; }
+  #dec-screen .dec-door {
+    float: left; width: calc(20% - 6px); height: 56px; min-height: 56px;
+    margin: 0 3px 6px 3px; padding: 0; border: 2px solid !important;
+    border-radius: 0 !important; box-shadow: none;
+    font-family: monospace, monospace; font-size: 14px; font-weight: bold;
+    box-sizing: border-box; }
+  #dec-screen .dec-door.opened { background: #000 !important;
+    color: #fff !important; border-color: #000 !important; }
+  body.fx-dark #dec-screen .dec-door.opened { background: #fff !important;
+    color: #000 !important; border-color: #fff !important; }
+
+  /* 04 chat: head 44/44/title/44 h58, log px10, own box, composer */
+  #chat-screen { height: calc(100vh - 32px); height: calc(100dvh - 32px); }
+  #chat-screen .chat-nav {
+    height: 58px; min-height: 58px; border: none;
+    border-bottom: 2px solid; box-shadow: none; margin: 0;
+    box-sizing: border-box; align-items: stretch; }
+  #chat-screen .chat-nav button {
+    min-width: 44px; width: auto; height: 56px; min-height: 56px;
+    margin: 0 !important; padding: 0 8px; font-size: 14px;
+    font-weight: bold; line-height: 54px; text-align: center;
+    background: transparent !important; color: inherit !important;
+    border: none !important; border-right: 1px solid !important;
+    border-radius: 0 !important; box-shadow: none !important;
+    box-sizing: border-box; }
+  #chat-screen .chat-nav button:last-child { border-right: none !important;
+    border-left: 1px solid !important; }
+  #chat-title { font-size: 14px; font-weight: bold; line-height: 56px;
+    padding: 0 4px; margin: 0; text-align: center; }
+  #dm-menu { border: none; border-bottom: 2px solid; margin: 0;
+    overflow: hidden; }
+  #dm-menu button { float: left; width: 50%; height: 56px;
+    min-height: 56px; margin: 0; font-size: 14px; font-weight: bold;
+    line-height: 56px; text-align: center;
+    background: transparent !important; color: inherit !important;
+    border: none !important; border-radius: 0 !important;
+    box-shadow: none !important; box-sizing: border-box; }
+  #dm-menu button:nth-child(odd) { border-right: 1px solid !important; }
+  #dm-menu .menu-danger { float: none; clear: both; width: 100%;
+    border-top: 2px solid !important; margin: 0; }
+  #messages { border: none !important; border-radius: 0 !important;
+    padding: 0 10px; box-sizing: border-box; }
+  .msg { padding: 6px 0; border-bottom: 1px solid; font-size: 14px;
+    line-height: 19px; word-wrap: break-word; }
+  .msg-head { display: block; margin: 0; font-weight: bold; }
+  .msg-body { display: block; }
+  .msg.own { text-align: right; background: transparent; border: none;
+    border-bottom: 1px solid; margin: 0; padding: 6px 0; }
+  .msg.own .msg-body { display: inline-block; max-width: 100%;
+    padding: 4px 8px; border: 1px solid #000; background: #e6e6e6;
+    color: #000; text-align: left; box-sizing: border-box; }
+  body.fx-dark .msg.own .msg-body { background: #222; color: #fff;
+    border-color: #fff; }
+  #chat-bar { padding: 8px; border-top: 2px solid; gap: 6px;
+    box-sizing: border-box; }
+  #msg-input { height: 56px; min-height: 56px; border: 2px solid !important;
+    border-radius: 0 !important; padding: 0 8px; font-size: 14px;
+    box-sizing: border-box; }
+  #chat-bar button { min-width: 44px; min-height: 56px; height: 56px;
+    border: 3px solid !important; border-radius: 0 !important;
+    padding: 0 8px; font-size: 14px; font-weight: bold; line-height: 20px;
+    box-shadow: none !important; box-sizing: border-box; }
+  #emoji-btn { width: 44px; padding: 0 !important; }
+  #latest-btn { bottom: 88px; }
+
+  /* pastel: pink exact ink #793750 radius12; variants keep site hexes
+     (accent = site's mapped #c26a9a). Geometry stays v2. */
+  body.fx-pink button, body.fx-blue button, body.fx-mint button,
+  body.fx-lavender button, body.fx-peach button {
+    font-family: Georgia, "Times New Roman", serif !important; }
+  body.fx-pink #home-screen > button:not(.mini),
+  body.fx-blue #home-screen > button:not(.mini),
+  body.fx-mint #home-screen > button:not(.mini),
+  body.fx-lavender #home-screen > button:not(.mini),
+  body.fx-peach #home-screen > button:not(.mini) { border-radius: 12px; }
+  body.fx-pink #pinned-apps button, body.fx-pink #games-screen .tile img.g-logo-img,
+  body.fx-pink #dash-screen .dash-tile { border-radius: 8px; }
+  body.fx-pink .row-badge, body.fx-pink .notif-badge,
+  body.fx-pink #dash-screen .dash-badge,
+  body.fx-pink #suggest-list .sug-vote-badge,
+  body.fx-pink #board-list .board-rank, body.fx-pink .xp-chip,
+  body.fx-pink #dec-screen .dec-statusbar > span:first-child,
+  body.fx-pink #home-screen > #messages-btn,
+  body.fx-pink #dm-screen #new-group-btn,
+  body.fx-pink #board-screen .board-tab.on,
+  body.fx-pink #dec-screen .dec-tab.sel,
+  body.fx-pink #dec-screen .dec-door.opened,
+  body.fx-pink #settings-screen .set-row .set-val.on,
+  body.fx-pink #group-people button.pick-row.sel {
+    background: #793750 !important; color: #fff !important;
+    border-color: #793750 !important; }
+  body.fx-pink #messages-btn .notif-badge { background: #fff !important;
+    color: #793750 !important; }
+  body.fx-pink #board-list .board-row.rank1,
+  body.fx-pink #board-list .board-row.rank2,
+  body.fx-pink #board-list .board-row.rank3 {
+    background: #793750 !important; border-bottom-color: #fff0f5 !important; }
+  body.fx-blue { background: #f4f9ff; color: #3d4a5c; }
+  body.fx-mint { background: #f4fbf6; color: #3c5244; }
+  body.fx-lavender { background: #f8f5ff; color: #4c425e; }
+  body.fx-peach { background: #fff8f2; color: #5c4a3a; }
+  body.fx-blue .row-badge, body.fx-blue .notif-badge, body.fx-blue .xp-chip,
+  body.fx-blue #home-screen > #messages-btn,
+  body.fx-blue #dm-screen #new-group-btn,
+  body.fx-blue #board-screen .board-tab.on,
+  body.fx-blue #dec-screen .dec-tab.sel,
+  body.fx-blue #dec-screen .dec-door.opened {
+    background: #3a7bd5 !important; color: #fff !important; }
+  body.fx-mint .row-badge, body.fx-mint .notif-badge, body.fx-mint .xp-chip,
+  body.fx-mint #home-screen > #messages-btn,
+  body.fx-mint #dm-screen #new-group-btn,
+  body.fx-mint #board-screen .board-tab.on,
+  body.fx-mint #dec-screen .dec-tab.sel,
+  body.fx-mint #dec-screen .dec-door.opened {
+    background: #2e9e63 !important; color: #fff !important; }
+  body.fx-lavender .row-badge, body.fx-lavender .notif-badge,
+  body.fx-lavender .xp-chip, body.fx-lavender #home-screen > #messages-btn,
+  body.fx-lavender #dm-screen #new-group-btn,
+  body.fx-lavender #board-screen .board-tab.on,
+  body.fx-lavender #dec-screen .dec-tab.sel,
+  body.fx-lavender #dec-screen .dec-door.opened {
+    background: #7d4fd0 !important; color: #fff !important; }
+  body.fx-peach .row-badge, body.fx-peach .notif-badge,
+  body.fx-peach .xp-chip, body.fx-peach #home-screen > #messages-btn,
+  body.fx-peach #dm-screen #new-group-btn,
+  body.fx-peach #board-screen .board-tab.on,
+  body.fx-peach #dec-screen .dec-tab.sel,
+  body.fx-peach #dec-screen .dec-door.opened {
+    background: #d97b2e !important; color: #fff !important; }
 </style>
 
 
@@ -3472,6 +4137,7 @@ a.fx-btn,a.fx-action{line-height:50px}
   <div style="margin-bottom:10px;"><button id="log-back-btn-top" class="secondary">back</button></div>
   <div id="log-entries">
 <h2>dec 16, 2026</h2>
+    <p><b>design, matched</b> - every screen was rebuilt to match the design plates: framed pages, square count badges, exact button and row sizes, and the chat header and message box from the design.</p>
     <p><b>design, exact</b> - the new look now follows the design down to the pixel: button heights, borders, badges, spacing and type sizes are all set to the exact design values on every screen.</p>
     <p><b>fine-tuned look</b> - every screen now uses the exact same sizes, borders, badges and spacing from the design, and pastel uses its exact pink shades.</p>
     <p><b>more screens, new look</b> - games, neighborhood, the mod dashboard, profiles, suggestions, the leaderboard and the december event all match the new style now: chunky square boxes, hard shadows, black square count badges, and the top 3 on the leaderboard stand out. same features, tidier screens.</p>
@@ -6127,7 +6793,7 @@ a.fx-btn,a.fx-action{line-height:50px}
      The seen version lives in localStorage and is backed up to
      userSettings like the other preferences, so it survives a Kindle
      localStorage wipe. */
-  var CHANGELOG_VERSION = "2026-12-16-r";
+  var CHANGELOG_VERSION = "2026-12-16-s";
   function checkChangelogNotif() {
     try {
       if (!myUid()) { return; }
@@ -6136,7 +6802,7 @@ a.fx-btn,a.fx-action{line-height:50px}
       if (seen === CHANGELOG_VERSION) { return; }
       try { localStorage.setItem("readium_changelog_seen", CHANGELOG_VERSION); } catch (e2) {}
       backupSetting("readium_changelog_seen", CHANGELOG_VERSION);
-      notify("changelog updated!", "the new look now matches the design exactly. tap to read it.", function () { showScreen("log-screen"); });
+      notify("changelog updated!", "every screen now matches the design plates. tap to read it.", function () { showScreen("log-screen"); });
     } catch (e) {}
   }
   function checkWhatYouMissed() {
@@ -13550,8 +14216,9 @@ function lhWbInit() {
     var mode = "light";
     try { mode = localStorage.getItem("readium_theme") || "light"; } catch (e) {}
     if (mode !== "dark" && mode !== "colorsoft") { mode = "light"; }
-    try { document.body.className = document.body.className.replace(/\b(dark|colorsoft)\b/g, "").replace(/^\s+|\s+$/g, ""); } catch (e2) {}
+    try { document.body.className = document.body.className.replace(/\b(dark|colorsoft|fx-dark)\b/g, "").replace(/^\s+|\s+$/g, ""); } catch (e2) {}
     if (mode !== "light") { document.body.className = (document.body.className + " " + mode).replace(/^\s+|\s+$/g, ""); }
+    if (mode === "dark") { document.body.className = (document.body.className + " fx-dark").replace(/^\s+|\s+$/g, ""); }
     var lb = document.getElementById("theme-light-btn");
     var dk = document.getElementById("theme-dark-btn");
     var sb = document.getElementById("theme-soft-btn");
@@ -13606,6 +14273,7 @@ function lhWbInit() {
       if (variant) { variant.disabled = true; }
       if (st) { st.disabled = !on; }
     }
+    try { document.body.className = document.body.className.replace(/\bfx-(pink|blue|mint|lavender|peach)\b/g, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); if (on) { document.body.className = (document.body.className + " fx-" + color).replace(/^\s+|\s+$/g, ""); } } catch (e3) {}
     var b = document.getElementById("pastel-toggle-btn");
     var bv = document.getElementById("pastel-toggle-btn-val"); if (bv) { bv.textContent = on ? "on" : "off"; }
     ["pink", "blue", "mint", "lavender", "peach"].forEach(function (c) {
