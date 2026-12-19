@@ -5497,7 +5497,7 @@ a.fx-btn,a.fx-action{line-height:50px}
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function showError(msg) { document.getElementById("error").textContent = msg; }
   function clearError() { document.getElementById("error").textContent = ""; }
@@ -10401,7 +10401,7 @@ a.fx-btn,a.fx-action{line-height:50px}
         arr.sort(function (a, b) { return (b.length || 0) - (a.length || 0); });
         if (!arr.length) { box.innerHTML = "<p>no scores yet!</p>"; return; }
         var h = "<ol>";
-        for (var i = 0; i < arr.length; i++) h += "<li>" + cleanName(arr[i].name || "?", "") + " - " + arr[i].length + "</li>";
+        for (var i = 0; i < arr.length; i++) h += "<li>" + escapeHtml(cleanName(arr[i].name || "?", "")) + " - " + (Number(arr[i].length)||0) + "</li>";
         box.innerHTML = h + "</ol>";
       });
       // most food board
@@ -10413,7 +10413,7 @@ a.fx-btn,a.fx-action{line-height:50px}
         arr.sort(function (a, b) { return (b.food || 0) - (a.food || 0); });
         if (!arr.length) { box.innerHTML = "<p>no scores yet!</p>"; return; }
         var h = "<ol>";
-        for (var i = 0; i < arr.length; i++) h += "<li>" + cleanName(arr[i].name || "?", "") + " - " + arr[i].food + "</li>";
+        for (var i = 0; i < arr.length; i++) h += "<li>" + escapeHtml(cleanName(arr[i].name || "?", "")) + " - " + (Number(arr[i].food)||0) + "</li>";
         box.innerHTML = h + "</ol>";
       });
     } catch (e) {}
@@ -18633,7 +18633,7 @@ function openStoreDetails(it) {
     mock.style.cssText = "border:2px solid #111;padding:16px;max-width:280px;margin:0 auto;";
     var def = themeDefFor(it.themeKey);
     if (def) { mock.className = def.cls; }
-    mock.innerHTML = "<p><b>" + censor(displayName()) + "</b></p><p style='font-size:14px'>this is how your profile would look!</p>";
+    mock.innerHTML = "<p><b>" + escapeHtml(censor(displayName())) + "</b></p><p style='font-size:14px'>this is how your profile would look!</p>";
     prev.appendChild(mock);
     // option selector to preview other themes
     var lbl = document.createElement("p");
@@ -26015,7 +26015,7 @@ function alcRenderRecipes() {
     });
   }
   function escapeHtml(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   /* ---------- chatbot (for everyone) ---------- */
