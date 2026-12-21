@@ -3324,10 +3324,12 @@ a.fx-btn,a.fx-action{line-height:50px}
         stars back, and light the village. Enough stars and the Nian flees
         and Li Na goes free.</p>
         <div id="jan-team-pick" class="hidden">
-          <h2>Choose your team</h2>
-          <p>Four guardians watch the sky Li Na fell from. Pick once &mdash;
-          your team lights its own quarter of the village.</p>
-          <div id="jan-team-btns"></div>
+          <h2>Join a team</h2>
+          <p>Four guardians watch the sky Li Na fell from. The stars will
+          choose your team for you &mdash; it lights its own quarter of the
+          village, and once chosen it cannot change.</p>
+          <div id="jan-team-stage" style="text-align:center;min-height:150px;padding:10px 0;"></div>
+          <button id="jan-join-btn" style="display:block;width:100%;">&#9733; join a team &#9733;</button>
         </div>
         <div id="jan-game" class="hidden">
           <p id="jan-status"></p>
@@ -28137,10 +28139,10 @@ function alcRenderRecipes() {
   /* ---------- JANUARY EVENT: The Stolen Stars (beta) ---------- */
   var JAN_TEST = true; /* beta only: allow testing before Jan 1 + test main code */
   var JAN_TEAMS = [
-    { id: "dragon", name: "Azure Dragon", dir: "east" },
-    { id: "bird", name: "Vermilion Bird", dir: "south" },
-    { id: "tiger", name: "White Tiger", dir: "west" },
-    { id: "tortoise", name: "Black Tortoise", dir: "north" }
+    { id: "dragon", name: "Azure Dragon", dir: "east", sym: "\u9F8D" },
+    { id: "bird", name: "Vermilion Bird", dir: "south", sym: "\u9CE5" },
+    { id: "tiger", name: "White Tiger", dir: "west", sym: "\u864E" },
+    { id: "tortoise", name: "Black Tortoise", dir: "north", sym: "\u9F9C" }
   ];
   var JAN_AREAS = [
     { name: "Village Square", at: 0 },
@@ -28251,22 +28253,110 @@ function alcRenderRecipes() {
       janRenderBoard(uid);
     }).catch(function () { janMsg("Could not load the event. Try again."); });
   }
+  var janJoining = false;
   function janRenderTeamPick() {
-    var box = document.getElementById("jan-team-btns");
-    box.innerHTML = "";
-    JAN_TEAMS.forEach(function (t) {
-      var b = document.createElement("button");
-      b.className = "secondary";
-      b.style.display = "block"; b.style.width = "100%"; b.style.margin = "6px 0";
-      b.textContent = "★ " + t.name + " (" + t.dir + ")";
-      b.onclick = function () {
-        db.ref("janTeams/" + myUid()).set(t.id).then(function () {
-          janMsg("You joined the " + t.name + " team!");
-          janRefresh();
-        }).catch(function () { janMsg("Could not join. You may already have a team."); janRefresh(); });
-      };
-      box.appendChild(b);
+    var stage = document.getElementById("jan-team-stage");
+    var btn = document.getElementById("jan-join-btn");
+    stage.innerHTML = "";
+    var star = document.createElement("div");
+    star.style.fontSize = "64px"; star.style.lineHeight = "1.2";
+    star.textContent = "\u2605";
+    stage.appendChild(star);
+    var names = document.createElement("p");
+    names.textContent = JAN_TEAMS.map(function (t) { return t.sym + " " + t.name; }).join("  \u00B7  ");
+    stage.appendChild(names);
+    btn.disabled = false;
+    btn.onclick = janJoinTeam;
+  }
+  /* Balanced random: read team star totals, take the teams within 10% of
+     the smallest total (at least the two smallest), pick uniformly among
+     them. Keeps quarters even without making assignment predictable. */
+  function janPickTeam(teamStars) {
+    var rows = JAN_TEAMS.map(function (t) {
+      return { t: t, total: (teamStars[t.id] && teamStars[t.id].total) || 0 };
+    }).sort(function (a, b) { return a.total - b.total; });
+    var cutoff = rows[0].total * 1.10;
+    var pool = rows.filter(function (r) { return r.total <= cutoff; });
+    if (pool.length < 2) { pool = rows.slice(0, 2); }
+    return pool[Math.floor(Math.random() * pool.length)].t;
+  }
+  function janJoinTeam() {
+    if (janJoining) { return; }
+    janJoining = true;
+    var btn = document.getElementById("jan-join-btn");
+    btn.disabled = true;
+    btn.textContent = "the stars are choosing\u2026";
+    db.ref("janTeamStars").once("value").then(function (snap) {
+      var team = janPickTeam(snap.val() || {});
+      return db.ref("janTeams/" + myUid()).set(team.id).then(function () {
+        janTeamReveal(team, true);
+      });
+    }).catch(function () {
+      /* Save rejected (already has a team) or read failed: show real team. */
+      db.ref("janTeams/" + myUid()).once("value").then(function (snap) {
+        var existing = null;
+        JAN_TEAMS.forEach(function (t) { if (t.id === snap.val()) { existing = t; } });
+        janJoining = false;
+        if (existing) { janTeamReveal(existing, false); }
+        else {
+          btn.disabled = false;
+          btn.textContent = "\u2605 join a team \u2605";
+          janMsg("Could not join. Try again.");
+        }
+      }).catch(function () {
+        janJoining = false;
+        btn.disabled = false;
+        btn.textContent = "\u2605 join a team \u2605";
+        janMsg("Could not join. Try again.");
+      });
     });
+  }
+  /* Low-frame e-ink animation: 8 stepped frames, 300ms each (~2.4s),
+     text symbols only, currentColor so pastel/dark themes just work.
+     Tap the stage to skip straight to the reveal. */
+  function janTeamReveal(team, isNew) {
+    var stage = document.getElementById("jan-team-stage");
+    var btn = document.getElementById("jan-join-btn");
+    btn.className = "hidden";
+    var frames = [
+      { sym: "\u2606", size: 40, label: "the stars are choosing\u2026" },
+      { sym: "\u2605", size: 64, label: "" },
+      { sym: JAN_TEAMS[0].sym, size: 64, label: JAN_TEAMS[0].name + "?" },
+      { sym: JAN_TEAMS[1].sym, size: 64, label: JAN_TEAMS[1].name + "?" },
+      { sym: JAN_TEAMS[2].sym, size: 64, label: JAN_TEAMS[2].name + "?" },
+      { sym: JAN_TEAMS[3].sym, size: 64, label: JAN_TEAMS[3].name + "?" },
+      { sym: "\u2605", size: 96, label: "" },
+      { sym: team.sym, size: 96, label: "you're on team " + team.name + "! (" + team.dir + ")" }
+    ];
+    var i = 0, timer = null, done = false;
+    function draw(f) {
+      stage.innerHTML = "";
+      var big = document.createElement("div");
+      big.style.fontSize = f.size + "px"; big.style.lineHeight = "1.2";
+      big.textContent = f.sym;
+      stage.appendChild(big);
+      var p = document.createElement("p");
+      p.style.fontWeight = "bold";
+      p.textContent = f.label;
+      stage.appendChild(p);
+    }
+    function finish() {
+      if (done) { return; }
+      done = true;
+      if (timer) { clearInterval(timer); }
+      stage.onclick = null;
+      draw(frames[frames.length - 1]);
+      janMsg(isNew ? "You joined the " + team.name + " team!" :
+                     "You are already on the " + team.name + " team.");
+      setTimeout(function () { janJoining = false; janRefresh(); }, 1600);
+    }
+    draw(frames[0]);
+    stage.onclick = finish;
+    timer = setInterval(function () {
+      i++;
+      if (i >= frames.length - 1) { finish(); return; }
+      draw(frames[i]);
+    }, 300);
   }
   function janRenderMap(village) {
     var box = document.getElementById("jan-map");
