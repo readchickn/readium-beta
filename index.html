@@ -3339,6 +3339,8 @@ a.fx-btn,a.fx-action{line-height:50px}
         <div id="jan-game" class="hidden">
           <p id="jan-status"></p>
           <h2>The village</h2>
+          <p>The village is drawn in words: &#9733; means lit, &#9734; means
+          still dark. Every star you return lights it a little more.</p>
           <div id="jan-map"></div>
           <h2>Teams</h2>
           <div id="jan-teams"></div>
@@ -28157,12 +28159,12 @@ function alcRenderRecipes() {
     { name: "Temple Hill", at: 2500 },
     { name: "The Sky", at: 4500 }
   ];
+  /* Text rewards only: lanterns and titles written out in words. */
   var JAN_REWARDS = [
-    { at: 1, label: "First Star badge" },
-    { at: 25, label: "paper lantern (your team color)" },
+    { at: 25, label: "paper lantern in your team color (text lantern by your name)" },
     { at: 75, label: "Shadow Solver title" },
-    { at: 150, label: "golden lantern + profile frame" },
-    { at: 250, label: "Li Na's Friend badge + title" }
+    { at: 150, label: "golden lantern (text lantern by your name)" },
+    { at: 250, label: "Li Na's Friend title" }
   ];
   /* Puzzle text only. Answers are NOT in this file: the answer itself is
      the claim code, checked by Firebase rules against the hidden janCodes
@@ -28273,7 +28275,7 @@ function alcRenderRecipes() {
   var JAN_LINA = ["Li Na, from inside the shadow: \"I believe in you. The shadows hate that.\"", "Li Na, from inside the shadow: \"Every star you win makes it warmer in here.\"", "Li Na, from inside the shadow: \"Tell Grandma I am fine, and save me some of the feast.\"", "Li Na, from inside the shadow: \"The little Yingmo are not so bad. The king is another story.\"", "Li Na, from inside the shadow: \"You are brighter than you think. I can see it from here.\"", "Li Na, from inside the shadow: \"One puzzle at a time. That is how I climbed the sky, too.\"", "Li Na, from inside the shadow: \"When I get out, we are hanging lanterns everywhere. Everywhere.\"", "Li Na, from inside the shadow: \"The Nian is more scared of you than you are of it. Trust me.\""];
   var JAN_AREA_TEXT = {"Village Square": "The square glows warm and gold. Grandma's red paper flutters on every door, and the well water reflects a sky full of returned stars.", "Market Street": "Market Street wakes up: stalls open, candy oranges shine, and paper fans rustle like small applause. The Yingmo hide their eyes and hiss.", "Lantern Bridge": "Lantern Bridge burns bright over the river, each lantern doubled in the water. Travelers can find the village from miles away now.", "Temple Hill": "Temple Hill lights its windows one by one, old and patient and proud. Even the oldest Yingmo bow their heads and drift away.", "The Sky": "The sky itself is lit. The shadow cracks open, Li Na steps free with the last star in her hands, and the Nian flees to the mountains for good."};
   var JAN_TEAM_FLAVOR = {"dragon": "The Azure Dragon guards the east, where spring and new beginnings rise. Your quarter of the sky wakes first.", "bird": "The Vermilion Bird guards the south, warm with summer song. Your quarter of the sky sings the loudest.", "tiger": "The White Tiger guards the west, brave as autumn wind. Your quarter of the sky never backs down.", "tortoise": "The Black Tortoise guards the north, patient as deep winter water. Your quarter of the sky endures."};
-  var JAN_REWARD_TEXT = {"1": "Your first returned star. The village noticed, and so did Li Na.", "25": "A paper lantern in your team color hangs by your name, so everyone knows whose light you carry.", "75": "The Yingmo themselves call you Shadow Solver now. They mean it as a warning to each other.", "150": "A golden lantern and a frame of light. Grandma says you look like a festival all by yourself.", "250": "Li Na's Friend. When she tells this story, your name is in it."};
+  var JAN_REWARD_TEXT = {"25": "A paper lantern in your team color hangs by your name, written in words for everyone to read, so they know whose light you carry.", "75": "The Yingmo themselves call you Shadow Solver now. They mean it as a warning to each other.", "150": "A golden lantern by your name, bright in plain text. Grandma says you look like a festival all by yourself.", "250": "Li Na's Friend. When she tells this story, your name is in it."};
   /* Day of the event, 1-31. Test mode uses the calendar day clamped,
      so beta shows that day's story and puzzles. */
   function janDay() {
@@ -28460,7 +28462,7 @@ function alcRenderRecipes() {
       var lit = village >= a.at;
       row.textContent = (lit ? "★ " : "☆ ") + a.name +
         (lit ? " — lit! " + (JAN_AREA_TEXT[a.name] || "")
-             : " — the shadows are hiding something here… (" + a.at + " stars)");
+             : " — dark. The shadows are hiding something here… (lights at " + a.at + " stars)");
       box.appendChild(row);
     });
   }
@@ -28470,7 +28472,7 @@ function alcRenderRecipes() {
     JAN_TEAMS.forEach(function (t) {
       var row = document.createElement("div");
       var total = (teamStars[t.id] && teamStars[t.id].total) || 0;
-      row.textContent = (t.id === myTeam ? "★ " : "☆ ") + t.name + ": " + total + " stars";
+      row.textContent = (t.id === myTeam ? "★ " : "☆ ") + t.sym + " " + t.name + " (" + t.dir + "): " + total + " stars";
       box.appendChild(row);
     });
   }
@@ -28484,7 +28486,7 @@ function alcRenderRecipes() {
       box.appendChild(row);
     });
     var fin = document.createElement("div");
-    fin.textContent = "☆ Finale Jan 31 — fireworks badge for everyone with 10+ stars; top 10 are Star Keepers.";
+    fin.textContent = "☆ Finale Jan 31 — a fireworks celebration written across the sky in words for everyone with 10+ stars, and the top 10 earn the Star Keeper title.";
     box.appendChild(fin);
   }
   function janRenderBoard(uid) {
