@@ -232,6 +232,11 @@
     display: block; font-size: 28px; line-height: 1.2;
     font-weight: bold; margin-bottom: 2px;
   }
+  .beta-tag {
+    display: inline-block; font-size: 11px; font-weight: bold;
+    border: 2px solid currentColor; padding: 0 4px; margin-left: 4px;
+    vertical-align: middle; letter-spacing: 1px;
+  }
   #apps-screen #apps-back-btn, #apps-screen #kindle-sites-btn {
     border: 3px solid currentColor !important; border-radius: 0 !important;
     min-height: 52px;
@@ -396,13 +401,14 @@
         toggle stays tappable to close it. It never stacks on top and
         never pushes the chat down. */
   #chat-screen.side { flex-direction: column; }
+  #chat-screen.side { flex-direction: row; }
   #chat-screen.side #chat-sidebar {
-    position: absolute; left: 0; top: 66px; bottom: 0; z-index: 30;
-    width: 250px; max-width: 82%; max-height: none;
-    margin: 0; padding: 8px; box-sizing: border-box;
-    overflow-y: auto; background: #ffffff;
-    box-shadow: 4px 4px 0 currentColor;
+    position: static; flex: 0 0 180px; width: 180px; max-width: 42%;
+    max-height: none; margin: 0 8px 0 0; padding: 8px;
+    box-sizing: border-box; overflow-y: auto; background: #ffffff;
+    box-shadow: none;
   }
+  #chat-screen.side .chat-nav { flex-wrap: wrap; }
   body.dark #chat-screen.side #chat-sidebar { background: #111111; }
   #chat-screen.side #chat-sidebar button {
     display: block; width: 100%; box-sizing: border-box;
@@ -520,6 +526,1337 @@
     box-shadow: 4px 4px 0 currentColor;
     min-height: 56px; box-sizing: border-box;
   }
+<style id="batch14-ui">
+  /* batch 14 (2026-12-16): group chats + delete chats + settings
+     restyle. Square thick borders, currentColor so pastel/dark follow
+     (pastel keeps its own colors via its !important rules). */
+  /* blank-badge bug: #messages-btn .notif-badge display:inline-block
+     outranked .notif-badge.hidden, so an empty white box showed at
+     zero / signed out. Hidden must always win. */
+  .notif-badge.hidden, #messages-btn .notif-badge.hidden {
+    display: none !important;
+  }
+  /* dm/group list rows with a small delete button on the right */
+  .convo-row { overflow: hidden; }
+  .convo-row .room-btn {
+    float: left; width: calc(100% - 62px); box-sizing: border-box;
+  }
+  .convo-row .convo-del {
+    float: right; width: 56px; min-height: 64px; margin: 0;
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    background: transparent !important; color: inherit !important;
+    font-size: 14px; padding: 4px 2px; box-sizing: border-box;
+  }
+  /* new-group picker */
+  #group-create-panel {
+    border: 3px solid currentColor; padding: 12px; margin: 8px 0;
+    box-sizing: border-box;
+  }
+  #group-create-panel input[type="text"] {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    min-height: 52px; box-sizing: border-box; width: 100%;
+  }
+  #group-people { max-height: 320px; overflow-y: auto; margin: 8px 0; }
+  #group-people button.pick-row {
+    display: block; width: 100%; box-sizing: border-box; text-align: left;
+    min-height: 52px; margin: 0; padding: 10px 8px; font-size: 17px;
+    background: transparent !important; color: inherit !important;
+    border: none !important; border-bottom: 1px solid currentColor !important;
+    border-radius: 0 !important; box-shadow: none !important;
+  }
+  #group-people button.pick-row.sel {
+    background: #111111 !important; color: #ffffff !important; font-weight: bold;
+  }
+  body.dark #group-people button.pick-row.sel {
+    background: #eeeeee !important; color: #111111 !important;
+  }
+  .group-seen { font-size: 13px; font-style: italic; opacity: 0.75; margin-top: 2px; }
+  /* settings (example screen 06): monospace eyebrow section heads,
+     toggle rows label-left with ON/OFF pill, whole row tappable,
+     square thick-border controls everywhere else. */
+  #settings-screen h1 { margin-bottom: 10px; }
+  #settings-screen .section-head {
+    font-family: "Courier New", monospace; font-size: 14px;
+    letter-spacing: 2px; text-transform: uppercase; text-align: left;
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor;
+    background: transparent !important; color: inherit !important;
+    min-height: 52px; padding: 10px 12px; margin: 10px 0 6px 0;
+    box-sizing: border-box; width: 100%;
+  }
+  #settings-screen .section-body {
+    border: 3px solid currentColor; border-radius: 0;
+    padding: 10px 12px; margin: 0 0 10px 0; box-sizing: border-box;
+  }
+  #settings-screen button.set-row {
+    display: block; width: 100%; box-sizing: border-box; text-align: left;
+    background: transparent !important; color: inherit !important;
+    border: none !important; border-bottom: 1px solid currentColor !important;
+    border-radius: 0 !important; box-shadow: none !important;
+    min-height: 56px; padding: 10px 4px; margin: 0; font-size: 18px;
+    overflow: hidden;
+  }
+  #settings-screen .set-row .set-val {
+    float: right; min-width: 64px; text-align: center;
+    padding: 5px 10px; border: 2px solid currentColor;
+    font-weight: bold; font-size: 15px; text-transform: uppercase;
+    background: transparent; color: inherit; box-sizing: border-box;
+  }
+  #settings-screen .set-row .set-val.on {
+    background: #111111; color: #ffffff; border-color: #111111;
+  }
+  body.dark #settings-screen .set-row .set-val.on {
+    background: #eeeeee; color: #111111; border-color: #eeeeee;
+  }
+  #settings-screen .section-body button:not(.mini):not(.set-row),
+  #settings-screen #settings-back-btn {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 3px 3px 0 currentColor;
+    min-height: 52px; margin: 6px 0; padding: 9px 12px;
+    box-sizing: border-box;
+  }
+  #settings-screen input[type="text"],
+  #settings-screen input[type="password"] {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    min-height: 52px; box-sizing: border-box; width: 100%;
+  }
+  #settings-screen .section-body button.mini {
+    border: 2px solid currentColor !important; border-radius: 0 !important;
+    min-height: 44px; padding: 6px 10px;
+  }
+  /* store (example screen 07): eyebrow + centered xp chip, square
+     cards with hard shadow, full-width inverted buy button */
+  .store-eyebrow { margin: 0 0 4px 0; }
+  #store-screen .xp-chip-row { text-align: center; }
+  #store-screen .store-card {
+    border: 3px solid currentColor; border-radius: 0;
+    box-shadow: 4px 4px 0 currentColor; padding: 12px 10px;
+  }
+  #store-screen .store-card button {
+    width: 100%; min-height: 52px; border-radius: 0 !important;
+    border: 3px solid #111111 !important;
+    background: #111111 !important; color: #ffffff !important;
+    font-weight: bold;
+  }
+  #store-screen .store-card button:disabled {
+    background: transparent !important; color: inherit !important;
+    border-color: currentColor !important; opacity: 0.65;
+  }
+  body.dark #store-screen .store-card button {
+    background: #eeeeee !important; color: #111111 !important;
+    border-color: #eeeeee !important;
+  }
+  body.dark #store-screen .store-card button:disabled {
+    background: transparent !important; color: inherit !important;
+    border-color: currentColor !important;
+  }
+  #store-screen #store-home-btn {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; min-height: 56px;
+    box-sizing: border-box;
+  }
+
+
+  /* batch 15 (2026-12-16, beta): remaining screens from the design
+     example (games frame, neighborhood, dashboard, profile,
+     suggestions, leaderboard, december). Square thick borders, hard
+     shadows, black square badges, monospace eyebrows. currentColor
+     borders so pastel/dark follow (pastel keeps its colors via its
+     own !important rules where they exist). Restyle only. */
+  .b15-eyebrow { margin: 0 0 4px 0; }
+
+  /* 09 games: frame only, tile art untouched, grid stays 4-across
+     (compact scope Mia picked); square border + hard shadow */
+  #games-screen .tile {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 3px 3px 0 currentColor; box-sizing: border-box;
+  }
+  #games-screen #games-home-btn {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; min-height: 56px; box-sizing: border-box;
+  }
+
+  /* 10 neighborhood: ruled post rows, thick composer + sort */
+  #hood-screen textarea, #hood-screen select {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-sizing: border-box; width: 100%; min-height: 52px;
+  }
+  #hood-screen #hood-post-btn, #hood-screen #hood-home-btn {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; min-height: 56px; box-sizing: border-box;
+  }
+  #hood-feed .req-row {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; padding: 10px 12px;
+    margin: 0 0 12px 0; box-sizing: border-box;
+  }
+  #hood-feed .req-row button.mini {
+    border: 2px solid currentColor !important; border-radius: 0 !important;
+    min-height: 44px; padding: 6px 12px; margin: 4px 6px 0 0;
+  }
+
+  /* 11 mod dashboard: compact 2-across tiles, black square counts */
+  #dash-tiles { overflow: hidden; }
+  #dash-screen .dash-tile {
+    float: left; width: 48%; margin: 0 1% 10px 1%;
+    min-height: 72px; padding: 10px 12px; text-align: left;
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; box-sizing: border-box;
+    font-size: 19px; font-weight: bold; overflow: hidden;
+  }
+  #dash-screen .dash-tile small { font-weight: normal; font-size: 14px; }
+  #dash-screen .dash-badge {
+    float: right; min-width: 28px; text-align: center;
+    background: #111111; color: #ffffff; font-weight: bold;
+    font-size: 16px; padding: 3px 7px; box-sizing: border-box;
+  }
+  body.dark #dash-screen .dash-badge { background: #eeeeee; color: #111111; }
+  #dash-screen #dash-home-btn, #dash-screen #dash-back-btn {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; min-height: 56px; box-sizing: border-box;
+    clear: both;
+  }
+
+  /* 12 profile (screen + popup): square pfp, boxed counts, dm inverted */
+  #profile-screen #my-pfp .pfp, #profile-card .pfp {
+    border: 3px solid currentColor; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; box-sizing: border-box;
+  }
+  #profile-screen button:not(.mini), #profile-card button:not(.mini) {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 3px 3px 0 currentColor; min-height: 52px;
+    margin: 6px 0; padding: 9px 12px; box-sizing: border-box;
+  }
+  #profile-screen textarea, #profile-screen input[type="date"] {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-sizing: border-box; width: 100%; min-height: 52px;
+  }
+  #profile-card { border-radius: 0 !important; box-shadow: 6px 6px 0 currentColor; }
+  #profile-card #pp-dm-btn, #profile-card #pp-reqdm-btn {
+    background: #111111 !important; color: #ffffff !important;
+    border-color: #111111 !important; font-weight: bold;
+  }
+  body.dark #profile-card #pp-dm-btn, body.dark #profile-card #pp-reqdm-btn {
+    background: #eeeeee !important; color: #111111 !important;
+    border-color: #eeeeee !important;
+  }
+  #profile-card #pp-report-btn, #profile-card #pp-block-btn {
+    min-height: 44px; font-size: 15px; box-shadow: none;
+  }
+  #pp-badges, #my-badges {
+    border: 3px solid currentColor; border-radius: 0;
+    padding: 8px 10px; margin: 8px 0; box-sizing: border-box;
+  }
+
+  /* 13 suggestions: square cards, vote badge, sane vote buttons */
+  #suggest-screen input[type="text"], #suggest-screen select {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-sizing: border-box; min-height: 52px;
+  }
+  #suggest-screen #suggest-input { width: 100%; }
+  #suggest-screen #suggest-post-btn, #suggest-screen #suggest-home-btn {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; min-height: 56px; box-sizing: border-box;
+  }
+  #suggest-list .req-row {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; padding: 10px 12px;
+    margin: 0 0 12px 0; box-sizing: border-box;
+  }
+  #suggest-list .req-row button.mini {
+    border: 2px solid currentColor !important; border-radius: 0 !important;
+    min-height: 48px; min-width: 56px; padding: 6px 12px; margin: 4px 6px 0 0;
+  }
+  #suggest-list .sug-vote-badge {
+    display: inline-block; min-width: 28px; text-align: center;
+    background: #111111; color: #ffffff; font-weight: bold;
+    font-size: 15px; padding: 2px 7px; margin-left: 6px;
+    vertical-align: middle; box-sizing: border-box;
+  }
+  body.dark #suggest-list .sug-vote-badge { background: #eeeeee; color: #111111; }
+
+  /* 14 leaderboard: inverted selected tab, rank squares, top-3 */
+  #board-tabs { overflow: hidden; margin: 0 0 10px 0; }
+  #board-screen .board-tab {
+    float: left; width: 23%; margin: 0 1%; min-height: 52px;
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    background: transparent !important; color: inherit !important;
+    font-size: 16px; padding: 8px 2px; box-sizing: border-box;
+  }
+  #board-screen .board-tab.on {
+    background: #111111 !important; color: #ffffff !important;
+    border-color: #111111 !important; font-weight: bold;
+  }
+  body.dark #board-screen .board-tab.on {
+    background: #eeeeee !important; color: #111111 !important;
+    border-color: #eeeeee !important;
+  }
+  #board-list .board-row {
+    border-bottom: 2px solid currentColor !important;
+    padding: 8px 4px; min-height: 44px; box-sizing: border-box;
+    align-items: center;
+  }
+  #board-list .board-rank {
+    display: inline-block; min-width: 32px; text-align: center;
+    background: #111111; color: #ffffff; font-weight: bold;
+    font-size: 16px; padding: 4px 6px; box-sizing: border-box;
+    flex: none;
+  }
+  body.dark #board-list .board-rank { background: #eeeeee; color: #111111; }
+  #board-list .board-xp { margin-left: auto; font-weight: bold; flex: none; }
+  #board-list .board-row.rank1 {
+    background: #111111 !important; color: #ffffff !important;
+    font-weight: bold;
+  }
+  #board-list .board-row.rank1 .board-rank {
+    background: #ffffff; color: #111111;
+  }
+  body.dark #board-list .board-row.rank1 {
+    background: #eeeeee !important; color: #111111 !important;
+  }
+  body.dark #board-list .board-row.rank1 .board-rank {
+    background: #111111; color: #ffffff;
+  }
+  #board-list .board-row.rank2, #board-list .board-row.rank3 {
+    border: 3px solid currentColor !important; margin: 0 0 6px 0;
+    padding: 8px 6px; font-weight: bold;
+  }
+  #board-screen #board-home-btn {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; min-height: 56px; box-sizing: border-box;
+  }
+
+  /* 15 december: candy chip, square tabs/cards/doors */
+  #dec-screen .dec-statusbar {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; padding: 8px 10px;
+    font-size: 15px; box-sizing: border-box;
+  }
+  #dec-screen .dec-statusbar > span:first-child {
+    background: #111111; color: #ffffff; font-weight: bold;
+    padding: 4px 10px; margin-right: 10px;
+  }
+  body.dark #dec-screen .dec-statusbar > span:first-child {
+    background: #eeeeee; color: #111111;
+  }
+  #dec-screen .dec-tab {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    min-height: 52px; box-sizing: border-box; font-weight: bold;
+  }
+  #dec-screen .dec-tab.sel {
+    background: #111111 !important; color: #ffffff !important;
+    border-color: #111111 !important;
+  }
+  body.dark #dec-screen .dec-tab.sel {
+    background: #eeeeee !important; color: #111111 !important;
+    border-color: #eeeeee !important;
+  }
+  #dec-screen .dec-row2 {
+    border: 3px solid currentColor; border-radius: 0;
+    box-shadow: 3px 3px 0 currentColor; padding: 8px 10px;
+    margin: 0 0 10px 0; box-sizing: border-box;
+  }
+  #dec-screen .dec-row2 button {
+    border: 3px solid #111111 !important; border-radius: 0 !important;
+    background: #111111 !important; color: #ffffff !important;
+    font-weight: bold; min-height: 48px; padding: 8px 14px;
+  }
+  body.dark #dec-screen .dec-row2 button {
+    background: #eeeeee !important; color: #111111 !important;
+    border-color: #eeeeee !important;
+  }
+  #dec-screen .dec-shop-cell {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 3px 3px 0 currentColor; padding: 8px 10px;
+    box-sizing: border-box;
+  }
+  #dec-screen .dec-shop-cell button { min-height: 48px; border-radius: 0 !important; }
+  #dec-screen .dec-door {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    min-height: 64px; box-sizing: border-box; font-weight: bold;
+    box-shadow: 3px 3px 0 currentColor;
+  }
+  #dec-screen .dec-door.opened {
+    background: #111111 !important; color: #ffffff !important;
+    border-color: #111111 !important;
+  }
+  body.dark #dec-screen .dec-door.opened {
+    background: #eeeeee !important; color: #111111 !important;
+    border-color: #eeeeee !important;
+  }
+  #dec-screen #dec-home-btn, #dec-screen #dec-home-btn-top,
+  #dec-screen #dec-join-btn, #dec-screen #dec-gift-btn,
+  #dec-screen #dec-spin-btn, #dec-screen #dec-cook-start {
+    border: 3px solid currentColor !important; border-radius: 0 !important;
+    box-shadow: 4px 4px 0 currentColor; min-height: 56px; box-sizing: border-box;
+  }
+
+  /* 16 dm list gap-check: delete target already 56x64 (batch 14);
+     keep it separated from the unread badge inside the row button */
+  #dm-screen .convo-row .convo-del { margin-left: 6px; }
+  #dm-screen #new-group-btn {
+    background: #111111 !important; color: #ffffff !important;
+    border: 3px solid #111111 !important; border-radius: 0 !important;
+    font-weight: bold; min-height: 56px; box-sizing: border-box;
+  }
+  body.dark #dm-screen #new-group-btn {
+    background: #eeeeee !important; color: #111111 !important;
+    border-color: #eeeeee !important;
+  }
+
+
+  /* batch 16 (2026-12-16, beta): exact design-token values from the
+     design files. Georgia, 14px, 56px buttons, 3px primary borders,
+     2px cards/rows, mono 12px eyebrows ls .13em, shadow only
+     3px 3px 0 on frames/cards, gaps 8/6, square corners.
+     currentColor stands in for design black so dark mode follows. */
+  body { font-family: Georgia, "Times New Roman", serif; font-size: 14px; }
+  h1 { font-size: 22px; font-weight: bold; line-height: 1.25;
+       border-bottom: 2px solid currentColor; padding-bottom: 8px;
+       font-variant: normal; text-align: left; }
+  .eyebrow, .b15-eyebrow, .apps-eyebrow, .store-eyebrow, .home-eyebrow,
+  #join-screen h2, #dm-screen h2, #chat-sidebar .side-head {
+    font-family: "Courier New", monospace; font-size: 12px; font-weight: bold;
+    letter-spacing: 0.13em; text-transform: uppercase; }
+  /* primary buttons exact: 56 / 3px / px8 / 14 bold / square */
+  #home-screen > button:not(.mini), #apps-screen #apps-back-btn,
+  #apps-screen #kindle-sites-btn, #games-screen #games-home-btn,
+  #hood-screen #hood-post-btn, #hood-screen #hood-home-btn,
+  #dash-screen #dash-home-btn, #dash-screen #dash-back-btn,
+  #suggest-screen #suggest-post-btn, #suggest-screen #suggest-home-btn,
+  #board-screen #board-home-btn, #store-screen #store-home-btn,
+  #dm-screen #new-group-btn, #msgs-screen #msgs-home-btn,
+  #dec-screen #dec-home-btn, #dec-screen #dec-home-btn-top,
+  #dec-screen #dec-join-btn, #dec-screen #dec-gift-btn,
+  #dec-screen #dec-spin-btn, #dec-screen #dec-cook-start {
+    min-height: 56px !important; border: 3px solid currentColor !important;
+    border-radius: 0 !important; padding: 0 8px !important;
+    font-size: 14px !important; font-weight: bold;
+    box-shadow: none !important; box-sizing: border-box; }
+  #home-screen > #messages-btn, #home-screen > #dec-btn { min-height: 56px; }
+  #home-screen > button:not(.mini) { margin: 4px 1%; font-size: 14px; }
+  /* pinned: 4 across, 56 tall, 14 bold, 2px border (tile token) */
+  #pinned-apps button { min-height: 56px; font-size: 14px; font-weight: bold;
+    border: 2px solid currentColor; box-shadow: none; padding: 4px 2px; }
+  /* apps catalog cells 77px shared 2px */
+  #apps-grid { border-top: 2px solid currentColor; border-left: 2px solid currentColor;
+    box-shadow: 3px 3px 0 currentColor; margin: 0 3px 12px 0; }
+  #apps-screen #apps-grid button { min-height: 77px !important;
+    border-right: 2px solid currentColor !important;
+    border-bottom: 2px solid currentColor !important;
+    font-size: 14px !important; font-weight: bold; padding: 4px 2px; }
+  .app-ico { font-size: 24px; }
+  /* chat: header min-h56 border-b2, cells min-w44; msg py6 border-b1;
+     own bubble #e6e6e6 border1 px8 py4; composer sides 44+ min-h56 */
+  #chat-screen .chat-nav { border: 2px solid currentColor;
+    box-shadow: 3px 3px 0 currentColor; margin-bottom: 8px; }
+  #chat-screen .chat-nav button { min-width: 44px; min-height: 56px;
+    font-size: 14px; font-weight: bold; padding: 0 8px; }
+  #chat-title { font-size: 14px; font-weight: bold; }
+  #messages { border: 2px solid currentColor !important; padding: 0 10px; }
+  .msg { padding: 6px 0; border-bottom: 1px solid currentColor; font-size: 14px;
+    line-height: 1.375; }
+  .msg.own { background: #e6e6e6; color: #000000;
+    border: 1px solid #000000; padding: 4px 8px; }
+  body.dark .msg.own { background: #333333; color: #eeeeee; border-color: #eeeeee; }
+  #msg-input { border: 2px solid currentColor !important; min-height: 56px;
+    font-size: 14px; padding: 0 8px; }
+  #chat-bar button { min-width: 44px; min-height: 56px; font-size: 14px;
+    font-weight: bold; border: 2px solid currentColor !important;
+    box-shadow: none !important; padding: 0 8px; }
+  /* rooms/dm rows 58, px12, badge 24 mono12, avatar 36 */
+  .room-btn { min-height: 58px; padding: 6px 12px; font-size: 14px;
+    border-bottom: 2px solid currentColor !important; }
+  .room-btn .row-name { font-size: 14px; }
+  .row-sub { font-size: 14px; }
+  .row-badge, .notif-badge { min-width: 24px; height: 24px; line-height: 20px;
+    padding: 0 4px; font-family: "Courier New", monospace; font-size: 12px;
+    font-weight: bold; border: 2px solid #111111; box-sizing: border-box; }
+  .room-btn .pfp, #dm-screen .pfp { width: 36px; height: 36px; }
+  /* dm archive/delete 44 wide */
+  .convo-row .room-btn { width: calc(100% - 50px); }
+  .convo-row .convo-del { width: 44px; min-height: 58px; font-size: 14px;
+    border: none !important; border-left: 2px solid currentColor !important;
+    border-bottom: 2px solid currentColor !important; }
+  /* settings: group mono border-b px12 py8; row 56 px12 14; pill 48/2 mono12 */
+  #settings-screen .section-head { font-size: 12px; letter-spacing: 0.13em;
+    border: none !important; border-bottom: 1px solid currentColor !important;
+    box-shadow: none; min-height: 0; padding: 8px 12px; margin: 12px 0 0 0; }
+  #settings-screen .section-body { border: none; padding: 0; margin: 0; }
+  #settings-screen button.set-row { min-height: 56px; padding: 0 12px;
+    font-size: 14px; border-bottom: 2px solid currentColor !important; }
+  #settings-screen .set-row .set-val { min-width: 48px; border: 2px solid currentColor;
+    font-family: "Courier New", monospace; font-size: 12px; font-weight: bold;
+    padding: 4px 6px; }
+  #settings-screen .section-body button:not(.mini):not(.set-row),
+  #settings-screen #settings-back-btn { min-height: 56px; font-size: 14px;
+    font-weight: bold; padding: 0 8px; box-shadow: none; margin: 8px 0; }
+  /* store card p8 border2, buy 56/14 */
+  #store-screen .store-card { border: 2px solid currentColor; padding: 8px;
+    box-shadow: none; }
+  #store-screen .store-card button { min-height: 56px; font-size: 14px; }
+  /* games 3-across gap8, tile border2 (art unchanged) */
+  #games-screen .tile { width: calc(33.333% - 6px); margin: 0 3px 8px 3px;
+    border: 2px solid currentColor !important; box-shadow: none;
+    padding: 8px 4px; font-size: 14px; font-weight: bold; }
+  body.pc-mode #games-screen .tile { width: calc(33.333% - 6px); margin: 0 3px 8px 3px; }
+  /* neighborhood avatar32, rows/cards 2px p12, no shadow */
+  #hood-feed .req-row { border: 2px solid currentColor !important;
+    box-shadow: none; padding: 12px; margin: 0 0 8px 0; font-size: 14px; }
+  #hood-feed .pfp { width: 32px; height: 32px; }
+  /* dashboard card 78 p6/8 border2 gap8, badge 28 mono */
+  #dash-screen .dash-tile { min-height: 78px; padding: 6px 8px;
+    border: 2px solid currentColor !important; box-shadow: none;
+    font-size: 14px; margin: 0 1% 8px 1%; }
+  #dash-screen .dash-badge { min-width: 28px; height: 28px; line-height: 24px;
+    font-family: "Courier New", monospace; font-size: 12px; padding: 0 4px; }
+  /* profile avatar64 border2, name28, badges28 */
+  #profile-screen #my-pfp .pfp, #profile-card .pfp { width: 64px; height: 64px;
+    border: 2px solid currentColor; box-shadow: none; }
+  #my-name, #pp-name { font-size: 28px; font-weight: bold; line-height: 1; }
+  #pp-badges, #my-badges { border: 2px solid currentColor; padding: 8px; }
+  #profile-card { box-shadow: 3px 3px 0 currentColor; }
+  /* suggestions card p8 border2, count 28 mono12 */
+  #suggest-list .req-row { border: 2px solid currentColor !important;
+    box-shadow: none; padding: 8px; margin: 0 0 8px 0; font-size: 14px; }
+  #suggest-list .sug-vote-badge { min-width: 28px; height: 28px; line-height: 24px;
+    font-family: "Courier New", monospace; font-size: 12px; padding: 0 4px; }
+  /* leaderboard rows 56 px12 14, rank 28 mono */
+  #board-list .board-row { min-height: 56px; padding: 6px 12px; font-size: 14px; }
+  #board-list .board-rank { min-width: 28px; height: 28px; line-height: 24px;
+    font-family: "Courier New", monospace; font-size: 12px; padding: 0 4px; }
+  #board-screen .board-tab { min-height: 56px; font-size: 14px; font-weight: bold;
+    border: 2px solid currentColor !important; box-shadow: none; }
+  /* december doors 56 mono14 gap6, tabs 56, cards 2px */
+  #dec-screen .dec-door { width: calc(20% - 6px); margin: 3px;
+    min-height: 56px; border: 2px solid currentColor !important;
+    box-shadow: none; font-family: "Courier New", monospace;
+    font-size: 14px; font-weight: bold; padding: 0; }
+  #dec-screen .dec-tab { min-height: 56px; font-size: 14px;
+    border: 2px solid currentColor !important; box-shadow: none; }
+  #dec-screen .dec-row2, #dec-screen .dec-shop-cell {
+    border: 2px solid currentColor; box-shadow: none; padding: 12px; }
+  #dec-screen .dec-statusbar { border: 2px solid currentColor !important;
+    box-shadow: none; padding: 8px 12px; font-size: 14px; }
+
+
+/* Readium .fx-* v2 : from index.css, App.tsx, MoreScreens.tsx.
+   "DEV" = deliberate difference from the Figma source.
+   Kindle 536px. No flex, grid, gap, variables or motion.
+   Borders have no colour on purpose: like Tailwind v4 they follow the text colour,
+   which is what makes dark mode work. */
+
+/* ---------- reset: only inside .fx-* elements, so unconverted screens are untouched ---------- */
+.fx-app{margin:0;background:#fff;color:#000;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.fx-app *,.fx-app *:before,.fx-app *:after{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-transition:none;transition:none;-webkit-animation:none;animation:none}
+.fx-page h1,.fx-page h2,.fx-page h3,.fx-page h4,.fx-page p{margin:0;font-size:16px;line-height:24px}
+.fx-btn,.fx-action,.fx-hit,.fx-cell,.fx-game,.fx-setting,.fx-mod,.fx-door,.fx-tab,.fx-input{margin:0;padding:0;border:0 solid;border-radius:0;background:transparent;color:inherit;font-family:inherit;font-size:14px;line-height:20px;text-decoration:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+.fx-ico{display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:square;stroke-linejoin:miter}
+
+/* ---------- page and frame (one screen per page) ---------- */
+.fx-page{max-width:504px;margin:0 auto;padding:12px 0} /* DEV: Figma standalone is 420px */
+.fx-pc .fx-page{max-width:900px} /* DEV: keeps Readium's PC mode */
+.fx-frame{border:2px solid;-webkit-box-shadow:3px 3px 0 #000;box-shadow:3px 3px 0 #000;margin-right:3px;min-height:406px}
+.fx-cf:after{content:"";display:table;clear:both}
+
+/* ---------- type ---------- */
+.fx-page .fx-title{font-size:22px;font-weight:bold;line-height:27px}
+.fx-page .fx-sm{font-size:14px;line-height:20px}
+.fx-page .fx-tight{line-height:1.25}
+.fx-i{font-style:italic}
+.fx-mono,.fx-page .fx-mono{font-family:monospace,monospace;font-size:12px;line-height:16px;letter-spacing:1.56px;text-transform:uppercase}
+.fx-b,.fx-page .fx-b{font-weight:bold}
+
+/* ---------- title bar, back bar ---------- */
+.fx-bar{position:relative;min-height:56px;padding:13px 44px 14px 12px;border-bottom:2px solid}
+.fx-bar>.fx-ico{position:absolute;right:12px;top:17px}
+.fx-bar>.fx-chip{position:absolute;right:12px;top:15px}
+.fx-backbar{display:block;width:100%;height:56px;border-top:2px solid;line-height:54px;text-align:center;font-size:14px;font-weight:bold;color:inherit;text-decoration:none}
+.fx-noline{border-top:0}
+
+/* ---------- buttons ---------- */
+.fx-btn,.fx-action{display:inline-block;min-height:56px;padding:0 8px;border:3px solid;text-align:center;font-weight:bold;vertical-align:middle}
+.fx-action{line-height:17px}
+a.fx-btn,a.fx-action{line-height:50px}
+.fx-btn .fx-ico{margin-right:8px;margin-top:-3px}
+.fx-block{display:block;width:100%}
+
+/* ---------- column helpers: parent > wrapper > control ---------- */
+.fx-g2,.fx-g3{margin:0 -4px}
+.fx-g2>*,.fx-g3>*{float:left;padding:0 4px;margin-bottom:8px}
+.fx-g2>*{width:50%}
+.fx-g3>*{width:33.3333%}
+.fx-g2>:nth-child(2n+1),.fx-g3>:nth-child(3n+1){clear:left}
+.fx-g2>.fx-span{width:100%;clear:both}
+.fx-tight6{margin:0 -3px}
+.fx-tight6>*{padding:0 3px;margin-bottom:6px}
+.fx-pad{padding:12px}
+.fx-pad>.fx-g2,.fx-pad>.fx-g3{margin-bottom:-8px}
+.fx-pad>.fx-g3.fx-tight6{margin-bottom:-6px}
+
+/* ---------- 01/08 home ---------- */
+.fx-home{padding:12px}
+.fx-logo{text-align:center;padding:8px 0 16px}
+.fx-page .fx-logo h1{margin-top:4px;font-size:36px;line-height:36px;font-weight:bold;letter-spacing:-2.34px}
+.fx-page .fx-logo p{margin-top:8px;font-size:14px;line-height:20px;font-style:italic}
+.fx-home .fx-g2{margin-bottom:-8px}
+.fx-pins{display:table;width:100%;margin-top:12px;padding-top:4px;border-top:1px solid}
+.fx-pins>*{display:table-cell;vertical-align:middle;width:44px;height:56px;text-align:center;color:inherit}
+.fx-pins>.fx-mono{width:auto;text-align:left;font-weight:bold}
+.fx-pin{display:inline-block;width:32px;height:32px;border:1px solid;line-height:28px}
+
+/* ---------- 02 apps: 4-across, shared borders ---------- */
+.fx-catalog{overflow:hidden} /* fill the last row with empty .fx-cell so the bottom line spans */
+.fx-cell{display:block;float:left;width:25%;height:77px;padding:4px 2px;border-right:2px solid;border-bottom:2px solid;text-align:center;font-weight:bold;line-height:15px;overflow:hidden;word-wrap:break-word}
+.fx-cell:nth-child(4n){border-right:0}
+.fx-cell .fx-ico,.fx-cell img{display:block;margin:0 auto 4px}
+.fx-page .fx-note{padding:12px;font-size:14px;line-height:20px;font-style:italic}
+
+/* ---------- 09 games: 3-across, 78px tiles, HER art inside .fx-tile ---------- */
+.fx-games{padding:12px 8px 4px}
+.fx-game{display:block;float:left;width:33.3333%;min-height:104px;padding:0 4px;margin-bottom:8px;text-align:center;font-weight:bold;line-height:17px;vertical-align:top}
+.fx-games>:nth-child(3n+1){clear:left}
+.fx-tile{display:block;width:78px;height:78px;margin:0 auto 4px;border:2px solid;line-height:74px;overflow:hidden}
+.fx-tile img,.fx-tile svg{width:56px;height:56px;vertical-align:middle}
+
+/* ---------- 04 chat ---------- */
+.fx-chathead{position:relative;height:58px;padding:0 44px 0 88px;border-bottom:2px solid}
+.fx-chathead>.fx-hit{position:absolute;top:0;width:44px;height:56px;line-height:54px;text-align:center;color:inherit}
+.fx-chathead>.fx-l{left:0;border-right:1px solid}
+.fx-chathead>.fx-l+.fx-l{left:44px}
+.fx-chathead>.fx-r{right:0;border-left:1px solid;font-size:18px;font-weight:bold}
+.fx-page .fx-chathead h1{padding:0 4px;text-align:center;font-size:14px;line-height:56px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-menu{border-bottom:2px solid}
+.fx-menu>*{display:block;float:left;width:50%;height:56px;line-height:56px;font-size:14px;text-align:center;font-weight:bold}
+.fx-menu>:nth-child(odd){border-right:1px solid}
+.fx-menu>.fx-danger{float:none;clear:both;width:100%;border:0;border-top:2px solid} /* DEV: room delete */
+.fx-log{height:270px;padding:0 10px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fx-page .fx-loghead{padding:8px 0;border-bottom:1px solid;text-align:center}
+.fx-msg{padding:6px 0;border-bottom:1px solid;font-size:14px;line-height:19px;word-wrap:break-word}
+.fx-who{display:block;font-weight:bold} /* DEV: Mia wants the name above the message */
+.fx-own{text-align:right}
+.fx-own>.fx-bubble{display:inline-block;max-width:100%;padding:4px 8px;border:1px solid;background:#e6e6e6;text-align:left}
+.fx-time{white-space:nowrap}
+.fx-composer{display:table;width:100%;padding:8px;border-top:2px solid}
+.fx-composer>*{display:table-cell;vertical-align:middle}
+.fx-composer>.fx-end{width:1%;white-space:nowrap;padding-left:6px}
+.fx-composer>.fx-start{width:50px;padding-right:6px} /* DEV: Readium's emoji button */
+.fx-composer>.fx-start>*{width:44px;padding:0}
+.fx-input{display:block;width:100%;height:56px;padding:0 8px;border:2px solid}
+.fx-input:focus{outline:2px solid;outline-offset:2px}
+
+/* ---------- 05 rooms, 16 DMs ---------- */
+.fx-row{position:relative;display:block;min-height:58px;padding:4px 12px;border-bottom:2px solid;color:inherit;text-decoration:none}
+.fx-row>strong,.fx-row>span.fx-name{display:block;line-height:20px;font-weight:normal}
+.fx-row>strong{font-weight:bold}
+.fx-row>.fx-sub{display:block;font-size:14px;line-height:20px}
+.fx-row.fx-has{padding-right:48px}
+.fx-row>.fx-count,.fx-hit>.fx-count{position:absolute;right:12px;top:50%;margin-top:-14px}
+.fx-row>.fx-count.fx-24{width:24px;height:24px;line-height:24px;margin-top:-12px}
+.fx-dm{position:relative;padding-right:44px;border-bottom:2px solid}
+.fx-dm>.fx-main{display:block;width:100%;position:relative;min-height:56px;padding:8px 48px 8px 12px;text-align:left;color:inherit;word-wrap:break-word}
+.fx-dm>.fx-main b,.fx-dm>.fx-main span.fx-sub{display:block;line-height:1.25}
+.fx-dm>.fx-main b{font-size:16px}
+.fx-sub{font-size:14px}
+.fx-dm>.fx-del{position:absolute;top:0;right:0;bottom:0;width:44px;border-left:1px solid;text-align:center}
+.fx-dm .fx-main>.fx-count{position:absolute;right:12px;top:50%;margin-top:-14px}
+.fx-section{position:relative;height:56px;padding:0 12px;border-top:2px solid;border-bottom:2px solid;line-height:52px}
+.fx-section>.fx-count{position:absolute;right:12px;top:12px}
+.fx-split{display:table;width:100%}
+.fx-split>*{display:table-cell;vertical-align:middle}
+.fx-split>.fx-end{width:1%;white-space:nowrap;padding-left:6px}
+
+/* ---------- 06 settings ---------- */
+.fx-page .fx-group{padding:8px 12px;border-bottom:1px solid;font-weight:bold}
+.fx-setting{display:block;width:100%;height:56px;padding:0 12px;border-bottom:2px solid;line-height:54px;text-align:left}
+.fx-page .fx-pill{line-height:24px}
+.fx-pill{float:right;min-width:48px;height:28px;margin-top:13px;padding:0 6px;border:2px solid;font-weight:bold;line-height:24px;text-align:center}
+
+/* ---------- 07 store: 2-across, shared borders ---------- */
+.fx-store>*{float:left;width:50%;padding:8px;border-bottom:2px solid;text-align:center}
+.fx-store>:nth-child(odd){clear:left;border-right:2px solid}
+.fx-store .fx-ico{display:block;margin:0 auto 4px}
+
+/* ---------- 10 neighborhood ---------- */
+.fx-search{display:table;width:100%;height:56px;border:3px solid;padding:0 8px}
+.fx-search>*{display:table-cell;vertical-align:middle}
+.fx-search>span{width:25px}
+.fx-search input{width:100%;border:0;outline:0;background:transparent;color:inherit;font-family:inherit;font-size:14px}
+.fx-list{border-top:2px solid}
+.fx-list>:last-child{border-bottom:0}
+.fx-house{position:relative;min-height:56px;padding:6px 48px 6px 52px}
+.fx-house>.fx-box{position:absolute;left:12px;top:50%;margin-top:-16px;width:32px;height:32px;border:1px solid;line-height:28px;text-align:center}
+.fx-house>strong,.fx-house>.fx-sub{line-height:20px}
+
+/* ---------- 11 mod dashboard: 2-across ---------- */
+.fx-mod{display:block;width:100%;min-height:78px;padding:6px 8px;border:2px solid;text-align:left;font-weight:bold;line-height:17px}
+.fx-mod>.fx-top-line{display:block;height:28px;margin-bottom:16px}
+.fx-mod>.fx-top-line>.fx-ico{margin-top:5px}
+.fx-mod .fx-count{float:right}
+
+/* ---------- 12 profile ---------- */
+.fx-id{display:table}
+.fx-id>*{display:table-cell;vertical-align:middle}
+.fx-avatar{width:64px;height:64px;border:2px solid;text-align:center}
+.fx-id>.fx-who2{padding-left:12px}
+.fx-page .fx-id h1{margin-top:4px;font-size:28px;line-height:28px;font-weight:bold;word-wrap:break-word}
+.fx-mt{margin-top:12px}
+.fx-badge{display:inline-block;width:28px;height:28px;margin-right:6px;border:1px solid;line-height:24px;text-align:center}
+.fx-xpline{overflow:hidden;font-size:14px;line-height:20px;margin-bottom:4px}
+.fx-xpline>span{float:right}
+.fx-xp{height:14px;border:2px solid;overflow:hidden}
+.fx-xp>span{display:block;height:10px;background:#000} /* width:N% inline */
+.fx-stat{min-height:56px;border:2px solid;padding-top:6px;text-align:center}
+.fx-stat b{display:block;font-size:18px;line-height:22px}
+.fx-stat span{display:block;font-size:14px;line-height:20px}
+.fx-decor{min-height:56px;padding:6px 2px;border:2px solid;text-align:center;font-size:14px;line-height:20px}
+.fx-decor .fx-ico{display:block;margin:0 auto 4px}
+.fx-sectiontop{border-top:2px solid}
+
+/* ---------- 10-15 option tabs, 13 suggestions ---------- */
+.fx-tabs{overflow:hidden;border-bottom:2px solid}
+.fx-tab{display:block;float:left;width:33.3333%;height:56px;text-align:center;font-weight:bold;line-height:17px;border-right:2px solid #000}
+.fx-tab:last-child{border-right:0}
+.fx-card{border:2px solid;padding:8px}
+.fx-stack>*{margin-bottom:8px}
+.fx-stack>:last-child{margin-bottom:0}
+.fx-cardtop{display:table;width:100%;margin-bottom:8px}
+.fx-cardtop>*{display:table-cell;vertical-align:top}
+.fx-cardtop>.fx-end{width:1%;white-space:nowrap;padding-left:8px}
+
+/* ---------- 14 leaderboard ---------- */
+.fx-rankrow{display:table;width:100%;height:56px;padding:0 12px;border-bottom:2px solid;color:inherit;text-decoration:none}
+.fx-rankrow>*{display:table-cell;vertical-align:middle}
+.fx-rankrow>.fx-n{width:36px}
+.fx-rankrow>.fx-score{text-align:right;white-space:nowrap;font-size:14px;font-weight:bold;padding-left:8px}
+
+/* ---------- 15 December ---------- */
+.fx-team{overflow:hidden;min-height:56px;padding:15px 12px;border-bottom:2px solid}
+.fx-team>b{float:left;font-size:14px;line-height:24px}
+.fx-team>.fx-chip{float:right}
+.fx-advent{padding:12px 9px 6px}
+.fx-advent>*{float:left;width:20%;padding:0 3px;margin-bottom:6px}
+.fx-door{display:block;width:100%;height:56px;border:2px solid;font-family:monospace,monospace;font-weight:bold}
+.fx-toy{text-align:center;padding:6px}
+.fx-toy .fx-ico{display:block;margin:0 auto 4px}
+
+/* ---------- chips and counts ---------- */
+.fx-chip{display:inline-block;padding:4px 8px;background:#000;color:#fff;font-family:monospace,monospace;font-size:12px;line-height:16px;letter-spacing:1.56px;text-transform:uppercase;font-weight:bold}
+.fx-chip.fx-votes{padding:2px 6px;font-weight:normal;letter-spacing:0;text-transform:none}
+.fx-count{display:inline-block;width:28px;height:28px;background:#000;color:#fff;font-family:monospace,monospace;font-size:12px;font-weight:bold;line-height:28px;text-align:center}
+
+/* ---------- filled states: keep after all components ---------- */
+.fx-app .fx-ink,.fx-app .fx-sel{background:#000;color:#fff;border-color:#000}
+.fx-app .fx-sel .fx-count{border:1px solid #fff;line-height:26px}
+.fx-app .fx-top{background:#000;color:#fff;border-color:#fff}
+.fx-app .fx-top .fx-count{border:1px solid #fff;line-height:26px}
+/* press feedback. DEV: Figma's :hover is left out because it sticks on touch screens */
+.fx-app .fx-action:active,.fx-app .fx-btn:active,.fx-app .fx-door:active{background:#000;color:#fff;border-color:#000}
+
+/* ---------- pastel: <body class="fx-app fx-pink">. Only pink is from Figma;
+   replace the other four palettes with Readium's current hex values. ---------- */
+.fx-app.fx-pink{background:#fff0f5;color:#461c2e}
+.fx-pink .fx-btn,.fx-pink .fx-action{background:#f8dbe5;border-color:#974b66;border-radius:12px}
+.fx-pink .fx-pin,.fx-pink .fx-tile,.fx-pink .fx-mod{border-radius:8px}
+.fx-pink .fx-pin{background:#f8dbe5}
+.fx-pink .fx-ink,.fx-pink .fx-sel,.fx-pink .fx-btn.fx-ink,.fx-pink .fx-action.fx-ink,.fx-pink .fx-action.fx-sel,.fx-pink .fx-tab.fx-sel,.fx-pink .fx-chip,.fx-pink .fx-count,.fx-pink .fx-top,.fx-pink .fx-btn:active,.fx-pink .fx-action:active,.fx-pink .fx-door:active{background:#793750;color:#fff;border-color:#793750}
+.fx-pink .fx-xp>span{background:#793750}
+.fx-pink .fx-top{border-color:#fff0f5}
+.fx-pink .fx-frame{-webkit-box-shadow:3px 3px 0 #461c2e;box-shadow:3px 3px 0 #461c2e}
+.fx-app.fx-blue{background:#f0f6ff;color:#152a45}
+.fx-blue .fx-btn,.fx-blue .fx-action{background:#dbe8f8;border-color:#4a6890;border-radius:12px}
+.fx-blue .fx-pin,.fx-blue .fx-tile,.fx-blue .fx-mod{border-radius:8px}
+.fx-blue .fx-pin{background:#dbe8f8}
+.fx-blue .fx-ink,.fx-blue .fx-sel,.fx-blue .fx-btn.fx-ink,.fx-blue .fx-action.fx-ink,.fx-blue .fx-action.fx-sel,.fx-blue .fx-tab.fx-sel,.fx-blue .fx-chip,.fx-blue .fx-count,.fx-blue .fx-top,.fx-blue .fx-btn:active,.fx-blue .fx-action:active,.fx-blue .fx-door:active{background:#2f4d75;color:#fff;border-color:#2f4d75}
+.fx-blue .fx-xp>span{background:#2f4d75}
+.fx-blue .fx-top{border-color:#f0f6ff}
+.fx-blue .fx-frame{-webkit-box-shadow:3px 3px 0 #152a45;box-shadow:3px 3px 0 #152a45}
+.fx-app.fx-mint{background:#effaf4;color:#143628}
+.fx-mint .fx-btn,.fx-mint .fx-action{background:#d8f0e3;border-color:#3f7a62;border-radius:12px}
+.fx-mint .fx-pin,.fx-mint .fx-tile,.fx-mint .fx-mod{border-radius:8px}
+.fx-mint .fx-pin{background:#d8f0e3}
+.fx-mint .fx-ink,.fx-mint .fx-sel,.fx-mint .fx-btn.fx-ink,.fx-mint .fx-action.fx-ink,.fx-mint .fx-action.fx-sel,.fx-mint .fx-tab.fx-sel,.fx-mint .fx-chip,.fx-mint .fx-count,.fx-mint .fx-top,.fx-mint .fx-btn:active,.fx-mint .fx-action:active,.fx-mint .fx-door:active{background:#2a5c47;color:#fff;border-color:#2a5c47}
+.fx-mint .fx-xp>span{background:#2a5c47}
+.fx-mint .fx-top{border-color:#effaf4}
+.fx-mint .fx-frame{-webkit-box-shadow:3px 3px 0 #143628;box-shadow:3px 3px 0 #143628}
+.fx-app.fx-lavender{background:#f6f1ff;color:#2e1f48}
+.fx-lavender .fx-btn,.fx-lavender .fx-action{background:#e7ddf8;border-color:#6f5a96;border-radius:12px}
+.fx-lavender .fx-pin,.fx-lavender .fx-tile,.fx-lavender .fx-mod{border-radius:8px}
+.fx-lavender .fx-pin{background:#e7ddf8}
+.fx-lavender .fx-ink,.fx-lavender .fx-sel,.fx-lavender .fx-btn.fx-ink,.fx-lavender .fx-action.fx-ink,.fx-lavender .fx-action.fx-sel,.fx-lavender .fx-tab.fx-sel,.fx-lavender .fx-chip,.fx-lavender .fx-count,.fx-lavender .fx-top,.fx-lavender .fx-btn:active,.fx-lavender .fx-action:active,.fx-lavender .fx-door:active{background:#553f7d;color:#fff;border-color:#553f7d}
+.fx-lavender .fx-xp>span{background:#553f7d}
+.fx-lavender .fx-top{border-color:#f6f1ff}
+.fx-lavender .fx-frame{-webkit-box-shadow:3px 3px 0 #2e1f48;box-shadow:3px 3px 0 #2e1f48}
+.fx-app.fx-peach{background:#fff5ee;color:#48240f}
+.fx-peach .fx-btn,.fx-peach .fx-action{background:#fbe2d2;border-color:#9a6544;border-radius:12px}
+.fx-peach .fx-pin,.fx-peach .fx-tile,.fx-peach .fx-mod{border-radius:8px}
+.fx-peach .fx-pin{background:#fbe2d2}
+.fx-peach .fx-ink,.fx-peach .fx-sel,.fx-peach .fx-btn.fx-ink,.fx-peach .fx-action.fx-ink,.fx-peach .fx-action.fx-sel,.fx-peach .fx-tab.fx-sel,.fx-peach .fx-chip,.fx-peach .fx-count,.fx-peach .fx-top,.fx-peach .fx-btn:active,.fx-peach .fx-action:active,.fx-peach .fx-door:active{background:#7a472a;color:#fff;border-color:#7a472a}
+.fx-peach .fx-xp>span{background:#7a472a}
+.fx-peach .fx-top{border-color:#fff5ee}
+.fx-peach .fx-frame{-webkit-box-shadow:3px 3px 0 #48240f;box-shadow:3px 3px 0 #48240f}
+
+/* ---------- dark: not in Figma, a straight inversion ---------- */
+.fx-app.fx-dark{background:#000;color:#fff}
+.fx-dark .fx-frame{-webkit-box-shadow:3px 3px 0 #fff;box-shadow:3px 3px 0 #fff}
+.fx-dark .fx-tab{border-right-color:#fff}
+.fx-dark .fx-own>.fx-bubble{background:#222}
+.fx-dark .fx-ink,.fx-dark .fx-sel,.fx-dark .fx-btn.fx-ink,.fx-dark .fx-action.fx-ink,.fx-dark .fx-action.fx-sel,.fx-dark .fx-tab.fx-sel,.fx-dark .fx-chip,.fx-dark .fx-count,.fx-dark .fx-top,.fx-dark .fx-btn:active,.fx-dark .fx-action:active,.fx-dark .fx-door:active{background:#fff;color:#000;border-color:#fff}
+.fx-dark .fx-xp>span{background:#fff}
+.fx-dark .fx-top{border-color:#000}
+.fx-dark .fx-sel .fx-count,.fx-dark .fx-top .fx-count{border-color:#000}
+.fx-dark .fx-tile{background:#fff;color:#000;border-color:#fff}
+.fx-dark .fx-tile.fx-sel{background:#999;color:#000}
+
+/* ================= v3 ================= */
+/* ---------- guards against leftover site CSS (still delete the old rules) ---------- */
+.fx-app a,.fx-app a:link,.fx-app a:visited{color:inherit}
+.fx-app .fx-page h1,.fx-app .fx-page h2,.fx-app .fx-page h3,.fx-app .fx-page h4{margin-left:0;margin-right:0;padding-left:0;padding-right:0;border:0;text-transform:none;text-shadow:none}
+.fx-app .fx-bar h1{margin:0;padding:0;text-align:left}
+.fx-app .fx-cell,.fx-app .fx-game,.fx-app .fx-setting,.fx-app .fx-btn,.fx-app .fx-action,.fx-app .fx-tab,.fx-app .fx-hit,.fx-app .fx-door,.fx-app .fx-acts button{min-width:0;text-transform:none;-webkit-box-shadow:none;box-shadow:none}
+.fx-rows>:last-child{border-bottom:0}
+/* two-button footer, only where both Back and Home are needed */
+.fx-backpair{overflow:hidden;border-top:2px solid}
+.fx-backpair>.fx-backbar{float:left;width:50%;border-top:0}
+.fx-backpair>.fx-backbar+.fx-backbar{border-left:2px solid}
+/* ---------- home ---------- */
+.fx-logo img{display:block;margin:0 auto;max-width:240px;height:auto}
+.fx-extras{margin-top:12px;border-top:1px solid;font-size:14px}
+.fx-pin.fx-empty{border-style:dashed}
+/* ---------- apps ---------- */
+.fx-cell{position:relative}
+.fx-flag{position:absolute;top:2px;right:2px;min-width:20px;height:20px;padding:0 3px;background:#000;color:#fff;font-family:monospace,monospace;font-size:12px;line-height:20px;white-space:nowrap}
+.fx-flag:empty{display:none}
+/* ---------- games: her art inside the tile ---------- */
+.fx-tile{font-size:40px}
+.fx-tile img,.fx-tile svg,.fx-tile canvas{max-width:56px;max-height:56px;width:auto;height:auto}
+.fx-tile svg{width:56px;height:56px}
+/* ---------- DMs ---------- */
+.fx-dm>.fx-del{height:100%;padding:0}
+.fx-dm>.fx-main b>*{display:inline;margin-left:4px;color:inherit}
+/* ---------- chat ---------- */
+.fx-who .fx-time{margin-left:6px;font-weight:normal;font-size:12px}
+.fx-who img{width:16px;height:16px;margin-right:4px;vertical-align:-2px}
+.fx-reacts{display:inline;margin-left:6px;white-space:nowrap}
+.fx-acts{display:none;padding-top:4px}
+.fx-msg.fx-open .fx-acts{display:block}
+.fx-app .fx-acts button{min-width:44px;min-height:44px;margin:0 6px 4px 0;padding:0 8px;border:2px solid;background:transparent;color:inherit;font-family:inherit;font-size:14px}
+/* ---------- tabs with other counts ---------- */
+.fx-tabs.fx-2>.fx-tab{width:50%}
+.fx-tabs.fx-4>.fx-tab{width:25%}
+/* ---------- store: level Buy buttons ---------- */
+.fx-store h4{height:24px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* ---------- neighborhood feed as plate rows ---------- */
+.fx-post{cursor:pointer}
+.fx-post>.fx-sub{max-height:40px;overflow:hidden}
+.fx-post.fx-open>.fx-sub{max-height:none}
+.fx-thread{display:none;margin-top:6px;padding-top:6px;border-top:1px solid;font-size:14px;line-height:20px}
+.fx-post.fx-open>.fx-thread{display:block}
+/* ---------- suggestions with downvote ---------- */
+.fx-split>.fx-end>.fx-action{min-width:88px}
+/* ---------- pastel and dark for v3 pieces ---------- */
+.fx-dark .fx-flag{background:#fff;color:#000}
+.fx-pink .fx-flag{background:#793750}
+.fx-blue .fx-flag{background:#2f4d75}
+.fx-mint .fx-flag{background:#2a5c47}
+.fx-lavender .fx-flag{background:#553f7d}
+.fx-peach .fx-flag{background:#7a472a}
+
+
+  /* batch 19 wiring: plate markup governed by the v3 .fx-* values above.
+     Screens carry fx-page+fx-frame (showScreen preserves them); content
+     is inset 12px except flush bars/rows/backbars. */
+  body.fx-app { max-width: 528px; padding: 12px; font-size: 16px;
+    line-height: 1.5; font-family: Georgia, "Times New Roman", serif; }
+  body.fx-app.pc-mode { max-width: 924px; }
+  .fx-app input[type="checkbox"], .fx-app input[type="radio"] {
+    -webkit-appearance: checkbox; appearance: auto; }
+  .fx-app [id$="-wheel"] {
+    -webkit-transition: transform 2.6s cubic-bezier(0.12, 0.8, 0.08, 1) !important;
+    transition: transform 2.6s cubic-bezier(0.12, 0.8, 0.08, 1) !important; }
+  .fx-page { padding: 0; }
+  .fx-frame { min-height: 406px; }
+  .fx-page > *:not(.fx-bar):not(.fx-backbar):not(.fx-rows):not(.fx-tabs):not(.fx-list):not(.fx-group):not(.fx-section):not(.fx-store):not(.fx-home):not(#apps-grid):not(#games-grid):not(.fx-note) {
+    margin-left: 12px; margin-right: 12px; }
+  .fx-page > button:not(.fx-backbar) { width: calc(100% - 24px); }
+  .fx-page > input, .fx-page > textarea { width: calc(100% - 24px); }
+  .fx-bar h1 { display: inline; }
+  .fx-backbar { margin: 0; clear: both; background: transparent; }
+  .fx-group { margin: 0; }
+  h2.fx-group { font-size: 12px; }
+  .hidden { display: none !important; }
+
+  /* home */
+  .fx-home .fx-logo img { max-height: 100px; width: auto; }
+  #home-tagline { text-align: center; font-style: italic; font-size: 14px;
+    line-height: 20px; margin: 8px 0 0 0; }
+  #home-screen .fx-btn { width: 100%; margin: 0; background: #fff; color: #000; }
+  #home-screen .fx-btn.fx-ink { background: #000; color: #fff; border-color: #000; }
+  #messages-btn .fx-count { background: #fff; color: #000; margin-left: 8px; }
+  .fx-pins .pin-cell { display: block; width: 100%; min-height: 56px;
+    padding: 4px 0; background: transparent; color: inherit; }
+  .fx-pins .pin-label { display: block; font-size: 11px; line-height: 13px;
+    font-weight: bold; word-wrap: break-word; }
+  .fx-extras #topbar { overflow: hidden; padding: 8px 0; }
+  .fx-extras button.mini { width: auto; }
+
+  /* apps catalog */
+  #apps-grid { overflow: hidden; }
+  #apps-grid .fx-cell { margin: 0; background: transparent; color: inherit;
+    width: 25%; }
+  body.pc-mode #apps-grid .fx-cell { width: 16.666%; }
+  .app-ico { display: block; font-size: 22px; line-height: 26px;
+    margin: 0 auto 4px; font-weight: normal; }
+  #apps-grid .beta-tag { position: absolute; top: 2px; right: 2px;
+    min-width: 20px; height: 20px; padding: 0 3px; background: #000;
+    color: #fff; font-family: monospace, monospace; font-size: 12px;
+    line-height: 20px; white-space: nowrap; border: none; margin: 0; }
+  #kindle-sites-wrap { margin: 0 12px; }
+
+  /* rows / hub / rooms */
+  .fx-rows > .fx-row { width: 100%; margin: 0; background: transparent;
+    color: inherit; text-align: left; }
+  .fx-row .row-name, .fx-row .fx-name { display: block; font-weight: bold;
+    line-height: 20px; }
+  .fx-row .row-sub { display: block; }
+  .fx-rows > p { margin: 0; }
+  #starred-rooms .fx-row, #public-rooms .fx-row { border-bottom: 2px solid; }
+  .fx-search input { height: 50px; }
+
+  /* DMs */
+  #dm-screen .fx-pad > .fx-btn { width: 100%; margin: 0 0 8px 0; }
+  #new-group-btn { background: #000; color: #fff; border-color: #000; }
+  #dm-convos .fx-dm { border-bottom: 2px solid; }
+  .fx-dm > .fx-main { background: transparent; color: inherit; margin: 0;
+    border: none; }
+  .fx-dm .fx-count { width: auto; min-width: 28px; padding: 0 4px; }
+  .fx-dm > .fx-del { background: transparent; color: inherit; margin: 0;
+    font-size: 22px; }
+  #dm-requests-btn { width: 100%; margin: 0; background: transparent;
+    color: inherit; text-align: left; }
+  #dm-requests .req-row, #dm-requests-out .req-row {
+    border-bottom: 2px solid; padding: 8px 12px; margin: 0; }
+  #group-create-panel { border: 2px solid; padding: 12px; margin: 0 0 8px 0; }
+  #group-people button.pick-row { min-height: 56px; padding: 8px 12px;
+    width: 100%; margin: 0; background: transparent; color: inherit;
+    border: none; border-bottom: 2px solid; text-align: left; }
+  #group-people button.pick-row.sel { background: #000; color: #fff; }
+
+  /* chat */
+  #chat-screen { height: calc(100vh - 32px); height: calc(100dvh - 32px);
+    box-sizing: border-box; }
+  #chat-main { display: flex; flex-direction: column; height: 100%; }
+  .fx-chathead { flex: none; }
+  .fx-chathead > .fx-hit { background: transparent; margin: 0; }
+  #chat-title { margin: 0; }
+  #dm-menu { flex: none; }
+  #dm-menu > button { background: transparent; color: inherit; margin: 0;
+    border: none; }
+  #dm-menu > p { padding: 8px 12px; margin: 0; }
+  #messages { flex: 1 1 auto; min-height: 0; overflow-y: auto; height: auto; }
+  .fx-msg .msg-head .pfp-click img { width: 16px; height: 16px;
+    margin-right: 4px; vertical-align: -2px; }
+  .fx-msg .name { cursor: pointer; }
+  .fx-own > .fx-bubble { display: inline-block; }
+  .fx-reacts .reaction-count, .reactions span { margin-right: 6px; }
+  #chat-bar { flex: none; }
+  #send-btn { min-height: 56px; }
+  #latest-btn { position: absolute; right: 16px; bottom: 88px; width: auto;
+    z-index: 5; }
+  #chat-sidebar { border-right: 2px solid; }
+  #chat-sidebar button { width: 100%; margin: 0; min-height: 56px;
+    background: transparent; color: inherit; border: none;
+    border-bottom: 2px solid; text-align: left; padding: 8px 12px; }
+  #chat-sidebar button.cur { background: #000; color: #fff; }
+  #pins-box { border-bottom: 2px solid; padding: 0 12px; }
+
+  /* games */
+  #games-grid .fx-game { background: transparent; color: inherit; margin: 0 0 8px 0; }
+  .fx-game-label { display: block; }
+  #open-games .fx-row { width: 100%; }
+
+  /* settings */
+  #settings-screen .section-head { width: 100%; margin: 0;
+    background: transparent; color: inherit; }
+  #settings-screen .section-body { padding: 12px; margin: 0;
+    border-bottom: 2px solid; }
+  #settings-screen .section-body button:not(.mini):not(.set-row) {
+    width: 100%; min-height: 56px; margin: 0 0 8px 0; border: 3px solid;
+    background: #fff; color: #000; font-size: 14px; font-weight: bold; }
+  #settings-screen button.set-row { display: block; width: 100%; height: 56px;
+    padding: 0 12px; margin: 0 0 8px 0; font-size: 14px; line-height: 54px;
+    text-align: left; background: transparent; color: inherit;
+    border: none; border-bottom: 2px solid; overflow: hidden; }
+  #settings-screen .set-val { float: right; }
+  #settings-screen .fx-mode-btn.fx-sel { background: #000 !important;
+    color: #fff !important; border-color: #000 !important; }
+  #settings-screen input { width: 100%; height: 56px; border: 2px solid;
+    padding: 0 8px; font-size: 14px; box-sizing: border-box; margin: 0 0 8px 0; }
+
+  /* store: shared dividers, white Buy */
+  #store-items > p { padding: 8px 12px; margin: 0; clear: both; }
+  .store-card { box-sizing: border-box; }
+  .store-card .store-buy { width: 100%; margin: 0; background: #fff;
+    color: #000; }
+  .store-card .store-buy:disabled { opacity: 0.65; }
+  .store-card-name { margin: 0 0 4px 0; font-size: 16px; }
+  .store-card-price, .store-card-desc { font-size: 14px; line-height: 20px;
+    margin: 0 0 8px 0; }
+  .store-card-ico { display: block; margin-bottom: 4px; }
+
+  /* neighborhood */
+  .hood-input { height: 56px; padding: 8px; resize: none; }
+  #hood-post-btn { width: 100%; margin: 8px 0 0 0; background: #000;
+    color: #fff; border-color: #000; }
+  #hood-feed .fx-post { border-bottom: 2px solid; }
+  #hood-feed .fx-count { position: absolute; right: 12px; top: 14px; }
+  #hood-feed .fx-thread button.mini { width: auto; min-height: 44px;
+    margin: 4px 6px 4px 0; border: 2px solid; background: transparent;
+    color: inherit; font-size: 14px; }
+  #hood-more-btn { width: calc(100% - 24px); margin: 8px 12px;
+    min-height: 56px; border: 3px solid; background: #fff; color: #000;
+    font-weight: bold; font-size: 14px; }
+
+  /* suggestions */
+  #suggest-post-btn { width: 100%; margin: 8px 0 0 0; background: #000;
+    color: #fff; border-color: #000; }
+  #suggest-input { margin-bottom: 8px; }
+  .sug-vote-row { margin-top: 8px; }
+  .sug-vote-row .fx-action { background: #fff; color: #000; }
+  .sug-vote-row .fx-action.fx-ink { background: #000; color: #fff; }
+  .sug-act-row button { width: auto; min-height: 44px; margin: 6px 6px 0 0;
+    border: 2px solid; background: transparent; color: inherit;
+    font-size: 14px; padding: 0 8px; }
+
+  /* leaderboard */
+  #board-list .fx-rankrow { width: 100%; margin: 0; }
+  #board-list .board-row.me { outline: 2px solid; outline-offset: -2px; }
+
+  /* dashboard */
+  #dash-tiles .dash-tile { float: left; width: calc(50% - 8px);
+    margin: 0 4px 8px 4px; background: transparent; color: inherit;
+    box-sizing: border-box; }
+  #dash-tiles .dash-tile:nth-child(odd) { clear: left; }
+  .dash-ico { font-size: 17px; line-height: 28px; }
+  .dash-label { display: block; }
+  #dash-tiles small { display: block; font-weight: normal; font-size: 14px;
+    line-height: 20px; }
+  .dash-sec { padding: 12px; margin: 0; }
+  .dash-sec button:not(.mini) { min-height: 56px; }
+
+  /* profile */
+  #profile-screen > *:not(.fx-bar):not(.fx-backbar) { margin-left: 12px;
+    margin-right: 12px; }
+  #my-pfp .pfp, #profile-card .pfp { width: 64px; height: 64px;
+    border: 2px solid; box-sizing: border-box; }
+  #my-name, #pp-name { font-size: 28px; font-weight: bold; line-height: 28px; }
+  #my-badges img, #pp-badges img { width: 28px; height: 28px;
+    border: 1px solid; margin-right: 6px; vertical-align: middle;
+    box-sizing: border-box; }
+  #following-btn, #followers-btn { min-height: 56px; border: 2px solid;
+    background: transparent; color: inherit; font-size: 14px;
+    width: calc(100% - 24px); margin-bottom: 8px; }
+
+  /* december */
+  #dec-screen .dec-tabs .fx-tab { width: 16.666%; }
+  #dec-screen .dec-panel { padding: 12px; margin: 0; }
+  #dec-advent { overflow: hidden; }
+  #dec-advent .fx-door { float: left; width: calc(20% - 6px);
+    margin: 0 3px 6px 3px; font-size: 14px; background: transparent;
+    color: inherit; box-sizing: border-box; }
+  #dec-advent .fx-door.opened { background: #000; color: #fff;
+    border-color: #000; }
+  #dec-screen .dec-row2, #dec-screen .dec-shop-cell { border: 2px solid;
+    padding: 8px; margin: 0 0 8px 0; font-size: 14px; line-height: 20px; }
+  #dec-screen .dec-row2 button, #dec-screen .dec-shop-cell button {
+    min-height: 56px; border: 3px solid; background: #fff; color: #000;
+    font-size: 14px; font-weight: bold; padding: 0 8px; }
+  #dec-banner img { display: block; width: 100%; }
+  #dec-signedin { padding: 8px 12px; margin: 0; }
+  .fx-team .fx-chip { float: left; }
+  .fx-team > span { margin-right: 8px; }
+
+  /* pastel + dark follow v3 blocks; keep geometry */
+  body.fx-pink #home-screen .fx-btn, body.fx-blue #home-screen .fx-btn,
+  body.fx-mint #home-screen .fx-btn, body.fx-lavender #home-screen .fx-btn,
+  body.fx-peach #home-screen .fx-btn { border-radius: 12px; }
+  body.fx-dark #home-screen .fx-btn { background: #000; color: #fff; }
+  body.fx-dark #home-screen .fx-btn.fx-ink, body.fx-dark #new-group-btn,
+  body.fx-dark #hood-post-btn, body.fx-dark #suggest-post-btn {
+    background: #fff; color: #000; border-color: #fff; }
+  body.fx-dark #messages-btn .fx-count { background: #000; color: #fff; }
+  body.fx-dark .store-card .store-buy, body.fx-dark .sug-vote-row .fx-action {
+    background: #000; color: #fff; }
+  body.fx-dark .sug-vote-row .fx-action.fx-ink { background: #fff; color: #000; }
+  body.fx-dark #dec-advent .fx-door.opened { background: #fff; color: #000;
+    border-color: #fff; }
+  body.fx-dark #group-people button.pick-row.sel,
+  body.fx-dark #chat-sidebar button.cur { background: #fff; color: #000; }
+
+  #dec-box, #dec-banner { margin: 0; }
+  #hood-feed .fx-sub { display: block; }
+  #board-list .board-rank { width: 28px; }
+  body.fx-pink #home-screen .fx-btn { background: #f8dbe5; color: #461c2e; }
+  body.fx-blue #home-screen .fx-btn { background: #dbe8f8; color: #152a45; }
+  body.fx-mint #home-screen .fx-btn { background: #d8f0e3; color: #143628; }
+  body.fx-lavender #home-screen .fx-btn { background: #e7ddf8; color: #2e1f48; }
+  body.fx-peach #home-screen .fx-btn { background: #fbe2d2; color: #48240f; }
+  body.fx-pink #home-screen .fx-btn.fx-ink, body.fx-pink #new-group-btn,
+  body.fx-pink #hood-post-btn, body.fx-pink #suggest-post-btn {
+    background: #793750; color: #fff; border-color: #793750; }
+  body.fx-blue #home-screen .fx-btn.fx-ink, body.fx-blue #new-group-btn,
+  body.fx-blue #hood-post-btn, body.fx-blue #suggest-post-btn {
+    background: #2f4d75; color: #fff; border-color: #2f4d75; }
+  body.fx-mint #home-screen .fx-btn.fx-ink, body.fx-mint #new-group-btn,
+  body.fx-mint #hood-post-btn, body.fx-mint #suggest-post-btn {
+    background: #2a5c47; color: #fff; border-color: #2a5c47; }
+  body.fx-lavender #home-screen .fx-btn.fx-ink, body.fx-lavender #new-group-btn,
+  body.fx-lavender #hood-post-btn, body.fx-lavender #suggest-post-btn {
+    background: #553f7d; color: #fff; border-color: #553f7d; }
+  body.fx-peach #home-screen .fx-btn.fx-ink, body.fx-peach #new-group-btn,
+  body.fx-peach #hood-post-btn, body.fx-peach #suggest-post-btn {
+    background: #7a472a; color: #fff; border-color: #7a472a; }
+  body.fx-dark #settings-screen .fx-mode-btn.fx-sel {
+    background: #fff !important; color: #000 !important; }
+
+
+  /* batch 20 wiring: round-2 fixes. Leftover pre-plate rules with ID
+     selectors were beating the plate classes; these rules win them back.
+     Claude v3 block above stays verbatim. */
+  .fx-page { box-sizing: border-box; }
+  .fx-bar .fx-title { line-height: 27px; }
+  h2.fx-group, .fx-page .fx-group { padding: 8px 12px; margin: 0; }
+
+  /* 1-2. home logo + pinned row as plate */
+  .fx-logo { text-align: center; }
+  .fx-logo img.logo-img { display: block; margin: 0 auto; max-width: 240px;
+    max-height: 100px; width: auto; height: auto; }
+  #pinned-apps.fx-pins { display: table; width: 100%; table-layout: fixed;
+    overflow: visible; clear: both; }
+  #pinned-apps.fx-pins > * { display: table-cell; vertical-align: middle;
+    height: 64px; text-align: center; }
+  #pinned-apps.fx-pins > .fx-mono { width: 76px; text-align: left;
+    font-weight: bold; }
+  #pinned-apps button.pin-cell { float: none; width: 100%; margin: 0;
+    min-height: 64px; padding: 4px 2px; border: none; box-shadow: none;
+    background: transparent; color: inherit; box-sizing: border-box; }
+  #pinned-apps .fx-pin { display: block; width: 32px; height: 32px;
+    margin: 0 auto; border: 1px solid; line-height: 30px; text-align: center;
+    font-size: 16px; box-sizing: border-box; }
+  #pinned-apps .pin-label { display: block; margin-top: 3px; font-size: 11px;
+    line-height: 13px; font-weight: bold; text-transform: capitalize;
+    white-space: normal; word-wrap: break-word; }
+
+  /* 3. games: labels under tile, never clipped by tile border */
+  #games-screen #games-grid .fx-game, #games-screen .tile.fx-game {
+    float: left; width: 33.3333%; margin: 0 0 8px 0; padding: 0 4px;
+    border: none !important; box-shadow: none; min-height: 118px;
+    background: transparent; color: inherit; box-sizing: border-box;
+    text-align: center; vertical-align: top; }
+  #games-screen .fx-tile { display: block; width: 78px; height: 78px;
+    margin: 0 auto 5px; border: 2px solid; line-height: 74px;
+    overflow: hidden; box-sizing: border-box; text-align: center; }
+  #games-screen .fx-tile img { max-width: 72px; max-height: 72px;
+    width: auto; height: auto; vertical-align: middle; }
+  #games-screen .fx-game-label { display: block; font-size: 14px;
+    line-height: 17px; font-weight: bold; white-space: normal;
+    word-wrap: break-word; }
+  #open-games .fx-row { width: 100%; box-sizing: border-box; }
+
+  /* 4. leaderboard: framed, visible, segmented tabs, top-3 black */
+  #board-screen.fx-page { max-width: 504px; margin: 0 auto; }
+  #board-tabs.fx-tabs { margin: 0; border-bottom: 2px solid; overflow: hidden; }
+  #board-screen #board-tabs .board-tab { float: left; width: 25%; margin: 0;
+    height: 56px; min-height: 56px; padding: 0 2px; border: none !important;
+    border-right: 2px solid !important; box-shadow: none;
+    background: transparent !important; color: inherit !important;
+    font-size: 14px; font-weight: bold; line-height: 17px;
+    box-sizing: border-box; }
+  #board-screen #board-tabs .board-tab:last-child { border-right: none !important; }
+  #board-screen #board-tabs .board-tab.on, #board-screen #board-tabs .board-tab.fx-sel {
+    background: #000 !important; color: #fff !important; }
+  body.fx-dark #board-screen #board-tabs .board-tab.on,
+  body.fx-dark #board-screen #board-tabs .board-tab.fx-sel {
+    background: #fff !important; color: #000 !important; }
+  body.fx-pink #board-screen #board-tabs .board-tab.fx-sel { background: #793750 !important; }
+  body.fx-blue #board-screen #board-tabs .board-tab.fx-sel { background: #2f4d75 !important; }
+  body.fx-mint #board-screen #board-tabs .board-tab.fx-sel { background: #2a5c47 !important; }
+  body.fx-lavender #board-screen #board-tabs .board-tab.fx-sel { background: #553f7d !important; }
+  body.fx-peach #board-screen #board-tabs .board-tab.fx-sel { background: #7a472a !important; }
+  #board-list .board-row.fx-rankrow { display: table; width: 100%;
+    height: 56px; min-height: 56px; margin: 0; padding: 0 12px;
+    border: none; border-bottom: 2px solid; background: transparent;
+    color: inherit; box-sizing: border-box; font-size: 14px; }
+  #board-list .board-row.fx-rankrow > * { display: table-cell;
+    vertical-align: middle; }
+  #board-list .board-rank.fx-count { width: 28px; min-width: 28px;
+    height: 28px; padding: 0; background: #000; color: #fff;
+    font-family: monospace, monospace; font-size: 12px; font-weight: bold;
+    line-height: 28px; text-align: center; }
+  #board-list .board-name { padding-left: 12px; font-weight: bold;
+    word-wrap: break-word; }
+  #board-list .board-xp.fx-score { text-align: right; white-space: nowrap;
+    font-weight: bold; padding-left: 8px; }
+  #board-list .board-row.rank1, #board-list .board-row.rank2,
+  #board-list .board-row.rank3 { background: #000 !important;
+    color: #fff !important; border-bottom: 2px solid #000; }
+  #board-list .board-row.rank1 .board-rank, #board-list .board-row.rank2 .board-rank,
+  #board-list .board-row.rank3 .board-rank { background: #fff; color: #000;
+    border: 1px solid #fff; line-height: 26px; }
+  #board-list .board-row.me { outline: 2px solid; outline-offset: -2px; }
+  body.fx-dark #board-list .board-row.rank1, body.fx-dark #board-list .board-row.rank2,
+  body.fx-dark #board-list .board-row.rank3 { background: #fff !important;
+    color: #000 !important; border-bottom-color: #fff; }
+  body.fx-dark #board-list .board-row.rank1 .board-rank,
+  body.fx-dark #board-list .board-row.rank2 .board-rank,
+  body.fx-dark #board-list .board-row.rank3 .board-rank {
+    background: #000; color: #fff; border-color: #000; }
+  body.fx-dark #board-list .board-rank.fx-count { background: #fff; color: #000; }
+  #board-list > p { padding: 12px; margin: 0; }
+
+  /* 5. store: 2-across full frame, white Buy, level baselines */
+  #store-items.fx-store { overflow: hidden; margin: 0; }
+  #store-items > .store-card { float: left; width: 50%; margin: 0;
+    padding: 8px; min-height: 224px; border: none;
+    border-bottom: 2px solid; box-shadow: none; box-sizing: border-box;
+    text-align: center; }
+  #store-items > .store-card.store-card-l { clear: left;
+    border-right: 2px solid; }
+  #store-items > p, #store-items > div:not(.store-card) { clear: both;
+    float: none; width: auto; padding: 8px 12px; margin: 0;
+    box-sizing: border-box; }
+  .store-card .store-card-ico { display: block; height: 27px; margin: 0 0 4px; }
+  .store-card .store-card-name { height: 24px; margin: 0 0 4px; font-size: 16px;
+    line-height: 24px; font-weight: bold; overflow: hidden;
+    white-space: nowrap; text-overflow: ellipsis; }
+  .store-card .store-card-price { height: 20px; margin: 0 0 4px;
+    font-size: 14px; line-height: 20px; }
+  .store-card .store-card-desc { height: 40px; margin: 0 0 8px;
+    font-size: 14px; line-height: 20px; overflow: hidden; }
+  #store-screen .store-card button.store-buy { display: block; width: 100%;
+    min-height: 56px; margin: 0; padding: 0 8px; border: 3px solid #000 !important;
+    background: #fff !important; color: #000 !important; font-size: 14px;
+    font-weight: bold; box-shadow: none; box-sizing: border-box; }
+  #store-screen .store-card button.store-buy:disabled { background: #fff !important;
+    color: #000 !important; opacity: 0.55; }
+  body.fx-dark #store-screen .store-card button.store-buy {
+    background: #000 !important; color: #fff !important;
+    border-color: #fff !important; }
+
+  /* 6. neighborhood: icon cell clear of text, ruled rows */
+  #hood-feed .fx-post.fx-house { position: relative; min-height: 56px;
+    margin: 0; padding: 8px 48px 8px 56px; border: none;
+    border-bottom: 2px solid; box-shadow: none; background: transparent;
+    color: inherit; box-sizing: border-box; }
+  #hood-feed .fx-house > .fx-box { position: absolute; left: 12px; top: 12px;
+    width: 32px; height: 32px; margin: 0; border: 1px solid;
+    line-height: 30px; text-align: center; box-sizing: border-box; }
+  #hood-feed .fx-post > strong { display: block; line-height: 20px; }
+  #hood-feed .fx-post > .fx-sub { display: block; line-height: 20px; }
+  #hood-feed .fx-count { right: 12px; top: 14px; }
+
+  /* 7. overflows: settings, profile inputs, suggestions, search, labels */
+  #settings-screen .fx-setting.section-head { display: block;
+    width: calc(100% - 24px); max-width: calc(100% - 24px); height: 56px;
+    margin: 0 12px; padding: 0 12px; border: none; border-bottom: 2px solid;
+    background: transparent; color: inherit; text-align: left;
+    line-height: 54px; box-sizing: border-box; overflow: hidden; }
+  #settings-screen .fx-pill { float: right; min-width: 48px; max-width: 40%;
+    margin: 13px 0 0 8px; box-sizing: border-box; }
+  #settings-screen .section-body { margin: 0 12px; padding: 12px 0;
+    box-sizing: border-box; overflow: hidden; }
+  #settings-screen .section-body input, #settings-screen .section-body button {
+    max-width: 100%; box-sizing: border-box; }
+  #profile-screen input, #profile-screen textarea, #profile-screen label {
+    display: block; width: calc(100% - 24px); max-width: calc(100% - 24px);
+    margin-left: 12px; margin-right: 12px; box-sizing: border-box; }
+  #profile-screen textarea { min-height: 72px; padding: 8px; }
+  #profile-screen > button:not(.fx-backbar) { width: calc(100% - 24px);
+    margin-left: 12px; margin-right: 12px; box-sizing: border-box; }
+  #suggest-screen .fx-tabs { margin: 0 12px; border: 2px solid;
+    box-sizing: border-box; overflow: hidden; }
+  #suggest-screen .fx-pad .fx-tabs { margin: 0; }
+  #suggest-screen .fx-tab { box-sizing: border-box; }
+  .fx-search { display: table; width: 100%; height: 56px; padding: 0 8px;
+    border: 3px solid; box-sizing: border-box; background: transparent; }
+  .fx-search > span { display: table-cell; width: 25px;
+    vertical-align: middle; text-align: center; }
+  .fx-search input { display: table-cell; width: 100%; height: 50px;
+    margin: 0; padding: 0 4px; border: none !important; outline: none;
+    background: transparent; color: inherit; box-sizing: border-box;
+    box-shadow: none !important; }
+  #join-screen #private-input, #join-screen #join-private-btn {
+    width: calc(100% - 24px); margin-left: 12px; margin-right: 12px;
+    box-sizing: border-box; }
+
+  /* 7b. chat: sidebar overlays, composer never overflows, menu/title */
+  #chat-screen { height: calc(100vh - 32px); height: calc(100dvh - 32px);
+    box-sizing: border-box; overflow: hidden; }
+  #chat-main { width: 100%; min-width: 0; box-sizing: border-box; }
+  @media (max-width: 899px) {
+    #chat-screen.side #chat-sidebar { position: absolute; left: 0; top: 58px;
+      bottom: 0; z-index: 30; width: 250px; max-width: 82%;
+      max-height: none; margin: 0; box-sizing: border-box;
+      overflow-y: auto; }
+  }
+  .fx-chathead { box-sizing: border-box; }
+  #chat-title { display: block; height: 56px; margin: 0; padding: 0 4px;
+    line-height: 56px; text-align: center; vertical-align: middle;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dm-menu-btn.fx-r { color: inherit; background: transparent; z-index: 2;
+    font-size: 22px; font-weight: bold; line-height: 54px; }
+  #chat-bar.fx-composer { display: table; width: 100%; table-layout: fixed;
+    padding: 8px; border-top: 2px solid; box-sizing: border-box; }
+  #chat-bar.fx-composer > * { display: table-cell; vertical-align: middle;
+    min-width: 0; }
+  #chat-bar .fx-start { width: 50px; padding-right: 6px; }
+  #chat-bar .fx-end { width: 82px; padding-left: 6px; white-space: nowrap; }
+  #msg-input { width: 100%; min-width: 0; box-sizing: border-box; }
+  #send-btn { width: 76px; min-height: 56px; margin: 0; padding: 0 8px;
+    white-space: nowrap; box-sizing: border-box; }
+
+  /* 8. room list rows */
+  #starred-rooms .fx-row, #public-rooms .fx-row { width: 100%; margin: 0;
+    padding: 8px 48px 8px 12px; border: none; border-bottom: 2px solid;
+    background: transparent; color: inherit; text-align: left;
+    box-sizing: border-box; }
+  .fx-row .row-name, .fx-row .fx-name { display: block; font-weight: bold;
+    line-height: 20px; }
+  .fx-row .row-sub:empty { display: none; }
+
+  /* 9. december: compact team images, stats wrap cleanly */
+  #dec-screen .team-logo, #dec-board-list img.dec-board-team {
+    width: 56px; height: 56px; max-width: 56px; max-height: 56px;
+    vertical-align: middle; margin: 2px 6px 2px 2px; }
+  #dec-board-list .dec-row { padding: 8px 12px; border-bottom: 2px solid;
+    line-height: 20px; box-sizing: border-box; }
+  #dec-statusbar.fx-team { height: auto; min-height: 56px; padding: 10px 12px;
+    line-height: 24px; box-sizing: border-box; overflow: hidden; }
+  #dec-statusbar > span { margin-right: 10px; }
+  #dec-countdown, #dec-team-line, #dec-parts-line { display: inline-block;
+    margin-top: 4px; }
+
+  /* 10. profile stats + badges, no dead gap */
+  #profile-screen .profile-stats { margin: 8px 8px 0; }
+  #profile-screen .profile-stats .fx-stat { display: block; width: 100%;
+    min-height: 64px; margin: 0; padding: 8px 4px; border: 2px solid;
+    background: transparent; color: inherit; text-align: center;
+    box-sizing: border-box; }
+  #profile-screen .profile-stats .fx-stat b { display: block;
+    font-size: 18px; line-height: 22px; }
+  #profile-screen .profile-stats .fx-stat span { display: block;
+    font-size: 14px; line-height: 20px; }
+  #my-badges, #pp-badges { margin: 8px 12px; padding: 8px;
+    border: 2px solid; box-sizing: border-box; line-height: 32px; }
+  #my-badges img, #pp-badges img { width: 28px; height: 28px;
+    vertical-align: middle; }
+  #profile-screen > h2, #profile-screen > p { margin: 8px 12px; }
+
+  /* 11. verified badges black, not blue */
+  .founder-check { filter: none; }
+  .verified-star { filter: grayscale(1) contrast(1.5); }
+  body.fx-dark .founder-check { filter: invert(1); }
+  body.fx-dark .verified-star { filter: grayscale(1) contrast(1.2) brightness(1.35); }
 
 
 /* ===== BASE (replaces Tailwind preflight, scoped to the event) ===== */
