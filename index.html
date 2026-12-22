@@ -209,6 +209,33 @@
 #pinterest-screen.hidden { display: none; }
 #pinterest-screen.pin-full { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 9999; background: #ffffff; height: 100vh; height: 100dvh; padding: 8px; overflow: auto; box-sizing: border-box; }
 #pinterest-screen.pin-full .pin-hide-full { display: none !important; }
+</style>
+<style id="pinapp-css">
+/* pinterest app v1 -- cohesive with january janfx buttons */
+#pinterest-screen{background:#f8f6ee;color:#191a17}
+#pinterest-screen h1{font-family:Georgia,'Times New Roman',serif;text-transform:lowercase;margin:4px 0 8px}
+#pin-scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 16px}
+#pinterest-screen .pin-btn{display:inline-block;min-height:48px;padding:10px 14px;border:2px solid #191a17 !important;border-radius:8px !important;background:#191a17 !important;color:#fff !important;font:700 15px Arial,Helvetica,sans-serif !important;box-shadow:2px 2px 0 #191a17;cursor:pointer;box-sizing:border-box;width:auto}
+#pinterest-screen .pin-btn2{background:#fff !important;color:#191a17 !important}
+#pinterest-screen .pin-btn:disabled{background:#eeeae0 !important;color:#191a17 !important}
+#pinterest-screen .pin-row{overflow:hidden;margin:6px 0}
+#pinterest-screen .pin-row .pin-btn{margin:0 6px 6px 0}
+#pinterest-screen .pin-tab-on{background:#191a17 !important;color:#fff !important}
+#pinterest-screen .pin-note{font-size:14px;line-height:1.45;margin:8px 0}
+#pinterest-screen .pin-panel{border:2px solid #191a17;border-radius:8px;background:#fff;box-shadow:2px 2px 0 #191a17;padding:14px;margin:10px 0}
+#pinterest-screen .pin-input{display:block;width:100%;min-height:48px;padding:10px 12px;border:2px solid #191a17;border-radius:8px;background:#fff;color:#191a17;font:15px Arial,Helvetica,sans-serif;box-sizing:border-box;margin:0 0 8px}
+#pinterest-screen .pin-grid{overflow:hidden;margin:6px -4px}
+#pinterest-screen .pin-card{float:left;width:50%;padding:4px;box-sizing:border-box}
+#pinterest-screen .pin-card-in{border:2px solid #191a17;border-radius:8px;background:#fff;box-shadow:2px 2px 0 #191a17;overflow:hidden;cursor:pointer}
+#pinterest-screen .pin-card img{display:block;width:100%;min-height:90px;background:#eeeae0}
+#pinterest-screen .pin-card-t{font:700 13px Arial,Helvetica,sans-serif;padding:7px 9px;line-height:1.3;word-wrap:break-word}
+#pinterest-screen .pin-card-s{font:12px Arial,Helvetica,sans-serif;padding:0 9px 8px;color:#4e5a61}
+#pinterest-screen .pin-detail-img{display:block;width:100%;border:2px solid #191a17;border-radius:8px;background:#eeeae0}
+#pinterest-screen .pin-detail-t{font-family:Georgia,'Times New Roman',serif;font-size:22px;margin:10px 0 4px;line-height:1.25}
+#pinterest-screen #pin-app-msg{font-weight:bold;font-size:14px;margin:6px 0}
+#pinterest-screen .pin-hidden{display:none !important}
+</style>
+<style>
 
   /* CHAT FULL SCREEN: hide all chrome (title, nav buttons, sidebar, pins,
      online panel, bottom nav) so the message list fills the whole screen.
@@ -4639,13 +4666,70 @@ body.jan-frame-on{background:#e7e2d6 !important}
 <!-- PINTEREST -->
 <div id="pinterest-screen" class="hidden">
   <h1 class="pin-hide-full">pinterest</h1>
-  <div style="display:flex;gap:8px;margin-bottom:8px"><button id="pin-open-btn" class="mini secondary">open on pinterest</button><button id="pin-full-btn" class="mini secondary">full screen</button><button id="pinterest-back-btn" class="mini secondary">back</button></div>
-  <p class="pin-hide-full"><button class="mini secondary game-help-btn" data-help="paste any pinterest board or profile link below to load it here — or just type a username and the link fills itself in. 'open on pinterest' opens the full site at the board you're looking at, logged in as you, so you can browse all of pinterest. pinterest itself blocks embedding the whole site, so boards and profiles load one at a time here. use the zoom buttons to see pins up close, or the full screen button to fill the screen.">how this works</button></p>
-  <div class="pin-hide-full" style="display:flex;gap:8px;margin-bottom:8px"><input id="pin-url-input" type="text" placeholder="paste a pinterest link..." style="flex:1 1 auto;min-width:0;"><button id="pin-load-btn" style="width:auto;white-space:nowrap;">show it</button></div>
-  <div class="pin-hide-full" style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><label for="pin-user-input" style="margin:0;white-space:nowrap;">username:</label><input id="pin-user-input" type="text" placeholder="pinterest username..." style="flex:1 1 auto;min-width:0;"></div>
-  <div class="pin-hide-full" style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><button id="pin-zoom-out-btn" class="mini secondary">zoom out</button><button id="pin-zoom-in-btn" class="mini secondary">zoom in</button><button id="pin-zoom-reset-btn" class="mini secondary">reset zoom</button><span id="pin-zoom-label" style="font-size:15px;"></span></div>
-  <p id="pin-msg" class="pin-hide-full" class="fx-sm"></p>
-  <div id="pin-widget-box"></div>
+  <div class="pin-hide-full pin-row"><button id="pinterest-back-btn" class="pin-btn pin-btn2">&larr; back</button><button id="pin-open-btn" class="pin-btn pin-btn2">open on pinterest</button><button id="pin-full-btn" class="pin-btn pin-btn2">full screen</button></div>
+  <div id="pin-scroll">
+  <p id="pin-app-msg"></p>
+
+  <div id="pin-connect-view">
+    <div class="pin-panel">
+      <p class="pin-note"><b>your pinterest, inside readium.</b> connect your account to browse your saved pins, your boards, and search — right here on your kindle.</p>
+      <p class="pin-note">heads up: pinterest's login page does not load in the kindle browser, so tap connect on your <b>phone or computer</b> first, sign in there, then come back here on your kindle.</p>
+      <button id="pin-connect-btn" class="pin-btn">connect pinterest</button>
+      <p class="pin-note" id="pin-connect-status"></p>
+    </div>
+  </div>
+
+  <div id="pin-main-view" class="pin-hidden">
+    <p class="pin-note" id="pin-profile-line"></p>
+    <div class="pin-row">
+      <button id="pin-tab-saved" class="pin-btn pin-tab-on">saved pins</button><button id="pin-tab-boards" class="pin-btn pin-btn2">my boards</button><button id="pin-disconnect-btn" class="pin-btn pin-btn2">disconnect</button>
+    </div>
+
+    <div id="pin-pane-saved">
+      <input id="pin-search-input" class="pin-input" type="text" placeholder="search pinterest...">
+      <div class="pin-row"><button id="pin-search-btn" class="pin-btn">search</button><button id="pin-search-clear" class="pin-btn pin-btn2 pin-hidden">back to saved</button></div>
+      <p class="pin-note" id="pin-saved-label">your saved pins</p>
+      <div id="pin-grid" class="pin-grid"></div>
+      <button id="pin-more-btn" class="pin-btn pin-btn2 pin-hidden">load more</button>
+    </div>
+
+    <div id="pin-pane-boards" class="pin-hidden">
+      <div id="pin-boards-list">
+        <p class="pin-note">your boards</p>
+        <div id="pin-boards" class="pin-grid"></div>
+      </div>
+      <div id="pin-board-pins" class="pin-hidden">
+        <div class="pin-row"><button id="pin-board-back" class="pin-btn pin-btn2">&larr; all boards</button></div>
+        <p class="pin-note" id="pin-board-title"></p>
+        <div id="pin-board-grid" class="pin-grid"></div>
+        <button id="pin-board-more-btn" class="pin-btn pin-btn2 pin-hidden">load more</button>
+      </div>
+    </div>
+
+    <div id="pin-pane-detail" class="pin-hidden">
+      <div class="pin-row"><button id="pin-detail-back" class="pin-btn pin-btn2">&larr; back to pins</button></div>
+      <img id="pin-detail-img" class="pin-detail-img" alt="">
+      <p class="pin-detail-t" id="pin-detail-title"></p>
+      <p class="pin-note" id="pin-detail-desc"></p>
+      <div class="pin-row"><button id="pin-detail-source" class="pin-btn">open source</button><button id="pin-detail-open" class="pin-btn pin-btn2">open on pinterest</button></div>
+    </div>
+  </div>
+
+  <div class="pin-panel">
+    <p class="pin-note"><b>no account handy?</b> paste a public board or profile link and look at it here instead.</p>
+    <button id="pin-fallback-toggle" class="pin-btn pin-btn2">paste a board link</button>
+    <div id="pin-fallback" class="pin-hidden">
+      <p><button class="mini secondary game-help-btn" data-help="paste any pinterest board or profile link below to load it here — or just type a username and the link fills itself in. 'open on pinterest' opens the full site at the board you're looking at, logged in as you. pinterest itself blocks embedding the whole site, so boards and profiles load one at a time here. use the zoom buttons to see pins up close.">how this works</button></p>
+      <input id="pin-url-input" class="pin-input" type="text" placeholder="paste a pinterest link...">
+      <div class="pin-row"><button id="pin-load-btn" class="pin-btn">show it</button></div>
+      <label for="pin-user-input">username:</label>
+      <input id="pin-user-input" class="pin-input" type="text" placeholder="pinterest username...">
+      <div class="pin-row"><button id="pin-zoom-out-btn" class="pin-btn pin-btn2">zoom out</button><button id="pin-zoom-in-btn" class="pin-btn pin-btn2">zoom in</button><button id="pin-zoom-reset-btn" class="pin-btn pin-btn2">reset zoom</button><span id="pin-zoom-label" style="font-size:15px;"></span></div>
+      <p id="pin-msg"></p>
+      <div id="pin-widget-box"></div>
+    </div>
+  </div>
+  </div>
 </div>
 
 <!-- FLIPBOOK -->
@@ -13150,13 +13234,9 @@ function lhWbInit() {
   }
   function enterPinterest() {
     showScreen("pinterest-screen");
-    var last = "";
-    try { last = localStorage.getItem("pinterest_last_url") || ""; } catch (e) {}
-    var inp = document.getElementById("pin-url-input");
-    if (inp) { inp.value = last; }
-    pinShowUrl(last || "https://www.pinterest.com/pinterest/", false);
     var pfb = document.getElementById("pin-full-btn");
     if (pfb) { pfb.textContent = "full screen"; }
+    pinAppEnter();
   }
   document.getElementById("apps-pinterest-btn").onclick = function () { enterPinterest(); };
   document.getElementById("pin-load-btn").onclick = function () {
@@ -13203,7 +13283,7 @@ function lhWbInit() {
     if (btn) { btn.textContent = on ? "exit full screen" : "full screen"; }
     if (on) {
       try { if (scr.requestFullscreen) { scr.requestFullscreen(); } } catch (e) {}
-      pinShowUrl(pinCurrentUrl, false);
+      if (document.getElementById("pin-fallback").className.indexOf("pin-hidden") === -1) { pinShowUrl(pinCurrentUrl, false); }
     }
   };
   try {
@@ -13218,6 +13298,430 @@ function lhWbInit() {
     });
   } catch (e9) {}
   document.getElementById("pinterest-back-btn").onclick = function () { showScreen("apps-screen"); };
+
+/* ---------- pinterest app v1 (read-only, own Pinterest app + worker) ----------
+   Fill these two in when Pinterest trial access is approved and the
+   Cloudflare worker is deployed (pinterest-setup-steps.md). Empty =
+   'connecting soon' + widget fallback only. NEVER put the app secret
+   here -- it lives only in the worker.
+   Token is device-local (per readium uid) for now; cross-device sync
+   needs a private RTDB node + Mia-approved rules edits, not done yet. */
+  var PIN_CLIENT_ID = "";
+  var PIN_WORKER = "";
+  var PIN_SCOPES = "pins:read boards:read user_accounts:read";
+  var pinState = { mode: "saved", query: "", bookmark: "", boardId: "", boardBookmark: "",
+                   savedLoaded: false, boardsLoaded: false, detailFrom: "saved", busy: false };
+  function pinConfigured() { return !!(PIN_CLIENT_ID && PIN_WORKER); }
+  function pinEl(id) { return document.getElementById(id); }
+  function pinMsg(t) { var m = pinEl("pin-app-msg"); if (m) { m.textContent = t || ""; } }
+  function pinSafeUrl(u) {
+    u = String(u || "");
+    return /^https:\/\//i.test(u) ? u : "";
+  }
+  function pinTokenKey() { var u = myUid(); return u ? ("pin_token_" + u) : ""; }
+  function pinLoadToken() {
+    var k = pinTokenKey(); if (!k) { return null; }
+    try { var t = JSON.parse(localStorage.getItem(k) || "null"); return (t && t.access) ? t : null; }
+    catch (e) { return null; }
+  }
+  function pinSaveToken(t) {
+    var k = pinTokenKey(); if (!k) { return; }
+    try { localStorage.setItem(k, JSON.stringify(t)); } catch (e) {}
+  }
+  function pinClearToken() {
+    var k = pinTokenKey(); if (!k) { return; }
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
+  function pinTokenFromResponse(j) {
+    if (!j || !j.access_token) { return null; }
+    var now = Date.now();
+    return { access: j.access_token,
+             refresh: j.refresh_token || "",
+             exp: now + ((j.expires_in || 2592000) * 1000),
+             refreshExp: now + ((j.refresh_token_expires_in || 31536000) * 1000) };
+  }
+  function pinXhr(method, url, headers, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, url, true);
+    for (var h in headers) { if (headers.hasOwnProperty(h)) { x.setRequestHeader(h, headers[h]); } }
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) { return; }
+      var j = null;
+      try { j = JSON.parse(x.responseText || "null"); } catch (e) {}
+      cb(x.status, j);
+    };
+    x.onerror = function () { cb(0, null); };
+    x.send(body || null);
+  }
+  function pinForm(obj) {
+    var parts = [];
+    for (var k in obj) { if (obj.hasOwnProperty(k)) { parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(obj[k])); } }
+    return parts.join("&");
+  }
+  function pinRefresh(cb) {
+    var t = pinLoadToken();
+    if (!t || !t.refresh) { cb(false); return; }
+    pinXhr("POST", PIN_WORKER + "/refresh",
+      { "Content-Type": "application/x-www-form-urlencoded" },
+      pinForm({ grant_type: "refresh_token", refresh_token: t.refresh }),
+      function (status, j) {
+        var nt = pinTokenFromResponse(j);
+        if (status >= 200 && status < 300 && nt) {
+          if (!nt.refresh) { nt.refresh = t.refresh; nt.refreshExp = t.refreshExp; }
+          pinSaveToken(nt); cb(true); return;
+        }
+        if (status === 400 || status === 401) { pinClearToken(); }
+        cb(false);
+      });
+  }
+  function pinEnsureToken(cb) {
+    var t = pinLoadToken();
+    if (!t) { cb(false); return; }
+    if (t.exp > Date.now() + 60000) { cb(true); return; }
+    pinRefresh(cb);
+  }
+  function pinApi(path, cb, attempt, retriedAuth) {
+    attempt = attempt || 0;
+    pinEnsureToken(function (ok) {
+      if (!ok) { cb(401, null); return; }
+      var t = pinLoadToken();
+      pinXhr("GET", PIN_WORKER + "/api" + path,
+        { "Authorization": "Bearer " + t.access }, null,
+        function (status, j) {
+          if (status === 401 && !retriedAuth) {
+            pinRefresh(function (rok) {
+              if (rok) { pinApi(path, cb, attempt, true); } else { cb(401, null); }
+            });
+            return;
+          }
+          if ((status === 0 || status >= 500) && attempt < 2) {
+            setTimeout(function () { pinApi(path, cb, attempt + 1, retriedAuth); }, 800 * (attempt + 1));
+            return;
+          }
+          cb(status, j);
+        });
+    });
+  }
+  function pinShow(view) {
+    pinEl("pin-connect-view").className = (view === "connect") ? "" : "pin-hidden";
+    pinEl("pin-main-view").className = (view === "main") ? "" : "pin-hidden";
+  }
+  function pinPane(name) {
+    pinEl("pin-pane-saved").className = (name === "saved") ? "" : "pin-hidden";
+    pinEl("pin-pane-boards").className = (name === "boards") ? "" : "pin-hidden";
+    pinEl("pin-pane-detail").className = (name === "detail") ? "" : "pin-hidden";
+    pinEl("pin-tab-saved").className = "pin-btn" + (name === "saved" ? " pin-tab-on" : " pin-btn2");
+    pinEl("pin-tab-boards").className = "pin-btn" + (name === "boards" ? " pin-tab-on" : " pin-btn2");
+    var sc = pinEl("pin-scroll"); if (sc) { sc.scrollTop = 0; }
+  }
+  function pinLazy(root) {
+    var imgs = root.getElementsByTagName("img");
+    var i, img;
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (entries) {
+        for (var n = 0; n < entries.length; n++) {
+          if (entries[n].isIntersecting) {
+            var el = entries[n].target;
+            if (el.getAttribute("data-src")) { el.src = el.getAttribute("data-src"); el.removeAttribute("data-src"); }
+            io.unobserve(el);
+          }
+        }
+      });
+      for (i = 0; i < imgs.length; i++) { if (imgs[i].getAttribute("data-src")) { io.observe(imgs[i]); } }
+    } else {
+      for (i = 0; i < imgs.length; i++) {
+        img = imgs[i];
+        if (img.getAttribute("data-src")) { img.src = img.getAttribute("data-src"); img.removeAttribute("data-src"); }
+      }
+    }
+  }
+  function pinImageUrl(pin, big) {
+    try {
+      var imgs = pin.media.images;
+      var order = big ? ["1200x", "600x", "400x", "150x"] : ["400x", "600x", "150x", "1200x"];
+      for (var i = 0; i < order.length; i++) {
+        if (imgs[order[i]] && imgs[order[i]].url) { return pinSafeUrl(imgs[order[i]].url); }
+      }
+    } catch (e) {}
+    return "";
+  }
+  function pinCard(pin, from) {
+    var wrap = document.createElement("div"); wrap.className = "pin-card";
+    var card = document.createElement("div"); card.className = "pin-card-in";
+    var img = document.createElement("img"); img.alt = "";
+    var src = pinImageUrl(pin, false);
+    if (src) { img.setAttribute("data-src", src); }
+    card.appendChild(img);
+    var t = document.createElement("div"); t.className = "pin-card-t";
+    t.textContent = pin.title || pin.description || "pin";
+    card.appendChild(t);
+    card.onclick = function () { pinDetail(pin, from); };
+    wrap.appendChild(card);
+    return wrap;
+  }
+  function pinRenderPins(gridId, items, append, from) {
+    var grid = pinEl(gridId);
+    if (!append) { grid.innerHTML = ""; }
+    if (!items || !items.length) {
+      if (!append) {
+        var p = document.createElement("p"); p.className = "pin-note";
+        p.textContent = "no pins here yet.";
+        grid.appendChild(p);
+      }
+      return;
+    }
+    for (var i = 0; i < items.length; i++) { grid.appendChild(pinCard(items[i], from)); }
+    pinLazy(grid);
+  }
+  function pinLoadSaved(append) {
+    if (pinState.busy) { return; }
+    pinState.busy = true;
+    pinMsg(append ? "loading more..." : "loading your pins...");
+    var path;
+    if (pinState.mode === "search") {
+      path = "/search/pins?query=" + encodeURIComponent(pinState.query) + "&page_size=20";
+    } else {
+      path = "/pins?page_size=20";
+    }
+    if (append && pinState.bookmark) { path += "&bookmark=" + encodeURIComponent(pinState.bookmark); }
+    pinApi(path, function (status, j) {
+      pinState.busy = false;
+      if (status === 401) { pinMsg("pinterest connection expired — connect again."); pinShow("connect"); return; }
+      if (status < 200 || status >= 300 || !j) { pinMsg("could not load pins — try again in a bit."); return; }
+      pinMsg("");
+      pinState.savedLoaded = true;
+      pinState.bookmark = j.bookmark || "";
+      pinRenderPins("pin-grid", j.items, append, "saved");
+      pinEl("pin-more-btn").className = pinState.bookmark ? "pin-btn pin-btn2" : "pin-btn pin-btn2 pin-hidden";
+    });
+  }
+  function pinLoadBoards() {
+    if (pinState.busy) { return; }
+    pinState.busy = true;
+    pinMsg("loading your boards...");
+    pinApi("/boards?page_size=50", function (status, j) {
+      pinState.busy = false;
+      if (status === 401) { pinMsg("pinterest connection expired — connect again."); pinShow("connect"); return; }
+      if (status < 200 || status >= 300 || !j) { pinMsg("could not load boards — try again in a bit."); return; }
+      pinMsg("");
+      pinState.boardsLoaded = true;
+      var grid = pinEl("pin-boards");
+      grid.innerHTML = "";
+      var items = j.items || [];
+      if (!items.length) {
+        var p = document.createElement("p"); p.className = "pin-note";
+        p.textContent = "no boards yet.";
+        grid.appendChild(p);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        (function (board) {
+          var wrap = document.createElement("div"); wrap.className = "pin-card";
+          var card = document.createElement("div"); card.className = "pin-card-in";
+          var img = document.createElement("img"); img.alt = "";
+          var thumb = "";
+          try { thumb = pinSafeUrl(board.media.pin_thumbnail_urls[0]); } catch (e) {}
+          if (thumb) { img.setAttribute("data-src", thumb); }
+          card.appendChild(img);
+          var t = document.createElement("div"); t.className = "pin-card-t";
+          t.textContent = board.name || "board";
+          card.appendChild(t);
+          var s = document.createElement("div"); s.className = "pin-card-s";
+          s.textContent = ((board.pin_count != null) ? (board.pin_count + " pins") : "") +
+            ((board.privacy && board.privacy !== "PUBLIC") ? " · private" : "");
+          card.appendChild(s);
+          card.onclick = function () { pinOpenBoard(board); };
+          wrap.appendChild(card);
+          grid.appendChild(wrap);
+        })(items[i]);
+      }
+      pinLazy(grid);
+    });
+  }
+  function pinOpenBoard(board) {
+    pinState.boardId = board.id;
+    pinState.boardBookmark = "";
+    pinEl("pin-board-title").textContent = board.name || "board";
+    pinEl("pin-boards-list").className = "pin-hidden";
+    pinEl("pin-board-pins").className = "";
+    pinLoadBoardPins(false);
+  }
+  function pinLoadBoardPins(append) {
+    if (pinState.busy || !pinState.boardId) { return; }
+    pinState.busy = true;
+    pinMsg("loading board pins...");
+    var path = "/boards/" + encodeURIComponent(pinState.boardId) + "/pins?page_size=25";
+    if (append && pinState.boardBookmark) { path += "&bookmark=" + encodeURIComponent(pinState.boardBookmark); }
+    pinApi(path, function (status, j) {
+      pinState.busy = false;
+      if (status === 401) { pinMsg("pinterest connection expired — connect again."); pinShow("connect"); return; }
+      if (status < 200 || status >= 300 || !j) { pinMsg("could not load this board — try again in a bit."); return; }
+      pinMsg("");
+      pinState.boardBookmark = j.bookmark || "";
+      pinRenderPins("pin-board-grid", j.items, append, "boards");
+      pinEl("pin-board-more-btn").className = pinState.boardBookmark ? "pin-btn pin-btn2" : "pin-btn pin-btn2 pin-hidden";
+    });
+  }
+  function pinLoadProfile() {
+    pinApi("/user_account", function (status, j) {
+      if (status >= 200 && status < 300 && j && j.username) {
+        pinEl("pin-profile-line").textContent = "connected as @" + j.username;
+      }
+    });
+  }
+  function pinDetail(pin, from) {
+    pinState.detailFrom = from || "saved";
+    var img = pinEl("pin-detail-img");
+    var src = pinImageUrl(pin, true);
+    img.src = src || "";
+    img.alt = pin.title || "";
+    pinEl("pin-detail-title").textContent = pin.title || "pin";
+    pinEl("pin-detail-desc").textContent = pin.description || "";
+    var link = pinSafeUrl(pin.link);
+    var srcBtn = pinEl("pin-detail-source");
+    srcBtn.className = link ? "pin-btn" : "pin-btn pin-hidden";
+    srcBtn.onclick = function () { if (link) { window.open(link, "_blank"); } };
+    pinEl("pin-detail-open").onclick = function () {
+      window.open("https://www.pinterest.com/pin/" + encodeURIComponent(pin.id || "") + "/", "_blank");
+    };
+    pinPane("detail");
+  }
+  function pinRedirectUri() { return location.origin + location.pathname; }
+  function pinConnect() {
+    if (!pinConfigured()) {
+      pinEl("pin-connect-status").textContent = "pinterest connecting soon — waiting on pinterest approval. the board link box below still works!";
+      return;
+    }
+    if (!myUid()) {
+      pinEl("pin-connect-status").textContent = "sign in to readium first, then connect pinterest.";
+      return;
+    }
+    var state = "";
+    try {
+      var buf = new Uint8Array(16);
+      (window.crypto || window.msCrypto).getRandomValues(buf);
+      for (var i = 0; i < buf.length; i++) { state += ("0" + buf[i].toString(16)).slice(-2); }
+    } catch (e) { state = String(Date.now()) + String(Math.random()).slice(2); }
+    try { sessionStorage.setItem("pin_oauth_state", state); } catch (e2) {}
+    try { localStorage.setItem("pin_oauth_state", state); } catch (e3) {}
+    location.href = "https://www.pinterest.com/oauth/?client_id=" + encodeURIComponent(PIN_CLIENT_ID) +
+      "&redirect_uri=" + encodeURIComponent(pinRedirectUri()) +
+      "&response_type=code&scope=" + encodeURIComponent(PIN_SCOPES) +
+      "&state=" + encodeURIComponent(state);
+  }
+  function pinExchange(code, redirectUri, tries) {
+    if (!myUid()) {
+      if ((tries || 0) < 30) {
+        setTimeout(function () { pinExchange(code, redirectUri, (tries || 0) + 1); }, 1000);
+      }
+      return;
+    }
+    pinXhr("POST", PIN_WORKER + "/oauth",
+      { "Content-Type": "application/x-www-form-urlencoded" },
+      pinForm({ grant_type: "authorization_code", code: code, redirect_uri: redirectUri }),
+      function (status, j) {
+        try { sessionStorage.removeItem("pin_oauth_code"); } catch (e) {}
+        var t = pinTokenFromResponse(j);
+        if (status >= 200 && status < 300 && t) {
+          pinSaveToken(t);
+          enterPinterest();
+          pinMsg("pinterest connected!");
+        } else {
+          enterPinterest();
+          pinMsg("pinterest connect did not finish — tap connect and try again.");
+        }
+      });
+  }
+  function pinHandleCallback() {
+    var q = location.search || "";
+    if (q.indexOf("code=") === -1) { return; }
+    var params = {};
+    var pairs = q.replace(/^\?/, "").split("&");
+    for (var i = 0; i < pairs.length; i++) {
+      var kv = pairs[i].split("=");
+      if (kv[0]) { params[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || "").replace(/\+/g, " ")); }
+    }
+    if (!params.code) { return; }
+    var saved = "";
+    try { saved = sessionStorage.getItem("pin_oauth_state") || ""; } catch (e) {}
+    if (!saved) { try { saved = localStorage.getItem("pin_oauth_state") || ""; } catch (e2) {} }
+    try { sessionStorage.removeItem("pin_oauth_state"); } catch (e3) {}
+    try { localStorage.removeItem("pin_oauth_state"); } catch (e4) {}
+    try { history.replaceState(null, "", location.pathname); } catch (e5) {}
+    if (!saved || params.state !== saved) { return; }
+    if (!pinConfigured()) { return; }
+    try { sessionStorage.setItem("pin_oauth_code", params.code); } catch (e6) {}
+    pinExchange(params.code, pinRedirectUri(), 0);
+  }
+  function pinAppEnter() {
+    var status = pinEl("pin-connect-status");
+    if (!pinConfigured()) {
+      pinShow("connect");
+      if (status) { status.textContent = "pinterest connecting soon — waiting on pinterest approval. the board link box below still works!"; }
+      return;
+    }
+    if (pinLoadToken()) {
+      pinShow("main");
+      pinPane("saved");
+      pinLoadProfile();
+      if (!pinState.savedLoaded) { pinLoadSaved(false); }
+    } else {
+      pinShow("connect");
+      if (status) { status.textContent = myUid() ? "" : "sign in to readium first, then connect pinterest."; }
+    }
+  }
+  pinEl("pin-connect-btn").onclick = pinConnect;
+  pinEl("pin-disconnect-btn").onclick = function () {
+    pinClearToken();
+    pinState.savedLoaded = false; pinState.boardsLoaded = false;
+    pinEl("pin-profile-line").textContent = "";
+    pinShow("connect");
+    pinMsg("pinterest disconnected.");
+  };
+  pinEl("pin-tab-saved").onclick = function () {
+    pinPane("saved");
+    if (!pinState.savedLoaded) { pinLoadSaved(false); }
+  };
+  pinEl("pin-tab-boards").onclick = function () {
+    pinPane("boards");
+    if (!pinState.boardsLoaded) { pinLoadBoards(); }
+  };
+  pinEl("pin-search-btn").onclick = function () {
+    var q = pinEl("pin-search-input").value.replace(/^\s+|\s+$/g, "");
+    if (!q) { pinMsg("type something to search first!"); return; }
+    pinState.mode = "search"; pinState.query = q; pinState.bookmark = "";
+    pinEl("pin-saved-label").textContent = "results for \"" + q + "\"";
+    pinEl("pin-search-clear").className = "pin-btn pin-btn2";
+    pinLoadSaved(false);
+  };
+  pinEl("pin-search-clear").onclick = function () {
+    pinState.mode = "saved"; pinState.query = ""; pinState.bookmark = "";
+    pinEl("pin-search-input").value = "";
+    pinEl("pin-saved-label").textContent = "your saved pins";
+    pinEl("pin-search-clear").className = "pin-btn pin-btn2 pin-hidden";
+    pinLoadSaved(false);
+  };
+  pinEl("pin-more-btn").onclick = function () { pinLoadSaved(true); };
+  pinEl("pin-board-more-btn").onclick = function () { pinLoadBoardPins(true); };
+  pinEl("pin-board-back").onclick = function () {
+    pinEl("pin-board-pins").className = "pin-hidden";
+    pinEl("pin-boards-list").className = "";
+  };
+  pinEl("pin-detail-back").onclick = function () { pinPane(pinState.detailFrom); };
+  pinEl("pin-fallback-toggle").onclick = function () {
+    var fb = pinEl("pin-fallback");
+    var open = fb.className.indexOf("pin-hidden") !== -1;
+    fb.className = open ? "" : "pin-hidden";
+    this.textContent = open ? "hide board link box" : "paste a board link";
+    if (open && !pinEl("pin-widget-box").innerHTML) {
+      var last = "";
+      try { last = localStorage.getItem("pinterest_last_url") || ""; } catch (e) {}
+      pinEl("pin-url-input").value = last;
+      pinShowUrl(last || "https://www.pinterest.com/pinterest/", false);
+    }
+  };
+  pinHandleCallback();
+
   document.getElementById("poxel-fill-btn").onclick = function () {
     poxelTool = (poxelTool === "fill") ? "brush" : "fill";
     this.textContent = "fill: " + (poxelTool === "fill" ? "on" : "off");
