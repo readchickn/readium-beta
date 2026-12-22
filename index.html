@@ -3394,6 +3394,38 @@ body.jan-frame-on{background:#e7e2d6 !important}
 #countdown-screen .janfx-count{border-radius:8px;padding:22px 10px;text-align:center}
 #countdown-screen .janfx-count-num{font-size:60px}
 </style>
+
+<style id="jan-kindlefix">
+/* 1. home grid exactly 2 columns at all widths */
+#jan-screen .jan-home-grid{overflow:hidden;margin:6px -4px 0}
+#jan-screen .jan-home-grid button{display:block !important;float:left !important;width:50% !important;max-width:50% !important;margin:0 !important;padding:4px !important;box-sizing:border-box !important;background:none !important;border:0 !important;box-shadow:none !important;min-height:0}
+#jan-screen .jan-home-grid button .jan-grid-in{display:block;min-height:44px;padding:10px 12px;border:2px solid #191a17;border-radius:8px;background:#fff;color:#191a17;font:700 15px Arial,Helvetica,sans-serif;box-shadow:2px 2px 0 #191a17;box-sizing:border-box;text-align:left}
+#jan-screen .jan-home-grid button.janfx-btn .jan-grid-in{background:#191a17;color:#fff}
+/* 4. home fits ~650 */
+#jan-screen .jan-deai-banner{height:92px !important}
+#jan-screen .janfx-hero-title{font-size:30px !important;margin:0 !important}
+#jan-screen .janfx-hero-copy{padding:4px 14px 0 !important}
+#jan-screen .janfx-hero-text{font-size:12px !important;margin:1px 0 2px !important}
+#jan-screen .janfx-main{padding:4px 14px !important}
+#jan-screen .jan-story-replay{margin:0 !important;text-align:right}
+#jan-screen .jan-story-replay button{padding:2px !important;font-size:12px !important}
+#jan-screen #jan-status{padding:6px 12px !important;margin:4px 0 !important}
+#jan-screen .janfx-star-num{font-size:30px !important}
+#jan-screen .janfx-panel{margin:6px 0 !important;padding:8px 12px !important}
+#jan-screen .janfx-stack{margin-top:6px !important}
+#jan-screen .janfx-section-h{font-size:16px !important;margin:2px 0 !important}
+#jan-screen .janfx-team{padding:6px 4px !important}
+#jan-screen .janfx-footer{padding:2px 14px 6px !important;font-size:11px !important}
+#jan-screen .janfx-footer-in{padding-top:6px !important}
+/* 5. compact sub-screens */
+#jan-screen .janfx-intro-title{font-size:28px !important}
+#jan-screen .janfx-intro-text{font-size:12px !important;margin:2px 0 !important}
+#jan-screen .janfx-item{padding:4px 10px !important;margin:4px 0 !important}
+#jan-screen .janfx-table td,#jan-screen .janfx-table th{padding:3px 6px !important}
+#jan-screen .janfx-body-text{font-size:12px !important;margin:4px 0 !important}
+#jan-screen .jan-back-row{margin:0 0 4px !important}
+#jan-screen .jan-back-row .janfx-btn2{min-height:40px !important;padding:6px 14px !important}
+</style>
 </head>
 <body class="fx-app">
 <div id="notif-wrap"></div>
@@ -3869,14 +3901,14 @@ body.jan-frame-on{background:#e7e2d6 !important}
           
           <div class="janfx-split-b"><section id="jan-status" class="janfx-panel janfx-stars"></section></div>
         </div><div class="jan-home-grid" id="jan-home-grid">
-<button type="button" class="janfx-btn" onclick="janTab('join')">join a team &rarr;</button>
-<button type="button" class="janfx-btn2" onclick="janTab('puzzles')">shadow puzzles &rarr;</button>
-<button type="button" class="janfx-btn2" onclick="janTab('rewards')">got a code? &rarr;</button>
-<button type="button" class="janfx-btn2" onclick="janTab('rewards')">rewards &rarr;</button>
-<button type="button" class="janfx-btn2" onclick="janTab('rewards')">leaderboard &rarr;</button>
-<button type="button" class="janfx-btn2" onclick="janTab('countdown')">countdown &rarr;</button>
-<button type="button" class="janfx-btn2" onclick="janTab('story')">daily story &rarr;</button>
-<button type="button" class="janfx-btn2" onclick="janTab('map')">village map &rarr;</button>
+<button type="button" class="janfx-btn" onclick="janTab('join')"><span class="jan-grid-in">join a team &rarr;</span></button>
+<button type="button" class="janfx-btn2" onclick="janTab('puzzles')"><span class="jan-grid-in">shadow puzzles &rarr;</span></button>
+<button type="button" class="janfx-btn2" onclick="janTab('code')"><span class="jan-grid-in">got a code? &rarr;</span></button>
+<button type="button" class="janfx-btn2" onclick="janTab('rewards')"><span class="jan-grid-in">rewards &rarr;</span></button>
+<button type="button" class="janfx-btn2" onclick="janTab('board')"><span class="jan-grid-in">leaderboard &rarr;</span></button>
+<button type="button" class="janfx-btn2" onclick="janTab('countdown')"><span class="jan-grid-in">countdown &rarr;</span></button>
+<button type="button" class="janfx-btn2" onclick="janTab('story')"><span class="jan-grid-in">daily story &rarr;</span></button>
+<button type="button" class="janfx-btn2" onclick="janTab('map')"><span class="jan-grid-in">village map &rarr;</span></button>
 <div style="clear:both"></div></div>
         <div id="jan-game">
         <section class="janfx-stack">
@@ -3901,7 +3933,7 @@ body.jan-frame-on{background:#e7e2d6 !important}
             </div>
             <div class="janfx-story-action"><button type="button" id="jan-story-toggle" class="janfx-btn2">read more</button></div>
           </article></section><section id="jan-tab-map" class="hidden"><div class="jan-back-row"><button type="button" class="janfx-btn2" onclick="janTab('home')">&larr; home</button></div><div class="janfx-intro"><h1 class="janfx-intro-title">village map</h1></div><section class="janfx-stack">
-          <div class="janfx-section-title janfx-clear"><h2 class="janfx-section-h">village map</h2><span class="janfx-label janfx-section-aside" id="jan-map-aside"></span></div>
+          <p class="janfx-body-text"><span class="janfx-label" id="jan-map-aside"></span></p>
           <div id="jan-map"></div>
         </section></section><section id="jan-tab-join" class="hidden"><div class="jan-back-row"><button type="button" class="janfx-btn2" onclick="janTab('home')">&larr; home</button></div>
         <div class="janfx-intro">
@@ -3951,13 +3983,7 @@ body.jan-frame-on{background:#e7e2d6 !important}
           </article>
         </div>
       </section>
-      <section id="jan-tab-rewards" class="hidden"><div class="jan-back-row"><button type="button" class="janfx-btn2" onclick="janTab('home')">&larr; home</button></div>
-        <div class="janfx-intro">
-        <p class="janfx-body-text"><span id="jan-rewards-eyebrow">0 stars collected</span></p>
-        <h1 class="janfx-intro-title">rewards + ranks</h1>
-        <p class="janfx-intro-text">Redeem a code, check your milestones, and see who is leading the hunt.</p>
-      </div>
-        <section class="janfx-panel janfx-redeem">
+      <section id="jan-tab-code" class="hidden"><div class="jan-back-row"><button type="button" class="janfx-btn2" onclick="janTab('home')">&larr; home</button></div><div class="janfx-intro"><h1 class="janfx-intro-title">got a code?</h1></div><section class="janfx-panel janfx-redeem">
           <h2 class="janfx-redeem-h">got a code?</h2>
           <p class="janfx-body-text">Codes are hidden all over Readium, and each hiding spot shows
           <b>your own</b> code &mdash; sharing yours will not help anyone
@@ -3971,19 +3997,16 @@ body.jan-frame-on{background:#e7e2d6 !important}
             <p class="janfx-body-text">This is what a hiding spot looks like. It shows your own
             H01 code: <b class="jan-spot" data-spot="H01">...</b></p>
           </div>
-        </section>
-        <div class="janfx-ranks janfx-clear janfx-stack">
-          <section class="janfx-ranks-a">
+        </section></section>
+<section id="jan-tab-rewards" class="hidden"><div class="jan-back-row"><button type="button" class="janfx-btn2" onclick="janTab('home')">&larr; home</button></div><div class="janfx-intro"><p class="janfx-body-text"><span id="jan-rewards-eyebrow">0 stars collected</span></p><h1 class="janfx-intro-title">rewards</h1><p class="janfx-intro-text">Milestones unlock as your stars grow.</p></div><section class="janfx-ranks-a">
             <div class="janfx-section-title janfx-clear"><h2 class="janfx-section-h">rewards</h2><span class="janfx-label janfx-section-aside" id="jan-rewards-aside"></span></div>
             <div id="jan-rewards"></div>
-          </section>
-          <section class="janfx-board-col">
+          </section></section>
+<section id="jan-tab-board" class="hidden"><div class="jan-back-row"><button type="button" class="janfx-btn2" onclick="janTab('home')">&larr; home</button></div><div class="janfx-intro"><h1 class="janfx-intro-title">leaderboard</h1></div><section class="janfx-board-col">
             <div class="janfx-section-title janfx-clear"><h2 class="janfx-section-h">leaderboard</h2><span class="janfx-label janfx-section-aside">top 10</span></div>
             <div id="jan-board"></div>
-          </section>
-        </div>
-      </section>
-      <section id="jan-tab-countdown" class="hidden"><div class="jan-back-row"><button type="button" class="janfx-btn2" onclick="janTab('home')">&larr; home</button></div>
+          </section></section>
+<section id="jan-tab-countdown" class="hidden"><div class="jan-back-row"><button type="button" class="janfx-btn2" onclick="janTab('home')">&larr; home</button></div>
         <section class="janfx-count">
         <div class="janfx-count-table"><div class="janfx-count-cell">
           <img class="jan-deai-count-star jan-art-star" alt="star">
@@ -29122,7 +29145,7 @@ function alcRenderRecipes() {
   var janTabCur = "home";
   function janTab(t) {
     janTabCur = t;
-    ["home","join","puzzles","rewards","countdown","story","map"].forEach(function (x) {
+    ["home","join","puzzles","rewards","countdown","story","map","code","board"].forEach(function (x) {
       var sec = document.getElementById("jan-tab-" + x);
       if (sec) { sec.className = (x === t) ? "" : "hidden"; }
       var nav = document.getElementById("jan-nav-" + x);
