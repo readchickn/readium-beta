@@ -2930,8 +2930,9 @@ a.fx-btn,a.fx-action{line-height:50px}
   </div>
   <div class="fx-g2">
   <div class="fx-span"><button id="messages-btn" class="fx-btn fx-block fx-ink"><svg class="fx-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages<span id="home-msg-badge" class="notif-badge fx-count hidden"></span></button></div>
-  <div class="fx-span"><button id="dec-btn" class="fx-btn fx-block dec-btn"><svg class="fx-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-4 0-5-4-2-4 2 0 2 4 2 4zm0 0c4 0 5-4 2-4-2 0-2 4-2 4z"/></svg>December Event</button></div>
-  <div class="fx-span"><button id="jan-home-btn" class="fx-btn fx-block" onclick="enterJan()" style="padding:0;overflow:hidden;" aria-label="January Event"><img id="jan-home-img" alt="January Event" style="display:block;width:100%;height:auto;"></button></div>
+  <div class="fx-span" id="dec-home-wrap"><button id="dec-btn" class="fx-btn fx-block dec-btn"><svg class="fx-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-4 0-5-4-2-4 2 0 2 4 2 4zm0 0c4 0 5-4 2-4-2 0-2 4-2 4z"/></svg>December Event</button></div>
+  <div class="fx-span hidden" id="countdown-home-wrap"><button id="countdown-tile" class="fx-btn fx-block" style="min-height:96px;"><span style="font-size:22px;letter-spacing:3px;">&#9734; something is coming &#9734;</span><br><span id="countdown-tile-line" style="font-size:30px;font-weight:bold;"></span></button></div>
+  <div class="fx-span" id="jan-home-wrap"><button id="jan-home-tile" class="fx-btn fx-block" onclick="enterJan()" style="padding:0;overflow:hidden;" aria-label="January Event"><img id="jan-home-img" alt="January Event" style="display:block;width:100%;height:auto;"></button></div>
   <div><button id="games-btn" class="fx-btn fx-block secondary"><svg class="fx-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10v8H7zM10 11v2M9 12h2M15 11h.01M17 13h.01"/></svg>Games</button></div>
   <div><button id="hood-btn" class="fx-btn fx-block secondary"><svg class="fx-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg>Neighborhood</button></div>
   <div><button id="home-apps-btn" class="fx-btn fx-block secondary"><svg class="fx-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>See All Apps</button></div>
@@ -2954,7 +2955,7 @@ a.fx-btn,a.fx-action{line-height:50px}
 <!-- ALL APPS -->
 <div id="apps-screen" class="hidden">
   <div class="fx-bar"><h1 class="fx-title">All Apps</h1><svg class="fx-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></div>
-  <div id="apps-grid"><button id="apps-suggest-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9998;</span>Suggestions</button><button id="apps-store-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9733;</span>Store</button><button id="apps-pet-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9825;</span>My Pet</button><button id="apps-board-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9813;</span>Leaderboard</button><button id="apps-poll-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9638;</span>Polls <span id="poll-dot2" class="dot hidden"></span></button><button id="apps-log-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9776;</span>Changelog</button><button id="apps-settings-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9670;</span>Settings</button><button id="apps-chatbot-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#10022;</span>Assistant</button><button id="apps-muse-btn" class="secondary hidden"><span class="app-ico" aria-hidden="true">&#9790;</span>Muse</button><button id="apps-mhapply-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#10010;</span>Apply to Be a Mod!</button><button id="apps-poxel-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9632;</span>Poxel</button><button id="apps-lifehub-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9728;</span>Lifestyle</button><button id="apps-pinterest-btn" class="secondary"><span class="app-ico" aria-hidden="true">P</span>Pinterest</button><button id="apps-flip-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9635;</span>Flipbook</button><button id="apps-fullscreen-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#8599;</span>Full Screen</button><button id="apps-donate-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9829;</span>Support Readium</button><button id="apps-blog-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9645;</span>Chickn's Blog</button><button id="apps-beta-jan-btn" class="secondary" onclick="enterJan()"><span class="app-ico"><img id="jan-apps-ico" alt="january event star" style="width:30px;height:30px;vertical-align:middle;"></span>january event<span class="beta-tag">beta</span></button><button id="apps-beta-pets-btn" class="secondary" onclick="location.href='pet-test.html'"><span class="app-ico" aria-hidden="true">&#9825;</span>pets<span class="beta-tag">beta</span></button><button id="apps-beta-december-btn" class="secondary" onclick="location.href='december-test.html'"><span class="app-ico" aria-hidden="true">&#10052;</span>december event<span class="beta-tag">beta</span></button><button id="apps-beta-trial-btn" class="secondary" onclick="location.href='trial.html'"><span class="app-ico" aria-hidden="true">&#9878;</span>trial vote<span class="beta-tag">beta</span></button><button id="apps-beta-fishing-btn" class="secondary" onclick="location.href='fishing-test.html'"><span class="app-ico" aria-hidden="true">&#9875;</span>fishing test<span class="beta-tag">beta</span></button><button id="apps-beta-cooking-btn" class="secondary" onclick="location.href='cooking-test.html'"><span class="app-ico" aria-hidden="true">&#9832;</span>cooking<span class="beta-tag">beta</span></button><button id="apps-beta-quiz-btn" class="secondary" onclick="location.href='quiz-test.html'"><span class="app-ico" aria-hidden="true">&#63;</span>quiz maker<span class="beta-tag">beta</span></button><button id="apps-beta-figma-btn" class="secondary" onclick="location.href='figma-ui.html'"><span class="app-ico" aria-hidden="true">&#9638;</span>figma ui<span class="beta-tag">beta</span></button></div>
+  <div id="apps-grid"><button id="apps-suggest-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9998;</span>Suggestions</button><button id="apps-store-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9733;</span>Store</button><button id="apps-pet-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9825;</span>My Pet</button><button id="apps-board-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9813;</span>Leaderboard</button><button id="apps-poll-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9638;</span>Polls <span id="poll-dot2" class="dot hidden"></span></button><button id="apps-log-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9776;</span>Changelog</button><button id="apps-settings-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9670;</span>Settings</button><button id="apps-chatbot-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#10022;</span>Assistant</button><button id="apps-muse-btn" class="secondary hidden"><span class="app-ico" aria-hidden="true">&#9790;</span>Muse</button><button id="apps-mhapply-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#10010;</span>Apply to Be a Mod!</button><button id="apps-poxel-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9632;</span>Poxel</button><button id="apps-lifehub-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9728;</span>Lifestyle</button><button id="apps-pinterest-btn" class="secondary"><span class="app-ico" aria-hidden="true">P</span>Pinterest</button><button id="apps-flip-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9635;</span>Flipbook</button><button id="apps-fullscreen-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#8599;</span>Full Screen</button><button id="apps-donate-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9829;</span>Support Readium</button><button id="apps-blog-btn" class="secondary"><span class="app-ico" aria-hidden="true">&#9645;</span>Chickn's Blog</button><button id="apps-jan-btn" class="secondary" onclick="enterJan()"><span class="app-ico"><img id="jan-apps-ico" alt="january event star" style="width:30px;height:30px;vertical-align:middle;"></span>january event<span class="beta-tag">beta</span></button><button id="apps-beta-pets-btn" class="secondary" onclick="location.href='pet-test.html'"><span class="app-ico" aria-hidden="true">&#9825;</span>pets<span class="beta-tag">beta</span></button><button id="apps-beta-december-btn" class="secondary" onclick="location.href='december-test.html'"><span class="app-ico" aria-hidden="true">&#10052;</span>december event<span class="beta-tag">beta</span></button><button id="apps-beta-trial-btn" class="secondary" onclick="location.href='trial.html'"><span class="app-ico" aria-hidden="true">&#9878;</span>trial vote<span class="beta-tag">beta</span></button><button id="apps-beta-fishing-btn" class="secondary" onclick="location.href='fishing-test.html'"><span class="app-ico" aria-hidden="true">&#9875;</span>fishing test<span class="beta-tag">beta</span></button><button id="apps-beta-cooking-btn" class="secondary" onclick="location.href='cooking-test.html'"><span class="app-ico" aria-hidden="true">&#9832;</span>cooking<span class="beta-tag">beta</span></button><button id="apps-beta-quiz-btn" class="secondary" onclick="location.href='quiz-test.html'"><span class="app-ico" aria-hidden="true">&#63;</span>quiz maker<span class="beta-tag">beta</span></button><button id="apps-beta-figma-btn" class="secondary" onclick="location.href='figma-ui.html'"><span class="app-ico" aria-hidden="true">&#9638;</span>figma ui<span class="beta-tag">beta</span></button></div>
   <p class="fx-note">Little tools for your everyday.</p>
   <button id="kindle-sites-btn" class="secondary hidden">kindle sites</button>
   <div id="kindle-sites-wrap" style="display:none">
@@ -3304,6 +3305,21 @@ a.fx-btn,a.fx-action{line-height:50px}
   <button id="feast-home-btn" class="secondary">home</button>
 </div>
 
+
+    <!-- MYSTERIOUS COUNTDOWN (Dec 29-31) -->
+    <div id="countdown-screen" class="hidden">
+      <div style="text-align:center;padding:24px 8px;">
+        <p style="font-size:28px;letter-spacing:8px;margin:8px 0;">&#9734; &#9734; &#9734;</p>
+        <p id="countdown-line" style="font-size:20px;font-style:italic;">something is coming.</p>
+        <div id="countdown-big" style="font-size:120px;font-weight:bold;line-height:1.05;margin:18px 0;">?</div>
+        <p id="countdown-unit" style="font-size:22px;letter-spacing:4px;margin:4px 0;">DAYS</p>
+        <p id="countdown-rest" style="font-size:30px;font-weight:bold;margin:14px 0;"></p>
+        <p style="font-size:16px;">the shadows are counting too.</p>
+        <p style="font-size:28px;letter-spacing:8px;margin:8px 0;">&#9734; &#9734; &#9734;</p>
+      </div>
+      <button id="countdown-home-btn" class="secondary">home</button>
+    </div>
+
     <!-- JANUARY EVENT (beta) -->
     <div id="jan-screen" class="hidden">
       <div class="fx-bar"><h1 class="fx-title">&#9733; The Stolen Stars</h1></div>
@@ -3378,7 +3394,8 @@ a.fx-btn,a.fx-action{line-height:50px}
           <div id="jan-board"></div>
         </div>
       </div>
-      <button id="jan-home-btn" class="secondary">home</button>
+      <button id="jan-dec-leftover-btn" class="secondary hidden">visit the empty workshop</button>
+      <button id="jan-back-btn" class="secondary">home</button>
     </div>
     <!-- DECEMBER EVENT -->
     <div id="dec-screen" class="hidden">
@@ -4245,6 +4262,14 @@ a.fx-btn,a.fx-action{line-height:50px}
   <h1>changelog</h1>
   <div style="margin-bottom:10px;"><button id="log-back-btn-top" class="secondary">back</button></div>
   <div id="log-entries">
+<div id="log-jan-entry" class="hidden">
+<h2>jan 1, 2027</h2>
+    <p><b>the stolen stars</b> - the january event is live! the village went dark and its stars were scattered. find today's main code hidden somewhere on readium to unlock the event, solve the shadow puzzles, hunt for hidden codes, and return stars with your team to light the village again. codes are personal - a hiding spot shows your own code, so sharing yours will not work for anyone else. <span class="jan-spot-host">&#9734; a shadow left a code here: <b class="jan-spot" data-spot="H14">...</b></span></p>
+</div>
+<div id="log-countdown-entry" class="hidden">
+<h2>dec 28, 2026</h2>
+    <p><b>the december event ends tonight</b> - santa's workshop closes at midnight tonight (dec 28). spend your candy canes while you can! after that... something is coming. watch the home page. &#9734;</p>
+</div>
 <h2>dec 19, 2026</h2>
     <p><b>security fixes</b> - usernames are now unique and locked to their owners, nobody can post pretending to be someone else, only the two people in a dm can write in it, and move-to-another-device codes are longer and harder to guess.</p>
 <h2>dec 16, 2026</h2>
@@ -5590,9 +5615,9 @@ a.fx-btn,a.fx-action{line-height:50px}
     var u = auth.currentUser;
     return u ? (u.displayName || "Reader") : "Reader";
   }
-  var FX_SCREENS = { "home-screen": 1, "apps-screen": 1, "msgs-screen": 1, "mentions-screen": 1, "hood-screen": 1, "suggest-screen": 1, "store-screen": 1, "board-screen": 1, "create-screen": 1, "join-screen": 1, "dm-screen": 1, "dash-screen": 1, "profile-screen": 1, "settings-screen": 1, "games-screen": 1, "dec-screen": 1 };
+  var FX_SCREENS = { "home-screen": 1, "apps-screen": 1, "msgs-screen": 1, "mentions-screen": 1, "hood-screen": 1, "suggest-screen": 1, "store-screen": 1, "board-screen": 1, "create-screen": 1, "join-screen": 1, "dm-screen": 1, "dash-screen": 1, "profile-screen": 1, "settings-screen": 1, "games-screen": 1, "dec-screen": 1, "jan-screen": 1, "countdown-screen": 1 };
   function showScreen(id) {
-    var screens = ["home-screen", "msgs-screen", "mentions-screen", "hood-screen", "suggest-screen", "store-screen", "board-screen", "create-screen", "join-screen", "dm-screen", "dash-screen", "profile-screen", "settings-screen", "pfp-screen", "chat-screen", "games-screen", "gamemenu-screen", "life-screen", "trail-screen", "ttt-screen", "c4-screen", "chess-screen", "pic-screen", "gol-screen", "sol-screen", "log-screen", "poll-screen", "apps-screen", "muse-screen", "mhapply-screen", "chatbot-screen", "critter-screen", "critter-pvp-screen", "alc-screen", "gamble-screen", "gametitle-screen", "event-screen", "feast-screen", "dec-screen", "jan-screen", "donate-screen", "poxel-screen", "lifehub-screen", "pinterest-screen", "cookie-screen", "flipbook-screen", "snake-screen", "starfall-screen", "2048-screen", "pet-screen", "pet-room-screen", "outbreak-screen", "fishing-screen", "wyr-screen"];
+    var screens = ["home-screen", "msgs-screen", "mentions-screen", "hood-screen", "suggest-screen", "store-screen", "board-screen", "create-screen", "join-screen", "dm-screen", "dash-screen", "profile-screen", "settings-screen", "pfp-screen", "chat-screen", "games-screen", "gamemenu-screen", "life-screen", "trail-screen", "ttt-screen", "c4-screen", "chess-screen", "pic-screen", "gol-screen", "sol-screen", "log-screen", "poll-screen", "apps-screen", "muse-screen", "mhapply-screen", "chatbot-screen", "critter-screen", "critter-pvp-screen", "alc-screen", "gamble-screen", "gametitle-screen", "event-screen", "feast-screen", "dec-screen", "jan-screen", "donate-screen", "poxel-screen", "lifehub-screen", "pinterest-screen", "cookie-screen", "flipbook-screen", "snake-screen", "starfall-screen", "2048-screen", "pet-screen", "pet-room-screen", "outbreak-screen", "fishing-screen", "wyr-screen", "countdown-screen"];
     for (var i = 0; i < screens.length; i++) {
       var el = document.getElementById(screens[i]);
       if (el) { var fx = FX_SCREENS[screens[i]] ? "fx-page fx-frame fx-cf" : (screens[i] === "chat-screen" ? "fx-frame fx-cf" : ""); el.className = (screens[i] === id) ? fx : (fx + " hidden").replace(/^ /, ""); }
@@ -6597,6 +6622,7 @@ a.fx-btn,a.fx-action{line-height:50px}
     var shownPins = 0;
     var pins = getPinnedApps();
     pins.forEach(function (aid) {
+      if ((aid === "jan" || aid === "beta-jan") && typeof evtPhase === "function" && evtPhase() !== "jan" && !(typeof JAN_TEST !== "undefined" && JAN_TEST && EVT_SIM === null)) { return; }
       var app = null;
       for (var i = 0; i < PINNABLE_APPS.length; i++) {
         if (PINNABLE_APPS[i].id === aid) { app = PINNABLE_APPS[i]; break; }
@@ -6628,6 +6654,7 @@ a.fx-btn,a.fx-action{line-height:50px}
           else if (fn === "enterEvent") { enterEvent(); }
           else if (fn === "enterFeast") { enterFeast(); }
           else if (fn === "enterHood") { enterHood(); }
+          else if (fn === "enterJan") { enterJan(); }
           else if (fn.indexOf("beta:") === 0) { location.href = fn.slice(5); }
         };
       })(app.fn);
@@ -6946,7 +6973,7 @@ a.fx-btn,a.fx-action{line-height:50px}
      The seen version lives in localStorage and is backed up to
      userSettings like the other preferences, so it survives a Kindle
      localStorage wipe. */
-  var CHANGELOG_VERSION = "2026-12-19-a";
+  var CHANGELOG_VERSION = (typeof evtPhase === "function" && evtPhase() === "jan") ? "2027-01-01-a" : "2026-12-28-a";
   function checkChangelogNotif() {
     try {
       if (!myUid()) { return; }
@@ -6955,7 +6982,7 @@ a.fx-btn,a.fx-action{line-height:50px}
       if (seen === CHANGELOG_VERSION) { return; }
       try { localStorage.setItem("readium_changelog_seen", CHANGELOG_VERSION); } catch (e2) {}
       backupSetting("readium_changelog_seen", CHANGELOG_VERSION);
-      notify("changelog updated!", "design fixes are in: logo, pins, games, leaderboard and more. tap to read it.", function () { showScreen("log-screen"); });
+      notify("changelog updated!", "something changed on readium. tap to read it.", function () { showScreen("log-screen"); });
     } catch (e) {}
   }
   function checkWhatYouMissed() {
@@ -28155,6 +28182,139 @@ function alcRenderRecipes() {
   document.getElementById("feast-hunt-again").onclick = function () { renderFeastHunt(); };
   document.getElementById("feast-match-again").onclick = function () { renderFeastMatch(); };
   
+
+  /* ---------- EVENT PHASES: dec -> countdown -> january (CST) ---------- */
+  var EVT_DEC_END = Date.UTC(2026, 11, 29, 6, 0, 0);   /* Dec 29 00:00 CST */
+  var EVT_JAN_START = Date.UTC(2027, 0, 1, 6, 0, 0);   /* Jan 1 00:00 CST */
+  var EVT_JAN_END = Date.UTC(2027, 1, 1, 6, 0, 0);     /* Feb 1 00:00 CST */
+  var EVT_SIM = null;
+  (function () {
+    if (typeof JAN_TEST === "undefined" || !JAN_TEST) { return; }
+    var q = window.location.search || "";
+    var m = q.match(/[?&]simdate=(\d{8})(\d{4})?/);
+    if (m) {
+      var d = m[1], t = m[2] || "1200";
+      EVT_SIM = Date.UTC(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8),
+                         +t.slice(0,2) + 6, +t.slice(2,4), 0); /* CST wall -> UTC */
+      return;
+    }
+    var s = q.match(/[?&]sim=(dec|countdown|jan)/);
+    if (s) {
+      EVT_SIM = s[1] === "dec" ? Date.UTC(2026, 11, 28, 18, 0, 0)
+              : s[1] === "countdown" ? Date.UTC(2026, 11, 30, 18, 0, 0)
+              : Date.UTC(2027, 0, 1, 18, 0, 0);
+    }
+  })();
+  function evtNow() { return EVT_SIM !== null ? EVT_SIM : Date.now(); }
+  function evtPhase() {
+    var now = evtNow();
+    if (now < EVT_DEC_END) { return "dec"; }
+    if (now < EVT_JAN_START) { return "countdown"; }
+    if (now < EVT_JAN_END) { return "jan"; }
+    return "after";
+  }
+  function evtCstDate() { /* YYYYMMDD in CST for evtNow */
+    var d = new Date(evtNow() - 21600000);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return "" + d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate());
+  }
+  var EVT_COUNTDOWN_LINES = {
+    "20261229": "the workshop is dark. something took the lights.",
+    "20261230": "the shadows are whispering. can you hear them?",
+    "20261231": "tonight, the sky holds its breath."
+  };
+  function evtCountdownRender() {
+    var big = document.getElementById("countdown-big");
+    if (!big) { return; }
+    var ms = EVT_JAN_START - evtNow();
+    if (ms <= 0) { enterJan(); return; }
+    var mins = Math.ceil(ms / 60000);
+    var days = Math.floor(mins / 1440), hrs = Math.floor((mins % 1440) / 60),
+        min = mins % 60;
+    var line = document.getElementById("countdown-line");
+    if (line) { line.textContent = EVT_COUNTDOWN_LINES[evtCstDate()] || "something is coming."; }
+    if (days >= 1) {
+      big.textContent = days;
+      document.getElementById("countdown-unit").textContent = days === 1 ? "DAY" : "DAYS";
+      document.getElementById("countdown-rest").textContent = hrs + "h " + min + "m";
+    } else {
+      big.textContent = hrs;
+      document.getElementById("countdown-unit").textContent = hrs === 1 ? "HOUR" : "HOURS";
+      document.getElementById("countdown-rest").textContent = min + "m";
+    }
+    var tile = document.getElementById("countdown-tile-line");
+    if (tile) { tile.textContent = "\u2606 " + days + "d " + hrs + "h " + min + "m \u2606"; }
+  }
+  function enterCountdown() {
+    showScreen("countdown-screen");
+    evtCountdownRender();
+  }
+  var JAN_SPOT_HOSTS = {"H01":"apps-screen","H02":"home-screen","H03":"store-screen","H04":"snake-screen","H05":"fishing-screen","H06":"critter-screen","H07":"chess-screen","H08":"wyr-screen","H09":"hood-screen","H10":"pet-screen","H11":"flipbook-screen","H12":"lifehub-screen","H13":"dec-screen","H15":"board-screen","H16":"settings-screen","H17":"donate-screen","H18":"apps-screen","H19":"games-screen","H20":"apps-screen","H21":"profile-screen","H22":"profile-screen","H23":"chat-screen","H24":"chat-screen","H25":"suggest-screen","H26":"poll-screen","H27":"wyr-screen","H28":"apps-screen","H29":"apps-screen","H30":"hood-screen","H31":"chatbot-screen","H32":"mhapply-screen","H33":"store-screen","H34":"chat-screen","H35":"profile-screen","H36":"poxel-screen","H37":"trail-screen","H38":"alc-screen","H39":"life-screen","H40":"chat-screen","main-20270101":"profile-screen","main-20270102":"chat-screen","main-20270103":"home-screen","main-20270104":"suggest-screen","main-20270105":"apps-screen","main-20270106":"poll-screen","main-20270107":"wyr-screen","main-20270108":"hood-screen","main-20270109":"profile-screen","main-20270110":"chat-screen","main-20270111":"profile-screen","main-20270112":"home-screen","main-20270113":"chat-screen","main-20270114":"poll-screen","main-20270115":"suggest-screen","main-20270116":"apps-screen","main-20270117":"wyr-screen","main-20270118":"hood-screen","main-20270119":"chat-screen","main-20270120":"profile-screen","main-20270121":"home-screen","main-20270122":"profile-screen","main-20270123":"chat-screen","main-20270124":"poll-screen","main-20270125":"suggest-screen","main-20270126":"apps-screen","main-20270127":"wyr-screen","main-20270128":"hood-screen","main-20270129":"chat-screen","main-20270130":"home-screen","main-20270131":"chat-screen"};
+  function janPlantSpots() {
+    if (evtPhase() !== "jan" && !(typeof JAN_TEST !== "undefined" && JAN_TEST && EVT_SIM === null)) { return; }
+    for (var spot in JAN_SPOT_HOSTS) {
+      if (!JAN_SPOT_HOSTS.hasOwnProperty(spot)) { continue; }
+      if (document.querySelector('.jan-spot[data-spot="' + spot + '"]')) { continue; }
+      var host = document.getElementById(JAN_SPOT_HOSTS[spot]);
+      if (!host) { continue; }
+      var p = document.createElement("p");
+      p.className = "jan-spot-host";
+      p.style.fontSize = "15px";
+      p.innerHTML = "\u2606 a shadow left a code here: ";
+      var b = document.createElement("b");
+      b.className = "jan-spot";
+      b.setAttribute("data-spot", spot);
+      b.textContent = "...";
+      p.appendChild(b);
+      host.appendChild(p);
+    }
+    if (typeof janSpotFill === "function") { janSpotFill(); }
+  }
+  function applyEventPhase() {
+    var phase = evtPhase();
+    var betaDefault = (typeof JAN_TEST !== "undefined" && JAN_TEST && EVT_SIM === null);
+    function show(id, on) {
+      var el = document.getElementById(id);
+      if (!el) { return; }
+      var base = el.getAttribute("data-evt-class");
+      if (base === null) {
+        base = el.className.replace(/\bhidden\b/g, "").replace(/\s+/g, " ").replace(/^ | $/g, "");
+        el.setAttribute("data-evt-class", base);
+      }
+      el.className = on ? base : (base ? base + " hidden" : "hidden");
+    }
+    show("dec-home-wrap", phase === "dec" || betaDefault);
+    show("dec-btn", phase === "dec" || betaDefault);
+    show("countdown-home-wrap", phase === "countdown");
+    show("countdown-tile", phase === "countdown");
+    show("jan-home-wrap", phase === "jan" || betaDefault);
+    show("jan-home-tile", phase === "jan" || betaDefault);
+    var appsJan = document.getElementById("apps-jan-btn");
+    if (appsJan) { appsJan.className = (phase === "jan" || betaDefault) ? "secondary" : "secondary hidden"; }
+    show("jan-dec-leftover-btn", phase === "jan" || betaDefault);
+    show("log-countdown-entry", phase !== "dec" || betaDefault);
+    show("log-jan-entry", phase === "jan" || betaDefault);
+    var tag = document.getElementById("home-tagline");
+    if (tag && /december event is LIVE/i.test(tag.textContent)) {
+      if (phase === "countdown") { tag.textContent = "something is coming... \u2606 -chickn"; }
+      else if (phase === "jan") { tag.textContent = "the january event is LIVE!!! \u2605 -chickn"; }
+      else if (phase === "after") { tag.textContent = "welcome to readium! -chickn (the founder)"; }
+    }
+    if (phase === "countdown") { evtCountdownRender(); }
+    janPlantSpots();
+    if (typeof renderPinnedHome === "function") { try { renderPinnedHome(); } catch (e) {} }
+  }
+  setInterval(function () {
+    var before = window.__evtPhase;
+    var nowPhase = evtPhase();
+    window.__evtPhase = nowPhase;
+    applyEventPhase();
+    var cd = document.getElementById("countdown-screen");
+    if (cd && cd.className.indexOf("hidden") === -1) { evtCountdownRender(); }
+    if (before && before !== nowPhase && nowPhase === "jan" &&
+        cd && cd.className.indexOf("hidden") === -1) { enterJan(); }
+  }, 60000); /* minute tick: e-ink friendly */
+
   /* ---------- JANUARY EVENT: The Stolen Stars (beta) ---------- */
   var JAN_TEST = true; /* beta only: allow testing before Jan 1 + test main code */
   var JAN_TEAMS = [
@@ -28307,7 +28467,7 @@ function alcRenderRecipes() {
   /* Day of the event, 1-31. Test mode uses the calendar day clamped,
      so beta shows that day's story and puzzles. */
   function janDay() {
-    var d = new Date().getDate();
+    var d = +janToday().slice(6, 8);
     return d < 1 ? 1 : (d > 31 ? 31 : d);
   }
   function janRenderStory() {
@@ -28319,23 +28479,23 @@ function alcRenderRecipes() {
       JAN_LINA[(day - 1) % JAN_LINA.length];
   }
   var janTier = null;
-  function janToday() {
-    var d = new Date();
-    function p(n) { return (n < 10 ? "0" : "") + n; }
-    return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
-  }
-  function janBucket() { return Math.floor((Date.now() - 21600000) / 86400000); /* CST day */ }
+  function janToday() { return evtCstDate(); }
+  function janBucket() { return Math.floor((evtNow() - 21600000) / 86400000); /* CST day */ }
   function janLive() {
-    if (JAN_TEST) { return true; }
-    var d = new Date();
-    return d.getMonth() === 0; /* January only */
+    if (JAN_TEST && EVT_SIM === null) { return true; } /* beta play-test */
+    return evtPhase() === "jan";
   }
   function janMsg(t) { document.getElementById("jan-msg").textContent = t || ""; }
   function janNorm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9-]/g, ""); }
   function enterJan() {
+    if (!janLive()) {
+      if (evtPhase() === "after") {
+        showScreen("jan-screen"); janMsg("The January event has ended. Thank you for returning the stars!");
+      } else { enterCountdown(); }
+      return;
+    }
     showScreen("jan-screen");
     janMsg("");
-    if (!janLive()) { janMsg("The Stolen Stars begins January 1."); return; }
     if (!myUid()) { janMsg("Sign in to play."); return; }
     janRefresh();
   }
@@ -28597,6 +28757,7 @@ function alcRenderRecipes() {
       if (!JAN_TEST && date !== janToday()) { return null; }
       return (codes.main && codes.main[date]) || null;
     }
+    if (spot === "H40" && !JAN_TEST && janToday() < "20270129") { return null; }
     return (codes.hidden && codes.hidden[spot]) || null;
   }
   function janSpotFill() {
@@ -28604,7 +28765,14 @@ function alcRenderRecipes() {
     if (!els.length || !myUid()) { return; }
     var fill = function (codes) {
       Array.prototype.forEach.call(els, function (el) {
-        var code = janSpotCode(codes, el.getAttribute("data-spot"));
+        var spot = el.getAttribute("data-spot");
+        var code = janSpotCode(codes, spot);
+        var host = el.parentNode;
+        if (spot.indexOf("main-") === 0 && !JAN_TEST && spot.slice(5) !== janToday()) {
+          if (host) { host.style.display = "none"; }
+          return;
+        }
+        if (host) { host.style.display = ""; }
         el.textContent = code || "(sign in to see your code)";
       });
     };
@@ -28699,7 +28867,7 @@ function alcRenderRecipes() {
       });
     })(0);
   }
-  document.getElementById("jan-home-btn").onclick = function () { goHome(); };
+  document.getElementById("jan-back-btn").onclick = function () { goHome(); };
   document.getElementById("jan-main-btn").onclick = function () {
     janUnlock(janNorm(document.getElementById("jan-main-input").value));
   };
@@ -28724,7 +28892,14 @@ function alcRenderRecipes() {
     };
   });
 
-  document.getElementById("dec-btn").onclick = function () { if (!decLive()) { showDecNotOut(); return; } enterDec(); };
+  document.getElementById("dec-btn").onclick = function () { if (!decLive()) { if (evtPhase() === "countdown") { enterCountdown(); } else { showDecNotOut(); } return; } enterDec(); };
+  document.getElementById("countdown-home-btn").onclick = function () { goHome(); };
+  var __leftover = document.getElementById("jan-dec-leftover-btn");
+  if (__leftover) { __leftover.onclick = function () { enterDec(); }; }
+  var __cdTile = document.getElementById("countdown-tile");
+  if (__cdTile) { __cdTile.onclick = function () { enterCountdown(); }; }
+  window.__evtPhase = evtPhase();
+  applyEventPhase();
   document.getElementById("dec-notout-close").onclick = function () { hideDecNotOut(); };
   /* ============== END NOVEMBER EVENT ============== */
 
@@ -28996,7 +29171,7 @@ var DEC_ART = {"teams": {"snowflakes": "data:image/png;base64,iVBORw0KGgoAAAANSU
    Doors / wheel / gift give TOY PARTS. Craft a toy from parts at its
    station, then deliver it to a house that wants it. */
 var DEC_START = new Date(2026, 10, 30, 0, 0, 0).getTime(); /* Nov 30 — live early at Mia's word 2026-11-30 */
-var DEC_END = new Date(2027, 0, 1, 0, 0, 0).getTime(); /* Jan 1, end of Dec 31 */
+var DEC_END = Date.UTC(2026, 11, 29, 6, 0, 0); /* Dec 29 00:00 CST: dec event ends Dec 28 midnight */
 var DEC_TEST_MODE = false;
 var DEC_TEAMS = ["snowflakes", "reindeers", "cookies", "snowmen"];
 var DEC_TEAM_NAMES = { snowflakes: "the snowflakes", reindeers: "the reindeers", cookies: "the cookies", snowmen: "the snowmen" };
@@ -29087,7 +29262,7 @@ function decHasParts(toy) {
 }
 function decLive() {
   if (DEC_TEST_MODE) { return true; }
-  var now = Date.now();
+  var now = evtNow();
   return now >= DEC_START && now < DEC_END;
 }
 function decFmtLeft(ms) {
