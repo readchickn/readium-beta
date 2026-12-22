@@ -3313,6 +3313,32 @@ body.jan-frame-on #jan-screen,body.jan-frame-on #countdown-screen{max-width:none
 .jan-story-replay{margin:0 0 14px;text-align:right}
 .jan-story-replay button{border:0;background:none;color:#4b4a43;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px}
 </style>
+<style id="jan-navfix-ui">
+/* ===== jan navfix: floated 20% tabs, no table-cell buttons ===== */
+#jan-screen .janfx-navbar{display:block !important;width:100% !important;max-width:1072px !important;margin:0 auto !important;padding:0 !important;background:#fff !important;box-sizing:border-box !important}
+#jan-screen .janfx-nav{display:block !important;width:100% !important;max-width:1072px !important;margin:0 auto !important;padding:8px 12px !important;box-sizing:border-box !important;overflow:hidden !important;font-size:0 !important}
+#jan-screen .janfx-nav:after{content:"";display:block;clear:both}
+#jan-screen .janfx-nav button.janfx-nav-link{display:block !important;float:left !important;width:20% !important;max-width:20% !important;min-width:0 !important;height:48px !important;min-height:48px !important;margin:0 !important;padding:4px 2px !important;box-sizing:border-box !important;vertical-align:top !important;text-align:center !important;font-size:13px !important;line-height:1.2 !important;white-space:normal !important;word-wrap:break-word !important;background:#fff !important;color:#191a17 !important;border:2px solid transparent !important;border-radius:6px !important;box-shadow:none !important;cursor:pointer !important}
+#jan-screen .janfx-nav button.janfx-nav-link.janfx-is-active{background:#191a17 !important;color:#fff !important;border-color:#191a17 !important}
+#jan-screen .janfx-nav .janfx-ico{display:none !important}
+@media (min-width:640px){
+ #jan-screen .janfx-nav{padding:8px 32px !important}
+ #jan-screen .janfx-nav button.janfx-nav-link{font-size:14px !important;padding:4px 8px !important}
+}
+@media (max-width:639px){
+ #jan-screen .janfx-nav{padding:6px 4px !important}
+ #jan-screen .janfx-nav button.janfx-nav-link{font-size:11px !important;height:52px !important;min-height:52px !important;padding:4px 1px !important}
+}
+/* countdown gate: panel fills container */
+#countdown-screen .janfx-count-main{max-width:1072px !important;margin:0 auto !important;padding:20px 12px 28px !important;box-sizing:border-box !important}
+#countdown-screen .janfx-count{display:block !important;width:100% !important;max-width:1072px !important;margin:0 auto !important;box-sizing:border-box !important}
+#jan-screen #jan-tab-countdown .janfx-count{display:block !important;width:100% !important;box-sizing:border-box !important}
+/* rewards: no fixed-height clipping of wrapped titles */
+#jan-screen #jan-rewards .janfx-item{height:auto !important;overflow:visible !important;box-sizing:border-box !important}
+#jan-screen #jan-rewards .janfx-item-in{height:auto !important;min-height:44px !important}
+#jan-screen #jan-rewards .janfx-item-name{height:auto !important;overflow:visible !important;white-space:normal !important;word-wrap:break-word !important;line-height:1.3 !important}
+#jan-screen #jan-rewards .janfx-item-body{min-width:0 !important}
+</style>
 </head>
 <body class="fx-app">
 <div id="notif-wrap"></div>
@@ -3760,13 +3786,13 @@ body.jan-frame-on #jan-screen,body.jan-frame-on #countdown-screen{max-width:none
         </div></div>
       </section>
       </main>
-      <div class="janfx-navbar"><nav class="janfx-nav" aria-label="Event pages">
-          <button type="button" class="janfx-nav-link janfx-is-active" id="jan-nav-home" onclick="janTab('home')">home</button>
-          <button type="button" class="janfx-nav-link" id="jan-nav-join" onclick="janTab('join')">join a team</button>
-          <button type="button" class="janfx-nav-link" id="jan-nav-puzzles" onclick="janTab('puzzles')">shadow puzzles</button>
-          <button type="button" class="janfx-nav-link" id="jan-nav-rewards" onclick="janTab('rewards')">rewards + ranks</button>
-          <button type="button" class="janfx-nav-link" id="jan-nav-countdown" onclick="janTab('countdown')">countdown</button>
-      </nav></div>
+      <div class="janfx-navbar" style="display:block;width:100%;max-width:1072px;margin:0 auto;box-sizing:border-box"><nav class="janfx-nav" aria-label="Event pages" style="display:block;width:100%;max-width:1072px;margin:0 auto;padding:8px 12px;box-sizing:border-box;overflow:hidden;font-size:0">
+          <button type="button" class="janfx-nav-link janfx-is-active" id="jan-nav-home" style="display:block;float:left;width:20%;max-width:20%;min-width:0;height:48px;min-height:48px;margin:0;padding:4px 2px;box-sizing:border-box;text-align:center;vertical-align:top;white-space:normal;word-wrap:break-word" onclick="janTab('home')">home</button>
+          <button type="button" class="janfx-nav-link" id="jan-nav-join" style="display:block;float:left;width:20%;max-width:20%;min-width:0;height:48px;min-height:48px;margin:0;padding:4px 2px;box-sizing:border-box;text-align:center;vertical-align:top;white-space:normal;word-wrap:break-word" onclick="janTab('join')">join a team</button>
+          <button type="button" class="janfx-nav-link" id="jan-nav-puzzles" style="display:block;float:left;width:20%;max-width:20%;min-width:0;height:48px;min-height:48px;margin:0;padding:4px 2px;box-sizing:border-box;text-align:center;vertical-align:top;white-space:normal;word-wrap:break-word" onclick="janTab('puzzles')">shadow puzzles</button>
+          <button type="button" class="janfx-nav-link" id="jan-nav-rewards" style="display:block;float:left;width:20%;max-width:20%;min-width:0;height:48px;min-height:48px;margin:0;padding:4px 2px;box-sizing:border-box;text-align:center;vertical-align:top;white-space:normal;word-wrap:break-word" onclick="janTab('rewards')">rewards + ranks</button>
+          <button type="button" class="janfx-nav-link" id="jan-nav-countdown" style="display:block;float:left;width:20%;max-width:20%;min-width:0;height:48px;min-height:48px;margin:0;padding:4px 2px;box-sizing:border-box;text-align:center;vertical-align:top;white-space:normal;word-wrap:break-word" onclick="janTab('countdown')">countdown</button>
+      <div style="clear:both;height:0;line-height:0"></div></nav></div>
       <main class="janfx-main">
       <p id="jan-msg" role="status"></p>
       <div id="jan-locked">
@@ -29009,12 +29035,14 @@ function alcRenderRecipes() {
     return d < 1 ? 1 : (d > 31 ? 31 : d);
   }
   function janRenderStory() {
-    var day = janDay(), st = JAN_STORY[day - 1];
+    var day = janDay();
+    if (!(day >= 1 && day <= 31)) { day = 1; }
+    var st = JAN_STORY[day - 1] || JAN_STORY[0];
     var __sd = document.getElementById("jan-story-day");
     if (__sd) { __sd.textContent = "daily story / day " + (day < 10 ? "0" : "") + day; }
     document.getElementById("jan-story-title").textContent =
-      st[0] + " \u00B7 Jan " + day + ": " + st[1];
-    document.getElementById("jan-story").textContent = st[2];
+      (st[0] || "") + " \u00B7 Jan " + day + ": " + (st[1] || "");
+    document.getElementById("jan-story").textContent = st[2] || "";
     var __tg = document.getElementById("jan-story-toggle");
     if (__tg && document.getElementById("jan-story-more").className === "hidden") {
       __tg.textContent = "read more";
@@ -29062,7 +29090,7 @@ function alcRenderRecipes() {
   }
 
   /* first-open story feed: plain words, one idea per screen */
-  var JAN_STORY = [
+  var JAN_FEED = [
     { art: "banner", title: "the village went dark",
       text: "Every new year, bright lanterns scare away the Nian, a monster. This year, all the lights went out. The Nian is coming." },
     { art: "star", title: "li na went to get stars",
@@ -29105,7 +29133,7 @@ function alcRenderRecipes() {
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function janStoryRender() {
-    var beat = JAN_STORY[janStoryIdx];
+    var beat = JAN_FEED[janStoryIdx];
     var vis = document.getElementById("jan-feed-visual");
     var body = document.getElementById("jan-feed-body");
     if (!beat || !vis || !body) { return; }
@@ -29148,21 +29176,21 @@ function alcRenderRecipes() {
       body.appendChild(p);
     }
     var dots = "";
-    for (var i = 0; i < JAN_STORY.length; i++) {
+    for (var i = 0; i < JAN_FEED.length; i++) {
       dots += (i === janStoryIdx ? "\u25CF" : "\u25CB") + " ";
     }
     document.getElementById("jan-feed-dots").textContent = dots;
     document.getElementById("jan-feed-count").textContent =
-      (janStoryIdx + 1) + " / " + JAN_STORY.length;
+      (janStoryIdx + 1) + " / " + JAN_FEED.length;
     document.getElementById("jan-feed-back").className =
       "jan-feed-back" + (janStoryIdx === 0 ? " hidden" : "");
     document.getElementById("jan-feed-next").textContent =
-      janStoryIdx === JAN_STORY.length - 1 ? "start \u2605" : "next";
+      janStoryIdx === JAN_FEED.length - 1 ? "start \u2605" : "next";
     document.getElementById("jan-feed-skip").className =
-      janStoryIdx === JAN_STORY.length - 1 ? "jan-feed-skip hidden" : "jan-feed-skip";
+      janStoryIdx === JAN_FEED.length - 1 ? "jan-feed-skip hidden" : "jan-feed-skip";
   }
   function janStoryNext() {
-    if (janStoryIdx >= JAN_STORY.length - 1) { janStoryEnd(); return; }
+    if (janStoryIdx >= JAN_FEED.length - 1) { janStoryEnd(); return; }
     janStoryIdx++; janStoryRender();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
