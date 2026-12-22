@@ -3218,6 +3218,33 @@ body.jan-frame-on #jan-screen,body.jan-frame-on #countdown-screen{max-width:none
  .janfx-col-4:nth-child(2n+1){clear:none}
 }
 </style>
+<style id="janfx3-ui">
+/* ===== janfx3 fixes ===== */
+#jan-screen button,#countdown-screen button{width:auto;margin:0}
+.janfx-root .janfx-nav{display:table;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px 0;padding:8px 12px}
+.janfx-root .janfx-nav-link{display:table-cell;width:20%;vertical-align:middle;height:44px;margin:0;padding:2px 4px;background:#fff;color:#191a17;font-size:13px}
+.janfx-root .janfx-nav-link.janfx-is-active{background:#191a17;color:#fff;border-color:#191a17}
+@media (min-width:640px){.janfx-root .janfx-nav{border-spacing:8px 0;padding:8px 32px}.janfx-root .janfx-nav-link{font-size:14px;padding:2px 8px}}
+@media (max-width:639px){.janfx-nav-link .janfx-ico{display:none}}
+.janfx-root .janfx-level{width:100%;background:#fff;color:#191a17}
+.janfx-root .janfx-level.janfx-is-active{background:#191a17;color:#fff}
+.janfx-root .janfx-chip{display:inline-block;padding:2px 8px;border:1px solid #191a17;background:#fff;color:#191a17;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em}
+.janfx-root .janfx-chip.janfx-is-on{background:#191a17;color:#fff}
+.janfx-root .janfx-col-v{float:left;width:50%}
+.janfx-root .janfx-col-v:nth-child(2n+1){clear:left}
+.janfx-root #jan-map .janfx-item{padding:4px 8px}
+.janfx-root #jan-map .janfx-item-name{font-size:15px}
+.janfx-root #jan-map .janfx-item-sub{font-size:12px}
+.janfx-root .janfx-team-crest{background:#191a17;border-radius:50%;width:44px;height:44px;text-align:center;line-height:44px}
+.janfx-root .janfx-team-crest img{vertical-align:middle}
+.janfx-root .janfx-small{min-height:32px;padding:4px 10px;font-size:12px;line-height:18px}
+.janfx-root .janfx-footer-note{display:block;font-size:13px;margin-bottom:6px}
+.janfx-root #jan-test-spot{margin-top:16px;padding:8px;border:2px dashed #4b4a43;font-size:12px}
+.janfx-root #jan-test-spot .janfx-redeem-h{font-size:14px}
+.janfx-root #jan-test-spot .janfx-body-text{font-size:12px}
+.janfx-root .janfx-story-action{margin-top:12px}
+.janfx-root #jan-hint{margin-top:10px;font-size:14px;color:#4b4a43}
+</style>
 </head>
 <body class="fx-app">
 <div id="notif-wrap"></div>
@@ -3697,16 +3724,19 @@ body.jan-frame-on #jan-screen,body.jan-frame-on #countdown-screen{max-width:none
             <p class="janfx-label"><span class="janfx-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 5v15m0-15C8 2 4 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-2-1-6-2-10 1Z"/></svg></span><span id="jan-story-day">Daily Story</span></p>
             <h2 id="jan-story-title" class="janfx-story-title"></h2>
             <p id="jan-story" class="janfx-story-text"></p>
+            <div id="jan-story-more" class="hidden">
             <p id="jan-lina" class="janfx-story-more"><i></i></p>
-          </article></div>
-          <div class="janfx-split-b"><section id="jan-status" class="janfx-panel janfx-stars"></section></div>
-        </div>
-        <p class="janfx-body-text janfx-stack">Every Lunar New Year, lanterns and fireworks drive away the
+        <p class="janfx-story-text">Every Lunar New Year, lanterns and fireworks drive away the
         <b>Nian</b>. This year it came early and the villages had no light.
         <b>Li Na</b> flew to the sky for stars, but the <b>Yingmo</b> swallowed
         her and scattered them. They love puzzles &mdash; solve theirs, win
         stars back, and light the village. Enough stars and the Nian flees
         and Li Na goes free.</p>
+            </div>
+            <div class="janfx-story-action"><button type="button" id="jan-story-toggle" class="janfx-btn2">Read Chapter 01</button></div>
+          </article></div>
+          <div class="janfx-split-b"><section id="jan-status" class="janfx-panel janfx-stars"></section></div>
+        </div>
         <div id="jan-game">
         <section class="janfx-stack">
           <div class="janfx-section-title janfx-clear"><h2 class="janfx-section-h"><span class="janfx-ico"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 22V3m0 1c5-5 9 4 15 0v11c-6 4-10-5-15 0"/></svg></span>Team Totals</h2><span class="janfx-label janfx-section-aside">Collective stars</span></div>
@@ -3714,8 +3744,6 @@ body.jan-frame-on #jan-screen,body.jan-frame-on #countdown-screen{max-width:none
         </section>
         <section class="janfx-stack">
           <div class="janfx-section-title janfx-clear"><h2 class="janfx-section-h"><span class="janfx-ico"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2Zm6-2v15m8-12v15"/></svg></span>Village Map</h2><span class="janfx-label janfx-section-aside" id="jan-map-aside"></span></div>
-          <p class="janfx-body-text">The village is drawn in words: &#9733; means lit, &#9734; means
-          still dark. Every star you return lights it a little more.</p>
           <div id="jan-map"></div>
         </section>
         </div>
@@ -3754,7 +3782,7 @@ body.jan-frame-on #jan-screen,body.jan-frame-on #countdown-screen{max-width:none
           <div class="janfx-level-col"><button class="jan-tier janfx-level" data-tier="medium"><span class="janfx-level-name">Medium</span><span class="janfx-level-sub">+3 stars</span></button></div>
           <div class="janfx-level-col"><button class="jan-tier janfx-level" data-tier="hard"><span class="janfx-level-name">Hard</span><span class="janfx-level-sub">+5 stars</span></button></div>
         </div>
-        <div id="jan-puzzle" class="hidden">
+        <div id="jan-puzzle">
           <article class="janfx-panel">
             <div class="janfx-taunt"><div class="janfx-taunt-icon"><span class="janfx-ico"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M9 3H4v6a2.5 2.5 0 1 1 0 5v6h6a2.5 2.5 0 1 1 5 0h5v-6a2.5 2.5 0 1 0 0-5V3h-6a2.5 2.5 0 1 1-5 0Z"/></svg></span></div><blockquote class="janfx-taunt-text" id="jan-taunt"><i></i></blockquote></div>
             <div class="janfx-puzzle-body">
@@ -3762,15 +3790,17 @@ body.jan-frame-on #jan-screen,body.jan-frame-on #countdown-screen{max-width:none
               <p id="jan-puzzle-text" class="janfx-question"></p>
               <div class="janfx-form"><div class="janfx-form-row">
                 <div class="janfx-form-input"><input id="jan-answer-input" class="janfx-input" type="text" placeholder="your answer" autocomplete="off"></div>
-                <div class="janfx-form-action"><button id="jan-answer-btn" class="janfx-btn">answer</button></div>
+                <div class="janfx-form-action"><button id="jan-answer-btn" class="janfx-btn">Submit Answer</button></div>
               </div></div>
+              <div class="janfx-story-action"><button type="button" id="jan-hint-btn" class="janfx-btn2">hint</button></div>
+              <p id="jan-hint" class="hidden">The Yingmo love one-word answers. Think like a shadow: what hides, follows, or whispers?</p>
             </div>
           </article>
         </div>
       </section>
       <section id="jan-tab-rewards" class="hidden">
         <div class="janfx-intro">
-        <p class="janfx-label janfx-intro-kicker"><span class="janfx-ico"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 1.5l2.9 6.7 7.3.7-5.5 4.8 1.6 7.1-6.3-3.7-6.3 3.7 1.6-7.1-5.5-4.8 7.3-.7z"/></svg></span>Star Rewards</p>
+        <p class="janfx-label janfx-intro-kicker"><span class="janfx-ico"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 1.5l2.9 6.7 7.3.7-5.5 4.8 1.6 7.1-6.3-3.7-6.3 3.7 1.6-7.1-5.5-4.8 7.3-.7z"/></svg></span id="jan-rewards-eyebrow">0 stars collected</p>
         <h1 class="janfx-intro-title">Rewards &amp; Ranks</h1>
         <p class="janfx-intro-text">Redeem a code, check your milestones, and see who is leading the hunt.</p>
       </div>
@@ -3780,8 +3810,8 @@ body.jan-frame-on #jan-screen,body.jan-frame-on #countdown-screen{max-width:none
           <b>your own</b> code &mdash; sharing yours will not help anyone
           else. Max 10 stars a day.</p>
           <div class="janfx-form"><div class="janfx-form-row">
-            <div class="janfx-form-input"><input id="jan-code-input" class="janfx-input" type="text" placeholder="hidden code" autocomplete="off"></div>
-            <div class="janfx-form-action"><button id="jan-code-btn" class="janfx-btn">claim</button></div>
+            <div class="janfx-form-input"><input id="jan-code-input" class="janfx-input" type="text" placeholder="Enter your event code" autocomplete="off"></div>
+            <div class="janfx-form-action"><button id="jan-code-btn" class="janfx-btn">Redeem Code</button></div>
           </div></div>
           <div id="jan-test-spot" class="hidden">
             <h2 class="janfx-redeem-h">Test hiding spot (beta only)</h2>
@@ -3823,8 +3853,9 @@ body.jan-frame-on #jan-screen,body.jan-frame-on #countdown-screen{max-width:none
         <div class="janfx-footer-in janfx-clear">
           <div class="janfx-footer-l"><span class="janfx-ico"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 5v15m0-15C8 2 4 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-2-1-6-2-10 1Z"/></svg></span><strong>Readium</strong> / The Star Hunt</div>
           <div class="janfx-footer-r">
-            <button id="jan-dec-leftover-btn" class="janfx-btn2 hidden">visit the empty workshop</button>
-            <button id="jan-back-btn" class="janfx-btn2">home</button>
+            <span class="janfx-footer-note">January event &middot; Jan 1&ndash;31</span>
+            <button id="jan-dec-leftover-btn" class="janfx-btn2 janfx-small hidden">visit the empty workshop</button>
+            <button id="jan-back-btn" class="janfx-btn2 janfx-small">home</button>
           </div>
         </div>
       </footer>
@@ -28622,7 +28653,7 @@ function alcRenderRecipes() {
   var EVT_JAN_END = Date.UTC(2027, 1, 1, 6, 0, 0);     /* Feb 1 00:00 CST */
   var EVT_SIM = null;
   (function () {
-    if (typeof JAN_TEST === "undefined" || !JAN_TEST) { return; }
+    /* simdate: beta only (JAN_TEST declared later, cannot check here) */
     var q = window.location.search || "";
     var m = q.match(/[?&]simdate=(\d{8})(\d{4})?/);
     if (m) {
@@ -28732,6 +28763,11 @@ function alcRenderRecipes() {
       var __js = document.getElementById("jan-screen");
       if (__js && __js.className.indexOf("hidden") === -1) { enterCountdown(); } }
     janPlantSpots();
+    if (EVT_SIM !== null && !window.__simEntered) {
+      window.__simEntered = true;
+      if (phase === "countdown") { enterCountdown(); }
+      else if (phase === "jan") { enterJan(); }
+    }
     if (typeof renderPinnedHome === "function") { try { renderPinnedHome(); } catch (e) {} }
   }
   setInterval(function () {
@@ -28907,6 +28943,10 @@ function alcRenderRecipes() {
     document.getElementById("jan-story-title").textContent =
       st[0] + " \u00B7 Jan " + day + ": " + st[1];
     document.getElementById("jan-story").textContent = st[2];
+    var __tg = document.getElementById("jan-story-toggle");
+    if (__tg && document.getElementById("jan-story-more").className === "hidden") {
+      __tg.textContent = "Read Chapter " + (day < 10 ? "0" : "") + day;
+    }
     document.querySelector("#jan-lina i").textContent =
       JAN_LINA[(day - 1) % JAN_LINA.length];
   }
@@ -28931,6 +28971,10 @@ function alcRenderRecipes() {
       if (nav) { nav.className = "janfx-nav-link" + (x === t ? " janfx-is-active" : ""); }
     });
     if (t === "countdown") { janCdRender(); }
+    if (t === "puzzles" && !janTier) {
+      var __e = document.querySelector('.jan-tier[data-tier="easy"]');
+      if (__e) { __e.onclick(); }
+    }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function janCdRender() {
@@ -29183,14 +29227,6 @@ function alcRenderRecipes() {
   function janRenderMap(village) {
     var box = document.getElementById("jan-map");
     box.innerHTML = "";
-    var p = document.createElement("p");
-    var mapStar = document.createElement("img");
-    mapStar.src = JAN_ART.star; mapStar.alt = "star";
-    mapStar.style.width = "20px"; mapStar.style.height = "20px";
-    mapStar.style.verticalAlign = "middle";
-    p.appendChild(mapStar);
-    p.appendChild(document.createTextNode(" " + village + " stars light the village"));
-    box.appendChild(p);
     var litCount = 0;
     var grid = document.createElement("ul");
     grid.className = "janfx-grid janfx-clear";
@@ -29210,8 +29246,8 @@ function alcRenderRecipes() {
       var nm = document.createElement("p"); nm.className = "janfx-item-name";
       nm.textContent = a.name; body.appendChild(nm);
       var sub = document.createElement("p"); sub.className = "janfx-item-sub";
-      sub.textContent = lit ? (JAN_AREA_TEXT[a.name] || "lit!")
-        : "dark \u00B7 lights at " + a.at + " stars";
+      sub.textContent = a.at + " stars" + (lit ? " \u00B7 lit" : " to light");
+      if (lit && JAN_AREA_TEXT[a.name]) { item.title = JAN_AREA_TEXT[a.name]; }
       body.appendChild(sub); inner.appendChild(body);
       var end = document.createElement("div"); end.className = "janfx-item-end";
       var bd = document.createElement("span");
@@ -29222,7 +29258,7 @@ function alcRenderRecipes() {
     });
     box.appendChild(grid);
     var aside = document.getElementById("jan-map-aside");
-    if (aside) { aside.textContent = litCount + " of " + JAN_AREAS.length + " areas lit"; }
+    if (aside) { aside.textContent = litCount + " of " + JAN_AREAS.length + " areas lit \u00B7 " + village + " stars"; }
   }
   function janRenderTeams(teamStars, myTeam) {
     var box = document.getElementById("jan-teams");
@@ -29239,7 +29275,7 @@ function alcRenderRecipes() {
       var crest = document.createElement("div"); crest.className = "janfx-team-crest";
       var logo = document.createElement("img");
       logo.src = JAN_ART.logo[t.id]; logo.alt = t.name + " team logo";
-      logo.style.width = "44px"; logo.style.height = "44px";
+      logo.style.width = "38px"; logo.style.height = "38px";
       crest.appendChild(logo); card.appendChild(crest);
       var meta = document.createElement("div"); meta.className = "janfx-team-meta";
       var dir = document.createElement("p"); dir.className = "janfx-team-dir";
@@ -29287,8 +29323,9 @@ function alcRenderRecipes() {
       var nm = document.createElement("p"); nm.className = "janfx-item-name";
       nm.textContent = r.label; body.appendChild(nm);
       var sub = document.createElement("p"); sub.className = "janfx-item-sub";
-      sub.textContent = r.at + " stars" +
-        (JAN_REWARD_TEXT[r.at] ? " \u00B7 " + JAN_REWARD_TEXT[r.at] : "");
+      sub.textContent = ((r.at === 25 || r.at === 150) ? "Lantern" : "Title") +
+        " \u00B7 " + r.at + " stars";
+      if (JAN_REWARD_TEXT[r.at]) { row.title = JAN_REWARD_TEXT[r.at]; }
       body.appendChild(sub); inner.appendChild(body);
       var end = document.createElement("div"); end.className = "janfx-item-end";
       var bd = document.createElement("span");
@@ -29297,6 +29334,8 @@ function alcRenderRecipes() {
       end.appendChild(bd); inner.appendChild(end);
       row.appendChild(inner); box.appendChild(row);
     });
+    var __eb = document.getElementById("jan-rewards-eyebrow");
+    if (__eb) { __eb.textContent = mine + " stars collected"; }
     var raside = document.getElementById("jan-rewards-aside");
     if (raside) { raside.textContent = unlockedCount + " of " + JAN_REWARDS.length + " unlocked"; }
     var fin = document.createElement("div");
@@ -29489,6 +29528,17 @@ function alcRenderRecipes() {
   document.getElementById("jan-code-btn").onclick = function () {
     janClaim(janNorm(document.getElementById("jan-code-input").value));
   };
+  document.getElementById("jan-hint-btn").onclick = function () {
+    var h = document.getElementById("jan-hint");
+    h.className = h.className === "hidden" ? "" : "hidden";
+  };
+  document.getElementById("jan-story-toggle").onclick = function () {
+    var m = document.getElementById("jan-story-more");
+    var open = m.className === "hidden";
+    m.className = open ? "" : "hidden";
+    var day = janDay();
+    this.textContent = (open ? "Close Chapter " : "Read Chapter ") + (day < 10 ? "0" : "") + day;
+  };
   document.getElementById("jan-answer-btn").onclick = function () {
     janClaim(janNorm(document.getElementById("jan-answer-input").value));
   };
@@ -29507,7 +29557,7 @@ function alcRenderRecipes() {
         "Jan " + day + " " + janTier + " puzzle: " + list[(day - 1) % list.length];
       document.getElementById("jan-puzzle").className = "";
       var __rl = document.getElementById("jan-riddle-label");
-      if (__rl) { __rl.textContent = "The " + tier.charAt(0).toUpperCase() + tier.slice(1) + " Riddle"; }
+      if (__rl) { __rl.textContent = "The " + janTier.charAt(0).toUpperCase() + janTier.slice(1) + " Riddle"; }
       janMsg("");
     };
   });
