@@ -254,6 +254,12 @@
 #docs-screen .doc-item-s{display:block;font:12px Arial,Helvetica,sans-serif;color:#4e5a61;margin-top:2px}
 #docs-screen #doc-msg{font-weight:bold;font-size:14px;margin:6px 0}
 #docs-screen .doc-hidden{display:none !important}
+#docs-screen #doc-dl-popup{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:9999}
+#docs-screen #doc-dl-popup.doc-hidden{display:none !important}
+#docs-screen #doc-dl-card{max-width:420px;width:92%;margin:60px auto;background:#f8f6ee;border:2px solid #191a17;border-radius:8px;box-shadow:2px 2px 0 #191a17;padding:16px;box-sizing:border-box}
+#docs-screen #doc-dl-card h2{font-family:Georgia,serif;margin:0 0 8px}
+#docs-screen #doc-dl-card .doc-btn{display:block;width:100%;margin:6px 0}
+
 </style>
 
 <style>
@@ -4772,19 +4778,26 @@ body.jan-frame-on{background:#e7e2d6 !important}
   </div>
 
   <div id="doc-edit-view" class="doc-hidden">
-    <div class="doc-row"><button id="doc-list-btn" class="doc-btn doc-btn2">&larr; all docs</button><button id="doc-share-btn" class="doc-btn doc-btn2">share</button><button id="doc-delete-btn" class="doc-btn doc-btn2">delete</button></div>
+    <div class="doc-row"><button id="doc-list-btn" class="doc-btn doc-btn2">&larr; all docs</button><button id="doc-download-btn" class="doc-btn">download</button><button id="doc-share-btn" class="doc-btn doc-btn2">share</button><button id="doc-delete-btn" class="doc-btn doc-btn2">delete</button></div>
     <input id="doc-title" class="doc-input" type="text" maxlength="120" placeholder="title">
     <textarea id="doc-body" class="doc-body" placeholder="start writing..."></textarea>
     <p class="doc-note"><span id="doc-words">0 words</span> &middot; <span id="doc-saved">saved</span></p>
     <div class="doc-panel">
-      <p class="doc-note"><b>download</b> — .txt is the kindle format:</p>
-      <button id="doc-dl-txt" class="doc-btn doc-btn-big">download .txt for kindle</button>
-      <div class="doc-row"><button id="doc-dl-html" class="doc-btn doc-btn2 doc-btn-small">.html</button><button id="doc-dl-md" class="doc-btn doc-btn2 doc-btn-small">.md</button></div>
-      <p class="doc-note"><b>send to kindle:</b> download the .txt, then email that .txt file to your kindle address (find it in amazon &rarr; manage your content and devices &rarr; devices) and it shows up in your library.</p>
       <p class="doc-note" id="doc-share-note"><b>collaborate:</b> add someone by username and they get a note that you sent them a doc — tapping it opens it. doc code (backup):</p>
       <p class="doc-note"><b id="doc-code"></b></p>
       <div class="doc-row"><input id="doc-share-name" class="doc-input" type="text" maxlength="20" placeholder="username to add" style="display:inline-block;width:60%"><button id="doc-add-editor-btn" class="doc-btn">add editor</button></div>
       <div id="doc-editors"></div>
+    </div>
+  </div>
+  <div id="doc-dl-popup" class="doc-hidden">
+    <div id="doc-dl-card">
+      <h2>download</h2>
+      <p class="doc-note">.txt is the kindle format:</p>
+      <button id="doc-dl-txt" class="doc-btn doc-btn-big">download .txt for kindle</button>
+      <button id="doc-dl-html" class="doc-btn doc-btn2">download .html</button>
+      <button id="doc-dl-md" class="doc-btn doc-btn2">download .md</button>
+      <p class="doc-note"><b>send to kindle:</b> download the .txt, then email that .txt file to your kindle address (find it in amazon &rarr; manage your content and devices &rarr; devices) and it shows up in your library.</p>
+      <button id="doc-dl-close" class="doc-btn doc-btn2">close</button>
     </div>
   </div>
 </div>
@@ -13624,9 +13637,12 @@ function lhWbInit() {
       });
     });
   };
-  docEl("doc-dl-txt").onclick = function () { docDownload("txt"); };
-  docEl("doc-dl-html").onclick = function () { docDownload("html"); };
-  docEl("doc-dl-md").onclick = function () { docDownload("md"); };
+  docEl("doc-download-btn").onclick = function () { docEl("doc-dl-popup").className = ""; };
+  docEl("doc-dl-close").onclick = function () { docEl("doc-dl-popup").className = "doc-hidden"; };
+  docEl("doc-dl-popup").onclick = function (e) { if (e.target === docEl("doc-dl-popup")) docEl("doc-dl-popup").className = "doc-hidden"; };
+  docEl("doc-dl-txt").onclick = function () { docEl("doc-dl-popup").className = "doc-hidden"; docDownload("txt"); };
+  docEl("doc-dl-html").onclick = function () { docEl("doc-dl-popup").className = "doc-hidden"; docDownload("html"); };
+  docEl("doc-dl-md").onclick = function () { docEl("doc-dl-popup").className = "doc-hidden"; docDownload("md"); };
   var docShareBusy = false;
   var docDmSending = {};
   function docDmPendingKey(me, inviteeUid) { return "docDmPending_" + me + "_" + inviteeUid; }
