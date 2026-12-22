@@ -3497,7 +3497,7 @@ body.jan-frame-on{background:#e7e2d6 !important}
 <div id="home-screen">
   <div class="fx-home">
   <div class="fx-logo">
-  <img src="christmas-logo.gif" alt="Readium!" class="logo-img">
+  <img id="home-logo" src="christmas-logo.gif" alt="Readium!" class="logo-img">
   <p class="subtext" id="home-tagline">December event is LIVE!!! -chickn</p>
   <p class="subtext" style="font-size:14px">beta site - test version. real site: <a href="http://readium.ink">readium.ink</a></p>
   </div>
@@ -29916,7 +29916,15 @@ function alcRenderRecipes() {
     }
     if (typeof janSpotFill === "function") { janSpotFill(); }
   }
+  function applyLogoSwap() {
+    var img = document.getElementById("home-logo");
+    if (!img) { return; }
+    var now = (typeof JAN_TEST !== "undefined" && JAN_TEST) ? evtNow() : Date.now();
+    var want = now >= EVT_JAN_START ? "logo.png" : "christmas-logo.gif";
+    if ((img.getAttribute("src") || "") !== want) { img.src = want; }
+  }
   function applyEventPhase() {
+    applyLogoSwap();
     var phase = evtPhase();
     var betaDefault = (typeof JAN_TEST !== "undefined" && JAN_TEST && EVT_SIM === null);
     function show(id, on) {
