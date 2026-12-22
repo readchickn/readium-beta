@@ -3999,6 +3999,7 @@ body.jan-frame-on{background:#e7e2d6 !important}
             <div class="janfx-taunt"><div class="janfx-taunt-icon"></div><blockquote class="janfx-taunt-text" id="jan-taunt"><i></i></blockquote></div>
             <div class="janfx-puzzle-body">
               <h2 class="janfx-label" id="jan-riddle-label">the riddle</h2>
+              <p id="jan-puzzle-howto" style="margin:2px 0 8px;font-size:13px;font-style:italic;"></p>
               <p id="jan-puzzle-text" class="janfx-question"></p>
               <div class="janfx-form"><div class="janfx-form-row">
                 <div class="janfx-form-input"><input id="jan-answer-input" class="janfx-input" type="text" placeholder="your answer" autocomplete="off"></div>
@@ -4015,6 +4016,7 @@ body.jan-frame-on{background:#e7e2d6 !important}
           <p class="janfx-body-text">Codes are hidden all over Readium, and each hiding spot shows
           <b>your own</b> code &mdash; sharing yours will not help anyone
           else. Max 10 stars a day.</p>
+          <p id="jan-weekly-clue" class="janfx-body-text hidden"></p>
           <div class="janfx-form"><div class="janfx-form-row">
             <div class="janfx-form-input"><input id="jan-code-input" class="janfx-input" type="text" placeholder="your code" autocomplete="off"></div>
             <div class="janfx-form-action"><button id="jan-code-btn" class="janfx-btn">claim</button></div>
@@ -29507,105 +29509,394 @@ function alcRenderRecipes() {
      the claim code, checked by Firebase rules against the hidden janCodes
      list. A wrong answer is simply a code that does not exist. */
   var JAN_PUZZLES = {
-    easy: [
-      "I have hands but I cannot clap. What am I?",
-      "What has keys but cannot open a single lock?",
-      "I am tall when I am young and short when I am old. What am I?",
-      "What gets wetter the more it dries?",
-      "What has a neck but no head?",
-      "I run but never walk, have a mouth but never talk, have a bed but never sleep. What am I?",
-      "What has one eye but cannot see?",
-      "The more of me you take away, the bigger I get. What am I?",
-      "What has ears but cannot hear?",
-      "I fly without wings and cry without eyes. What am I?",
-      "I burst in the sky with colors and a bang to scare the Nian away, but I am gone in a blink. What am I?",
-      "I crow at sunrise and wear a red crest on my head. I am one of the twelve animals of the year. What am I?",
-      "I am full of holes, but I can hold lots of water. What am I?",
-      "Lucky money travels inside me in a red paper coat. You seal me shut, then tear me open. What am I?",
-      "Eat me long and uncut for a long life, twirled up in a warm bowl. What am I?",
-      "I am a small orange fruit given for good luck, and I peel apart in juicy pieces. What am I?",
-      "I pop and crackle in a long red string to frighten the Nian. What am I?",
-      "Worms make me, soft and shiny, and festival clothes are sewn from me. What am I?",
-      "I ring when you shake me, and I hang in temples and on doors. What am I?",
-      "I get smaller every time you wash with me, and I make bubbles. What am I?",
-      "I have bristles but no hair, and I visit your teeth twice a day. What am I?",
-      "I keep you warm all night, but I never sleep myself. What am I?",
-      "I have two blades and two finger holes, and I cut paper for lanterns. What am I?",
-      "I rumble after lightning flashes, but you can never see me. What am I?",
-      "I am a tiny lake that appears after rain and vanishes in the sun. What am I?",
-      "I hang from the roof in winter, pointy and clear, and I melt in the spring. What am I?",
-      "I keep your fingers together and warm, with one thumb all alone. What am I?",
-      "I stand by the sea and shine my light so boats can find their way home. What am I?",
-      "I always know which way is north, so travelers never lose their way. What am I?",
-      "I am a swinging bed tied between two trees. What am I?",
-      "I have colorful bars that you tap with mallets to make music. What am I?"
+    "easy": [
+      [
+        "riddle",
+        "I have hands but I cannot clap. What am I?"
+      ],
+      [
+        "caesar cipher",
+        "Decode TMERS \u2014 every letter was shifted 4 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: -.-. .- -. -.. .-.. ."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 20-15-23-5-12"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: TTBEOL"
+      ],
+      [
+        "reverse word",
+        "Written backwards: REVIR"
+      ],
+      [
+        "logic puzzle",
+        "I am a 6-letter word. My letters add up to 45 (A=1, B=2 ... Z=26), I start with N and end with E. Clue: What has one eye but cannot see?"
+      ],
+      [
+        "riddle",
+        "The more of me you take away, the bigger I get. What am I?"
+      ],
+      [
+        "caesar cipher",
+        "Decode HTWS \u2014 every letter was shifted 5 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: -.-. .-.. --- ..- -.."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 6-9-18-5-23-15-18-11"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: RESOTOR"
+      ],
+      [
+        "reverse word",
+        "Written backwards: EGNOPS"
+      ],
+      [
+        "logic puzzle",
+        "I am a 8-letter word. My letters add up to 94 (A=1, B=2 ... Z=26), I start with E and end with E. Clue: Lucky money travels inside me in a red paper coat. You seal me shut, then tear me open. What am I?"
+      ],
+      [
+        "riddle",
+        "Eat me long and uncut for a long life, twirled up in a warm bowl. What am I?"
+      ],
+      [
+        "caesar cipher",
+        "Decode ZGTMKXOTK \u2014 every letter was shifted 6 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: ..-. .. .-. . -.-. .-. .- -.-. -.- . .-."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 19-9-12-11"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: BLEL"
+      ],
+      [
+        "reverse word",
+        "Written backwards: PAOS"
+      ],
+      [
+        "logic puzzle",
+        "I am a 10-letter word. My letters add up to 146 (A=1, B=2 ... Z=26), I start with T and end with H. Clue: I have bristles but no hair, and I visit your teeth twice a day. What am I?"
+      ],
+      [
+        "riddle",
+        "I keep you warm all night, but I never sleep myself. What am I?"
+      ],
+      [
+        "caesar cipher",
+        "Decode ZJPZZVYZ \u2014 every letter was shifted 7 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: - .... ..- -. -.. . .-."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 16-21-4-4-12-5"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: ELCICI"
+      ],
+      [
+        "reverse word",
+        "Written backwards: NETTIM"
+      ],
+      [
+        "logic puzzle",
+        "I am a 10-letter word. My letters add up to 124 (A=1, B=2 ... Z=26), I start with L and end with E. Clue: I stand by the sea and shine my light so boats can find their way home. What am I?"
+      ],
+      [
+        "riddle",
+        "I always know which way is north, so travelers never lose their way. What am I?"
+      ],
+      [
+        "caesar cipher",
+        "Decode JCOOQEM \u2014 every letter was shifted 2 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: -..- -.-- .-.. --- .--. .... --- -. ."
+      ]
     ],
-    medium: [
-      "A shadow cipher: each letter was shifted 3 places forward. Decode ODQWHUQ.",
-      "2, 6, 12, 20, 30, ... what comes next? Spell the number out in one word.",
-      "A shadow cipher: each letter was shifted 5 places forward. Decode RTTSQNLMY.",
-      "3, 5, 7, 11, 13, ... what comes next? Spell the number out in one word.",
-      "1, 4, 9, 16, 25, ... what comes next? Spell the number out in one word.",
-      "1, 1, 2, 3, 5, 8, ... what comes next? Spell the number out in one word.",
-      "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?",
-      "I have cities but no houses, forests but no trees, and rivers without water. What am I?",
-      "What belongs to you, but everyone else uses it more than you do?",
-      "Forward I am heavy, but backward I am not. What am I?",
-      "A shadow cipher: each letter was shifted 3 places forward. Decode SURVSHULWB.",
-      "4, 9, 19, 34, 54, ... what comes next? Spell the number out in one word.",
-      "A shadow cipher: each letter was shifted 5 places forward. Decode MFWRTSD.",
-      "Rearrange the letters of DORMITORY to make two words for a messy bedroom. Answer in one word.",
-      "2, 3, 6, 11, 18, 27, ... what comes next? Spell the number out in one word.",
-      "What has many teeth, but cannot bite?",
-      "A shadow cipher: each letter was shifted 2 places forward. Decode HQTVWPG.",
-      "9, 16, 23, 30, ... what comes next? Spell the number out in one word.",
-      "I am an odd number. Take away one letter and I become even. Spell me in one word.",
-      "A shadow cipher: A=1, B=2, and so on to Z=26. Decode 26-15-4-9-1-3.",
-      "1, 2, 4, 7, 11, 16, ... what comes next? Spell the number out in one word.",
-      "What runs around the whole yard without ever moving?",
-      "A shadow cipher: each letter was shifted 4 places forward. Decode EFYRHERGI.",
-      "What word is spelled wrong in every single dictionary?",
-      "3, 6, 12, 24, 48, ... what comes next? Spell the number out in one word.",
-      "Folded like little gold ingots and eaten for wealth at the New Year feast, we are dough pockets with a tasty middle. What are we?",
-      "A mirror cipher: A swaps with Z, B with Y, C with X, and so on. Decode VJFRMLC.",
-      "100, 90, 81, 73, 66, ... what comes next? Spell the number out in one word.",
-      "I have a head, a tail, I am brown, and I have no legs. What am I?",
-      "What has a thumb and four fingers, but is not alive?",
-      "Li Na hangs lanterns: 4 on the first night, twice as many the second night, twice again the third night. How many on the third night? Spell the number out in one word."
+    "medium": [
+      [
+        "morse code",
+        "Decode this signal: .-.. .- -. - . .-. -."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 6-15-18-20-25-20-23-15"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: MTNGHLOIO"
+      ],
+      [
+        "reverse word",
+        "Written backwards: NEETNEVES"
+      ],
+      [
+        "logic puzzle",
+        "1, 4, 9, 16, 25, ... what comes next? Spell the number out in one word."
+      ],
+      [
+        "riddle",
+        "1, 1, 2, 3, 5, 8, ... what comes next? Spell the number out in one word."
+      ],
+      [
+        "caesar cipher",
+        "Decode HFKR \u2014 every letter was shifted 3 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: -- .- .--."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 14-1-13-5"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: OTN"
+      ],
+      [
+        "reverse word",
+        "Written backwards: YTIREPSORP"
+      ],
+      [
+        "logic puzzle",
+        "4, 9, 19, 34, 54, ... what comes next? Spell the number out in one word."
+      ],
+      [
+        "riddle",
+        "A shadow cipher: each letter was shifted 5 places forward. Decode MFWRTSD."
+      ],
+      [
+        "caesar cipher",
+        "Decode HMVXCVSSQ \u2014 every letter was shifted 4 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: - .... .. .-. - -.-- . .. --. .... -"
+      ],
+      [
+        "number code",
+        "Decode these numbers: 3-15-13-2"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: NFREOUT"
+      ],
+      [
+        "reverse word",
+        "Written backwards: NEVESYTRIHT"
+      ],
+      [
+        "logic puzzle",
+        "I am a 5-letter word. My letters add up to 65 (A=1, B=2 ... Z=26), I start with S and end with N. Clue: I am an odd number. Take away one letter and I become even. Spell me in one word."
+      ],
+      [
+        "riddle",
+        "A shadow cipher: A=1, B=2, and so on to Z=26. Decode 26-15-4-9-1-3."
+      ],
+      [
+        "caesar cipher",
+        "Decode YBJSYDYBT \u2014 every letter was shifted 5 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: ..-. . -. -.-. ."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 1-2-21-14-4-1-14-3-5"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: ONLYCCIRRET"
+      ],
+      [
+        "reverse word",
+        "Written backwards: XISYTENIN"
+      ],
+      [
+        "logic puzzle",
+        "I am a 9-letter word. My letters add up to 115 (A=1, B=2 ... Z=26), I start with D and end with S. Clue: Folded like little gold ingots and eaten for wealth at the New Year feast, we are dough pockets with a tasty middle. What are we?"
+      ],
+      [
+        "riddle",
+        "A mirror cipher: A swaps with Z, B with Y, C with X, and so on. Decode VJFRMLC."
+      ],
+      [
+        "caesar cipher",
+        "Decode YODZE \u2014 every letter was shifted 6 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: .--. . -. -. -.--"
+      ],
+      [
+        "number code",
+        "Decode these numbers: 7-12-15-22-5"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: EITEXSN"
+      ]
     ],
-    hard: [
-      "On a phone keypad A=1, B=2, and so on: 16-8-15-5-14-9-24. What creature is it?",
-      "1, 11, 21, 1211, 111221, ... read the pattern aloud to find the next number. Spell it out digit by digit in one word.",
-      "I am always coming but I never arrive. What am I?",
-      "What five-letter word becomes shorter when you add two letters to it?",
-      "A shadow cipher with shifting steps of 1, 2, 3, 1, 2, 3... Decode TJ DEQZ (two words, answer in one word).",
-      "2, 3, 5, 9, 17, 33, ... what comes next? Spell the number out in one word.",
-      "The more of me you take, the more you leave behind. What am I?",
-      "I have branches, but no fruit, trunk, or leaves. What am I?",
-      "Rearrange the letters SILENT to make a word meaning to hear.",
-      "How many months have 28 days? Spell the number out in one word.",
-      "A shadow cipher: each letter was shifted 7 places forward. Decode ZVSZAPJL.",
-      "2, 6, 7, 21, 22, 66, 67, ... what comes next? Spell the number out in one word.",
-      "Two festival lanterns together cost 130 coins. The big one costs 50 coins more than the small one. How many coins is the small one? Spell the number out in one word.",
-      "A mirror cipher: A swaps with Z, B with Y, C with X, and so on. Decode TIZERGB.",
-      "1, 4, 10, 19, 31, ... what comes next? Spell the number out in one word.",
-      "Rearrange the letters of ASTRONOMER to make two words for someone who gazes at the night sky. Answer in one word.",
-      "A shadow cipher with shifting steps of 2, 3, 4, 2, 3, 4... Decode VZMNLKJW.",
-      "1, 3, 6, 10, 15, ... what comes next? Spell the number out in one word.",
-      "Li Na is twice as old as her little brother. In 12 years, Li Na will be 40. How old is her brother now? Spell the number out in one word.",
-      "Rearrange the letters of A GENTLEMAN to make two words for a polite, well-dressed man. Answer in one word.",
-      "A shadow cipher: each letter was shifted 9 places forward. Decode LHLUXWN.",
-      "1, 2, 6, 24, 120, ... what comes next? Spell the number out in one word.",
-      "O, T, T, F, F, S, S, ... these are the first letters of the counting numbers. What number comes next? Spell it out in one word.",
-      "1, 8, 27, 64, 125, ... what comes next? Spell the number out in one word.",
-      "The more of me you have, the less you can see. What am I?",
-      "One shadow holds 4 times as many stars as another. Together they hold 90 stars. How many does the smaller shadow hold? Spell the number out in one word.",
-      "Rearrange the letters of THE EYES to make two words meaning 'they watch'. Answer in one word.",
-      "A shadow cipher: each letter was shifted 6 places forward. Decode SUTYUUT.",
-      "3, 3, 6, 18, 72, ... what comes next? Spell the number out in one word.",
-      "What word looks exactly the same upside down as right side up, and means to move through water?",
-      "Multiply the number of animals of the year by the number of guardian teams. Add the number of village areas. Subtract the daily star cap. Spell the result in one word."
+    "hard": [
+      [
+        "anagram",
+        "Unscramble these letters: OHNPXEI"
+      ],
+      [
+        "reverse word",
+        "Written backwards: ENOENOOWTOWTENOEERHT"
+      ],
+      [
+        "logic puzzle",
+        "I am a 8-letter word. My letters add up to 137 (A=1, B=2 ... Z=26), I start with T and end with W. Clue: I am always coming but I never arrive. What am I?"
+      ],
+      [
+        "riddle",
+        "What five-letter word becomes shorter when you add two letters to it?"
+      ],
+      [
+        "caesar cipher",
+        "Decode ZOHKVD \u2014 every letter was shifted 7 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: ... .. -..- - -.-- ..-. .. ...- ."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 6-15-15-20-19-20-5-16-19"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: KANB"
+      ],
+      [
+        "reverse word",
+        "Written backwards: NETSIL"
+      ],
+      [
+        "logic puzzle",
+        "How many months have 28 days? Spell the number out in one word."
+      ],
+      [
+        "riddle",
+        "A shadow cipher: each letter was shifted 7 places forward. Decode ZVSZAPJL."
+      ],
+      [
+        "caesar cipher",
+        "Decode VYQJWPFTGFQPG \u2014 every letter was shifted 2 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: ..-. --- .-. - -.--"
+      ],
+      [
+        "number code",
+        "Decode these numbers: 7-18-1-22-9-20-25"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: OYTIXFRS"
+      ],
+      [
+        "reverse word",
+        "Written backwards: RERATSNOOM"
+      ],
+      [
+        "logic puzzle",
+        "A shadow cipher with shifting steps of 2, 3, 4, 2, 3, 4... Decode VZMNLKJW."
+      ],
+      [
+        "riddle",
+        "1, 3, 6, 10, 15, ... what comes next? Spell the number out in one word."
+      ],
+      [
+        "caesar cipher",
+        "Decode IRXUWHHQ \u2014 every letter was shifted 3 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: . .-.. . --. .- -. - -- .- -."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 3-25-3-12-15-14-5"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: NTWVENNETSYRDEDEUH"
+      ],
+      [
+        "reverse word",
+        "Written backwards: THGIE"
+      ],
+      [
+        "logic puzzle",
+        "1, 8, 27, 64, 125, ... what comes next? Spell the number out in one word."
+      ],
+      [
+        "riddle",
+        "The more of me you have, the less you can see. What am I?"
+      ],
+      [
+        "caesar cipher",
+        "Decode IMKLXIIR \u2014 every letter was shifted 4 places forward."
+      ],
+      [
+        "morse code",
+        "Decode this signal: - .... . -.-- ... . ."
+      ],
+      [
+        "number code",
+        "Decode these numbers: 13-15-14-19-15-15-14"
+      ],
+      [
+        "anagram",
+        "Unscramble these letters: TYTHRNHEEDSRXIDEU"
+      ],
+      [
+        "reverse word",
+        "Written backwards: SMIWS"
+      ],
+      [
+        "logic puzzle",
+        "I am a 10-letter word. My letters add up to 140 (A=1, B=2 ... Z=26), I start with F and end with E. Clue: Multiply the number of animals of the year by the number of guardian teams. Add the number of village areas. Subtract the daily star cap. Spell the result in one word."
+      ]
     ]
+  };
+
+  var JAN_HOWTO = {
+    "riddle": "think it through \u2014 one word answer",
+    "caesar cipher": "each letter was shifted forward \u2014 shift it back to read the word",
+    "morse code": "dots and dashes are letters, spaces split them (.- = A, -... = B, -.-. = C ...)",
+    "number code": "A=1, B=2, C=3 ... Z=26 \u2014 turn each number into its letter",
+    "anagram": "the letters are all there, just mixed up \u2014 rearrange them into one word",
+    "reverse word": "read it from the last letter to the first",
+    "logic puzzle": "work it out step by step \u2014 spell numbers out in one word"
   };
   var JAN_STORY = [["Act 1 — The Dark Village", "The night the stars went out", "The Nian came down from the mountains early this year, before a single lantern was lit. Brave Li Na climbed the tallest pine, leapt into the sky, and gathered an armful of stars to light the village herself. But the Yingmo were waiting in the dark between the stars, and they swallowed her whole."], ["Act 1 — The Dark Village", "Scattered", "The stars spilled from Li Na's arms and scattered across the whole world, and the village went black. Somewhere high above, a small voice called down: \"Do not be afraid. Win the stars back, one puzzle at a time.\" The shadows only giggled."], ["Act 1 — The Dark Village", "The shadows love riddles", "The Yingmo are not strong, but they are very, very proud of being clever. They will trade a star for every puzzle you solve, just to prove you cannot. Village Square is waiting for its first light."], ["Act 1 — The Dark Village", "Grandma's red paper", "Grandma pasted red paper on every door, the way her grandma taught her. \"Red scares the Nian,\" she said, \"but light scares it more.\" Outside, something huge sniffed at the edge of the dark, and did not come closer."], ["Act 1 — The Dark Village", "Four guardians wake", "High in the sky, four old guardians opened their eyes: the Azure Dragon of the east, the Vermilion Bird of the south, the White Tiger of the west, and the Black Tortoise of the north. Each one chose a team of star-returners to guard."], ["Act 1 — The Dark Village", "A voice in the shadow", "Tonight Li Na's voice came through clearer, like a song through a wall. \"I am not hurt,\" she sang. \"The shadow is only cold and boring. Keep going, and mind the little Yingmo — they cheat at riddles when they lose.\""], ["Act 1 — The Dark Village", "First light", "Every star you return hangs a little higher over the rooftops. The Nian hates it. It paces beyond the fields, stamping and snorting, waiting for the dark to win. Do not let it."], ["Act 2 — The Scattered Stars", "Market Street sleeps", "Market Street is still dark, its stalls shuttered, its paper fans and candy oranges waiting for morning that has not come. The Yingmo hid stars in the strangest places. Look everywhere — that is the whole game."], ["Act 2 — The Scattered Stars", "The little shadow", "A small Yingmo followed you home today, hoping for another riddle. \"Again, again!\" it squeaked. The shadows cannot help themselves. A puzzle is a hook, and they always bite."], ["Act 2 — The Scattered Stars", "Li Na counts", "\"I count your stars from inside the shadow,\" Li Na called. \"Each one makes my prison a little thinner. When the village is bright enough, I will slip right through.\""], ["Act 2 — The Scattered Stars", "The bridge in the mist", "Mist rolled over Lantern Bridge, and in the mist the Yingmo whispered ciphers, letters shifted and shuffled. Solve them slowly. A shadow would rather lose a star than watch you give up."], ["Act 2 — The Scattered Stars", "Team colors", "By now every team has its own corner of the sky to brighten. Dragon green, bird red, tiger white, tortoise black — four quarters, one village. Race hard, but remember what the light is for."], ["Act 2 — The Scattered Stars", "The Nian tests the dark", "Last night the Nian crept as far as the well before the returned stars drove it back, yelping. Grandma laughed into her tea. \"It remembers fire,\" she said. \"Teach it to remember you.\""], ["Act 2 — The Scattered Stars", "Halfway up the hill", "Temple Hill watches over the village, dark as a held breath. The oldest Yingmo live up there, and their puzzles have teeth. Bring your sharpest thinking."], ["Act 2 — The Scattered Stars", "A star for the road", "A traveling storyteller passed through and traded a tale for a bowl of soup: in her village, children hung one star over the road so lost travelers could find their way. \"It works,\" she said. \"Here I am.\""], ["Act 2 — The Scattered Stars", "The shadows bargain", "\"Give up,\" the Yingmo hissed today, \"and we will let you keep the stars you have.\" Li Na's laugh rang down like a small clear note. \"They only bargain when they are losing.\""], ["Act 3 — The Shadow Court", "The court convenes", "Deep in the dark, the Shadow Court has gathered to argue about you. Half of them want harder puzzles. Half of them want to hide. All of them are afraid of how bright the village is getting."], ["Act 3 — The Shadow Court", "The king notices", "The Yingmo King has learned your name. That has never happened before, and his courtiers are whispering about it. Expect his cleverest riddles now — he would rather lose a star than lose face."], ["Act 3 — The Shadow Court", "Temple Hill stirs", "A single window glowed on Temple Hill tonight, just for a moment, like an eye opening. The old ones up there are waking. Every star matters more now, not less."], ["Act 3 — The Shadow Court", "Li Na's ribbon", "Something red fluttered down from the sky today: a ribbon from Li Na's hair, warm as if she had just untied it. Tied in its knot was a message: \"Almost. I can see the village lights from here.\""], ["Act 3 — The Shadow Court", "The long night", "This is the longest, coldest stretch of the hunt, when the puzzles feel hardest and the sky feels far. Rest if you need to. The stars you already returned do not go out."], ["Act 3 — The Shadow Court", "Grandma's story", "Grandma told how, long ago, one small village lit so many lanterns that the Nian mistook it for the sun and ran away forever. \"Forever is a long time,\" she said. \"But a month is a good start.\""], ["Act 3 — The Shadow Court", "Cracks in the shadow", "Li Na's prison is cracking. Thin lines of light run through the dark above the village, and through them you can almost see her, waving. The Yingmo are solving their own puzzles now, trying to think of harder ones."], ["Act 3 — The Shadow Court", "The king's challenge", "The Yingmo King has issued a challenge: finish the month, light the whole village, and he will open the shadow himself. \"No one ever has,\" he sneered. He is about to learn something."], ["Act 4 — Lighting the Sky", "The final week", "One week left. The village glows in patches now, bright enough that the Nian will not cross the fields at all. It howls at the mountains instead, and the mountains do not answer."], ["Act 4 — Lighting the Sky", "Every lantern counts", "Children are hanging paper lanterns in every window, copying the returned stars. Real light and paper light together — the Yingmo cannot tell which to fear more."], ["Act 4 — Lighting the Sky", "Li Na, close now", "\"I can hear the village,\" Li Na called, and her voice was not muffled at all. \"I can hear the drums. Keep going — I am right above you.\" Look up tonight. The shadow has a shape, and the shape is cracking."], ["Act 4 — Lighting the Sky", "The court flees", "Half the Shadow Court has fled to the far side of the moon. The rest are hiding behind the king, who is pretending very hard not to be nervous. His puzzles are desperate now. So is he."], ["Act 4 — Lighting the Sky", "Two nights left", "Grandma is cooking the New Year feast already, because she says a bright village deserves a full table. \"Two more nights of puzzles,\" she said, \"then we eat.\""], ["Act 4 — Lighting the Sky", "The eve of the finale", "Tomorrow night, if the village is bright enough, the shadow opens. Li Na will bring down the last star herself. Sleep well, star-returner. Tomorrow we light the sky."], ["Act 4 — Lighting the Sky", "Li Na comes home", "Tonight the village blazes from the square to Temple Hill, and the sky itself catches fire with color. The shadow splits open, Li Na steps out laughing with the last star in her hands, and the Nian runs for the mountains and does not look back. Happy New Year — you did this."]];
   var JAN_TAUNTS = ["The Yingmo whisper: \"Hee hee. No one has ever solved this one. Probably.\"", "The Yingmo whisper: \"Take your time. We have waited in the dark for a thousand years.\"", "The Yingmo whisper: \"A star for a riddle? A fair trade. We are very fair. Ask anyone.\"", "The Yingmo whisper: \"Wrong answers cost nothing. That is how sure we are.\"", "The Yingmo whisper: \"Li Na said you would come. We did not believe her.\"", "The Yingmo whisper: \"Think, think. The star is getting heavy.\"", "The Yingmo whisper: \"Our king made this one himself. He is still laughing about it.\"", "The Yingmo whisper: \"You again? Fine. FINE. Here is your puzzle.\"", "The Yingmo whisper: \"Shadows are patient. Shadows are clever. Shadows are... nervous.\"", "The Yingmo whisper: \"Solve it and the star is yours. We keep our bargains. Mostly.\"", "The Yingmo whisper: \"Hmm. You solved the last one too fast. This one has teeth.\"", "The Yingmo whisper: \"Do not look at the village lights. Look at the puzzle. Please.\""];
@@ -29637,6 +29928,28 @@ function alcRenderRecipes() {
   }
   var janTier = null;
   function janToday() { return evtCstDate(); }
+
+  /* Weekly beta-shore hunt: clue only, code itself lives on the beta site. */
+  var JAN_WEEKLY_CLUES = [
+    ["20270101", "this week's hunt: a lantern is lit on the beta shore\u2026 look where the pets sleep."],
+    ["20270108", "this week's hunt: starlight fell in the beta water\u2026 look where the fishing test casts its line."],
+    ["20270115", "this week's hunt: the river moon rose over the beta kitchen\u2026 look where the cooking happens."],
+    ["20270122", "this week's hunt: a shadow slipped into the beta quiz maker\u2026 look where the questions are made."],
+    ["20270129", "the final hunt: li na is almost home\u2026 look in the beta figma ui, where the new screens were drawn."]
+  ];
+  function janWeeklyClue() {
+    var el = document.getElementById("jan-weekly-clue");
+    if (!el) { return; }
+    var today = janToday(), clue = "";
+    if (JAN_TEST && EVT_SIM === null) { clue = JAN_WEEKLY_CLUES[0][1]; }
+    else if (today >= "20270101" && today <= "20270131") {
+      for (var i = 0; i < JAN_WEEKLY_CLUES.length; i++) {
+        if (today >= JAN_WEEKLY_CLUES[i][0]) { clue = JAN_WEEKLY_CLUES[i][1]; }
+      }
+    }
+    el.textContent = clue;
+    el.className = clue ? "janfx-body-text" : "janfx-body-text hidden";
+  }
   function janBucket() { return Math.floor((evtNow() - 21600000) / 86400000); /* CST day */ }
   function janLive() {
     if (JAN_TEST && EVT_SIM === null) { return true; } /* beta play-test */
@@ -29821,6 +30134,7 @@ function alcRenderRecipes() {
       var testSpot = document.getElementById("jan-test-spot");
       if (testSpot) { testSpot.className = JAN_TEST ? "" : "hidden"; }
       janSpotFill();
+      janWeeklyClue();
       document.getElementById("jan-main").className = unlocked ? "" : "hidden";
       if (!unlocked) { return; }
       janRenderStory();
@@ -30359,11 +30673,14 @@ function alcRenderRecipes() {
       var tierOff = janTier === "easy" ? 0 : (janTier === "medium" ? 4 : 8);
       document.querySelector("#jan-taunt i").textContent =
         JAN_TAUNTS[(day - 1 + tierOff) % JAN_TAUNTS.length];
+      var __entry = list[(day - 1) % list.length];
       document.getElementById("jan-puzzle-text").textContent =
-        "Jan " + day + " " + janTier + " puzzle: " + list[(day - 1) % list.length];
+        "Jan " + day + " " + janTier + " puzzle: " + __entry[1];
       document.getElementById("jan-puzzle").className = "";
       var __rl = document.getElementById("jan-riddle-label");
-      if (__rl) { __rl.textContent = "the " + janTier + " riddle"; }
+      if (__rl) { __rl.textContent = __entry[0] + " \u00b7 " + janTier; }
+      var __hw = document.getElementById("jan-puzzle-howto");
+      if (__hw) { __hw.textContent = JAN_HOWTO[__entry[0]] || ""; }
       janMsg("");
     };
   });
