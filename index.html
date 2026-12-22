@@ -3314,7 +3314,9 @@ a.fx-btn,a.fx-action{line-height:50px}
         stars to light the village &mdash; and the Yingmo, the shadow demons,
         swallowed her and scattered the stars across the world.</p>
         <p>Find today's <b>main code</b> hidden somewhere on Readium and enter
-        it to light your lantern and enter the event.</p>
+        it to light your lantern and enter the event. The hiding spot
+        shows <b>your own</b> code &mdash; codes are personal, so a
+        code someone else shares will not work for you.</p>
         <p><input id="jan-main-input" type="text" placeholder="today's main code" autocomplete="off">
         <button id="jan-main-btn">unlock</button></p>
       </div>
@@ -3347,9 +3349,16 @@ a.fx-btn,a.fx-action{line-height:50px}
           <h2>Teams</h2>
           <div id="jan-teams"></div>
           <h2>Enter a code</h2>
-          <p>Codes are hidden all over Readium. Max 10 stars a day.</p>
+          <p>Codes are hidden all over Readium, and each hiding spot shows
+          <b>your own</b> code &mdash; sharing yours will not help anyone
+          else. Max 10 stars a day.</p>
           <p><input id="jan-code-input" type="text" placeholder="hidden code" autocomplete="off">
           <button id="jan-code-btn">claim</button></p>
+          <div id="jan-test-spot" class="hidden">
+            <h2>Test hiding spot (beta only)</h2>
+            <p>This is what a hiding spot looks like. It shows your own
+            H01 code: <b class="jan-spot" data-spot="H01">...</b></p>
+          </div>
           <h2>Shadow puzzles</h2>
           <p>Pick a difficulty. Easy = 1 star (max 5 easy a day),
           medium = 3 stars, hard = 5 stars. One puzzle per difficulty a day,
@@ -28343,6 +28352,9 @@ function alcRenderRecipes() {
     ]).then(function (r) {
       var unlocked = !!(r[0].val() || (r[1] && r[1].val()));
       document.getElementById("jan-locked").className = unlocked ? "hidden" : "";
+      var testSpot = document.getElementById("jan-test-spot");
+      if (testSpot) { testSpot.className = JAN_TEST ? "" : "hidden"; }
+      janSpotFill();
       document.getElementById("jan-main").className = unlocked ? "" : "hidden";
       if (!unlocked) { return; }
       janRenderStory();
@@ -28569,6 +28581,53 @@ function alcRenderRecipes() {
      rules validate the increase against the hidden janCodes registry and
      that this exact code flag is newly claimed in the same update.
      Retries re-read totals (another player may have claimed meanwhile). */
+  /* Personalized codes: hiding spots are elements with class "jan-spot"
+     and data-spot="H01".."H40" (hidden codes) or
+     data-spot="main-202701DD" (that day's main code; only reveals on
+     that date). A spot shows the signed-in player's OWN code from
+     janMyCodes/<uid> (readable only by that player). Sharing a code is
+     useless: rules reject a code whose uid is someone else.
+     The clue-planting batch places these elements; call
+     window.janSpotFill() after rendering a screen that contains spots. */
+  var janMyCodesCache = null;
+  function janSpotCode(codes, spot) {
+    if (!codes || !spot) { return null; }
+    if (spot.indexOf("main-") === 0) {
+      var date = spot.slice(5);
+      if (!JAN_TEST && date !== janToday()) { return null; }
+      return (codes.main && codes.main[date]) || null;
+    }
+    return (codes.hidden && codes.hidden[spot]) || null;
+  }
+  function janSpotFill() {
+    var els = document.querySelectorAll(".jan-spot");
+    if (!els.length || !myUid()) { return; }
+    var fill = function (codes) {
+      Array.prototype.forEach.call(els, function (el) {
+        var code = janSpotCode(codes, el.getAttribute("data-spot"));
+        el.textContent = code || "(sign in to see your code)";
+      });
+    };
+    if (janMyCodesCache) { fill(janMyCodesCache); return; }
+    db.ref("janMyCodes/" + myUid()).once("value").then(function (snap) {
+      janMyCodesCache = snap.val() || {};
+      fill(janMyCodesCache);
+    }).catch(function () { /* spot stays as-is; claim still works */ });
+  }
+  window.janSpotFill = janSpotFill;
+  window.janSpot = function (spotId) {
+    /* Reveal one spot by id into any matching elements; returns promise
+       of the player's code (or null). */
+    janSpotFill();
+    if (!myUid()) { return Promise.resolve(null); }
+    if (janMyCodesCache) {
+      return Promise.resolve(janSpotCode(janMyCodesCache, spotId));
+    }
+    return db.ref("janMyCodes/" + myUid()).once("value").then(function (snap) {
+      janMyCodesCache = snap.val() || {};
+      return janSpotCode(janMyCodesCache, spotId);
+    });
+  };
   function janClaim(code, attempt) {
     attempt = attempt || 0;
     var uid = myUid(), today = janToday();
@@ -28598,7 +28657,7 @@ function alcRenderRecipes() {
   function janClaimTry(code, st, values, attempt) {
     if (!values.length) {
       if (attempt < 2) { janClaim(code, attempt + 1); return; }
-      janMsg("That code didn't work — wrong code, already claimed, or today's 10 stars are full.");
+      janMsg("That code didn't work — wrong code, not your code, already claimed, or today's 10 stars are full.");
       janRefresh();
       return;
     }
@@ -28624,7 +28683,7 @@ function alcRenderRecipes() {
     if (!uid || !code) { janMsg("Type today's main code."); return; }
     var dates = JAN_TEST ? [today, "test"] : [today];
     (function tryDate(i) {
-      if (i >= dates.length) { janMsg("That is not today's main code."); return; }
+      if (i >= dates.length) { janMsg("That is not your main code for today."); return; }
       var upd = {};
       upd["janFlags/" + uid + "/" + code] = true;
       upd["janMain/" + uid + "/" + dates[i]] = code;
