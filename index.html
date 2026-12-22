@@ -8362,7 +8362,8 @@ body.jan-frame-on{background:#e7e2d6 !important}
           dmReqSeen[k] = 1;
           if (!dmReqFirst) {
             var rn = (v[k] || {}).fromName || "someone";
-            notify("new DM request", rn + " wants to chat!", function () { enterDmScreen(); });
+            notify("new DM request", (v[k] || {}).docText ? rn + " sent you a doc!" : rn + " wants to chat!",
+              function () { enterDmScreen(); });
           }
         })(keys[i]);
       }
@@ -8389,6 +8390,7 @@ body.jan-frame-on{background:#e7e2d6 !important}
       unreadDmSet = newSet;
       dmMsgHas = Object.keys(newSet).length > 0;
       updateMsgsDot();
+      docDmCheckPending(data);
       for (var i = 0; i < others.length; i++) {
         (function (otherUid) {
           var c = data[otherUid] || {};
@@ -8458,7 +8460,8 @@ body.jan-frame-on{background:#e7e2d6 !important}
         var row = document.createElement("div");
         row.className = "req-row";
         var p = document.createElement("p");
-        p.textContent = "waiting on " + (r.toName || "someone") + "...";
+        p.textContent = "waiting on " + (r.toName || "someone") + "..." +
+          (r.docTitle ? " (doc: " + r.docTitle + ")" : "");
         row.appendChild(p);
         var cancel = document.createElement("button");
         cancel.className = "mini secondary";
@@ -8526,7 +8529,8 @@ body.jan-frame-on{background:#e7e2d6 !important}
         var row = document.createElement("div");
         row.className = "req-row";
         var p = document.createElement("p");
-        p.textContent = (r.fromName || "someone") + " wants to DM you";
+        p.textContent = r.docText ? (r.docText + " (accept to reply)")
+          : ((r.fromName || "someone") + " wants to DM you");
         row.appendChild(p);
         var acc = document.createElement("button");
         acc.className = "mini";
@@ -13623,30 +13627,152 @@ function lhWbInit() {
   docEl("doc-dl-txt").onclick = function () { docDownload("txt"); };
   docEl("doc-dl-html").onclick = function () { docDownload("html"); };
   docEl("doc-dl-md").onclick = function () { docDownload("md"); };
+  var docShareBusy = false;
+  var docDmSending = {};
+  function docDmPendingKey(me, inviteeUid) { return "docDmPending_" + me + "_" + inviteeUid; }
+  function docPushDm(dmId, inviteeUid, text, cb) {
+    var me = myUid();
+    if (!me || docDmSending[inviteeUid]) { if (cb) { cb(""); } return; }
+    docDmSending[inviteeUid] = 1;
+    var msg = { name: displayName(), text: isMod ? text : censor(text), ts: Date.now(), uid: me };
+    db.ref("dms/" + dmId + "/messages").push(msg, function (err) {
+      delete docDmSending[inviteeUid];
+      if (err) { if (cb) { cb("the doc DM could not send."); } return; }
+      db.ref("userDms/" + me + "/" + inviteeUid).update({ lastAt: msg.ts, lastFrom: me });
+      db.ref("userDms/" + inviteeUid + "/" + me).update({ lastAt: msg.ts, lastFrom: me });
+      try { localStorage.removeItem(docDmPendingKey(me, inviteeUid)); } catch (e) {}
+      if (cb) { cb("doc sent to their DMs!"); }
+    });
+  }
+  /* deliver stashed doc DMs once the convo exists (request accepted) */
+  function docDmCheckPending(data) {
+    var me = myUid();
+    if (!me || !data) { return; }
+    var prefix = "docDmPending_" + me + "_";
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(prefix) === 0) { keys.push(k); }
+      }
+    } catch (e) { return; }
+    keys.forEach(function (k) {
+      var inviteeUid = k.substring(prefix.length);
+      var c = data[inviteeUid] || {};
+      if (!c.dmId || dmOtherUid(c.dmId) !== inviteeUid) { return; }
+      var pending = null;
+      try { pending = JSON.parse(localStorage.getItem(k) || "null"); } catch (e2) {}
+      if (!pending || !pending.text) {
+        try { localStorage.removeItem(k); } catch (e3) {}
+        return;
+      }
+      docPushDm(c.dmId, inviteeUid, pending.text, function (status) {
+        if (status && status.indexOf("could not") !== -1) {
+          try { localStorage.setItem(k, JSON.stringify(pending)); } catch (e4) {}
+        }
+      });
+    });
+  }
+  function docShareDm(inviteeUid, name, title, docId, cb) {
+    var me = myUid();
+    var text = displayName() + " sent you a doc! " +
+      String(title || "untitled").substring(0, 380) + " (open docs to edit)";
+    if (!me) { cb(""); return; }
+    if (inviteeUid === me) { cb("that's you, so no DM needed."); return; }
+    if (myBlocks[inviteeUid]) { cb("you blocked " + name + ", so no DM was sent."); return; }
+    db.ref("blocks/" + inviteeUid + "/" + me).once("value", function (bsnap) {
+      if (bsnap.exists()) { cb(name + " has blocked you, so no DM was sent."); return; }
+      db.ref("userDms/" + me + "/" + inviteeUid).once("value", function (csnap) {
+        var c = csnap.val() || {};
+        if (c.dmId && dmOtherUid(c.dmId) === inviteeUid) {
+          docPushDm(c.dmId, inviteeUid, text, cb);
+          return;
+        }
+        /* they already asked to DM us: sharing accepts that request */
+        db.ref("dmRequests/" + me + "/" + inviteeUid).once("value", function (rsnap) {
+          if (rsnap.exists()) {
+            var ids = [me, inviteeUid].sort();
+            var dmId = ids[0] + "_" + ids[1];
+            var now = Date.now();
+            var up = {};
+            up["userDms/" + me + "/" + inviteeUid + "/dmId"] = dmId;
+            up["userDms/" + me + "/" + inviteeUid + "/name"] = name;
+            up["userDms/" + me + "/" + inviteeUid + "/at"] = now;
+            up["userDms/" + inviteeUid + "/" + me + "/dmId"] = dmId;
+            up["userDms/" + inviteeUid + "/" + me + "/name"] = displayName();
+            up["userDms/" + inviteeUid + "/" + me + "/at"] = now;
+            up["dmRequests/" + me + "/" + inviteeUid] = null;
+            up["dmRequestsOut/" + inviteeUid + "/" + me] = null;
+            db.ref().update(up, function (err) {
+              if (err) { cb("the doc DM could not send."); return; }
+              docPushDm(dmId, inviteeUid, text, cb);
+            });
+            return;
+          }
+          /* no DM yet: send a request carrying the doc note; the message
+             itself delivers when they accept (docDmCheckPending) */
+          try {
+            localStorage.setItem(docDmPendingKey(me, inviteeUid),
+              JSON.stringify({ text: text, docId: docId, at: Date.now() }));
+          } catch (e) {}
+          db.ref("dmRequests/" + inviteeUid + "/" + me).set({
+            fromUid: me, fromName: displayName(), at: Date.now(),
+            docTitle: String(title || "untitled").substring(0, 120),
+            docText: text, docId: docId
+          }, function (err) {
+            if (!err) {
+              db.ref("dmRequestsOut/" + me + "/" + inviteeUid)
+                .set({ toName: name, at: Date.now(), docTitle: String(title || "untitled").substring(0, 120) });
+              cb("DM request sent to " + name + " \u2014 the doc message lands in their DMs when they accept.");
+              return;
+            }
+            db.ref("dmRequestsOut/" + me + "/" + inviteeUid).once("value", function (osnap) {
+              if (osnap.exists()) {
+                cb("DM request to " + name + " is already waiting \u2014 the doc message lands when they accept.");
+              } else {
+                try { localStorage.removeItem(docDmPendingKey(me, inviteeUid)); } catch (e2) {}
+                cb("the doc DM could not send (you may be banned from DM requests).");
+              }
+            }, function () { cb("the doc DM could not send."); });
+          });
+        }, function () { cb("the doc DM could not send."); });
+      }, function () { cb("the doc DM could not send."); });
+    }, function () { cb("the doc DM could not send."); });
+  }
   docEl("doc-add-editor-btn").onclick = function () {
+    if (docShareBusy) { return; }
     var name = (docEl("doc-share-name").value || "").toLowerCase().replace(/^\s+|\s+$/g, "");
     if (!name || !docCurrentId) { docMsg("type a username first."); return; }
+    docShareBusy = true;
     db.ref("usernames/" + name).once("value", function (snap) {
-      if (!snap.exists()) { docMsg("no user named " + name + "."); return; }
+      if (!snap.exists()) { docShareBusy = false; docMsg("no user named " + name + "."); return; }
       var inviteeUid = snap.val(), sharedDocId = docCurrentId;
+      var sharedTitle = docEl("doc-title").value || "untitled";
       db.ref("docs/" + sharedDocId + "/editors/" + inviteeUid).set(true, function (err) {
-        if (err) { docMsg("only the owner can add editors."); return; }
+        if (err) { docShareBusy = false; docMsg("only the owner can add editors."); return; }
         docEl("doc-share-name").value = "";
+        var left = 2, dmStatus = "", notifOk = true;
+        function shareDone() {
+          if (--left > 0) { return; }
+          docShareBusy = false;
+          docMsg(name + " added! " + (dmStatus || "") +
+            (notifOk ? "" : " (note failed \u2014 send them the doc code above.)"));
+        }
         db.ref("mentionNotifs/" + inviteeUid).push({
           kind: "doc",
           from: displayName(),
           fromUid: myUid(),
-          title: docEl("doc-title").value || "untitled",
+          title: sharedTitle,
           text: sharedDocId,
           docId: sharedDocId,
           refPath: "docs",
           at: Date.now()
-        }, function (nerr) {
-          docMsg(nerr ? name + " added! send them the doc code above so it shows in their docs."
-                      : name + " added! they got a note: \u201c" + displayName() + " sent you a doc!\u201d");
+        }, function (nerr) { notifOk = !nerr; shareDone(); });
+        docShareDm(inviteeUid, name, sharedTitle, sharedDocId, function (status) {
+          dmStatus = status; shareDone();
         });
       });
-    }, function () { docMsg("could not look up that username."); });
+    }, function () { docShareBusy = false; docMsg("could not look up that username."); });
   };
   docEl("doc-share-btn").onclick = function () {
     var title = docEl("doc-title").value || "untitled", body = docEl("doc-body").value || "";
