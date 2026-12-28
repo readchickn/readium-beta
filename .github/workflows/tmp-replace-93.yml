@@ -1,0 +1,19 @@
+name: tmp-replace-93
+on:
+  push:
+    paths: ['.github/workflows/tmp-replace-93.yml']
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp index-doc48.html index.html
+          rm index-doc48.html .github/workflows/tmp-replace-92.yml
+          git config user.name github-actions[bot]
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -m "beta: doc48 remove countdown story + falling stars"
+          git push
