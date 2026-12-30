@@ -180,6 +180,7 @@
   var g48WinXp = false;
   var G48_COLORS = { 2: "#eee4da", 4: "#ede0c8", 8: "#f2b179", 16: "#f59563", 32: "#f67c5f", 64: "#f65e3b", 128: "#edcf72", 256: "#edcc61", 512: "#edc850", 1024: "#edc53f", 2048: "#edc22e" };
   function g48New() {
+    try { if (g48Score > 0) { recordBoardBest("g2048", g48Score); } } catch (eLB) {} /* leaderboards79: bank score before reset */
     g48Board = [];
     for (var i = 0; i < 16; i++) { g48Board.push(0); }
     g48Score = 0; g48Over = false; g48WinXp = false;
@@ -249,6 +250,7 @@
       g48Render();
       if (!g48CanMove()) {
         g48Over = true;
+        try { recordBoardBest("g2048", g48Score); } catch (eLB) {} /* leaderboards79 */
         document.getElementById("2048-msg").textContent = "game over! score: " + g48Score;
       }
     }
@@ -288,14 +290,14 @@ var FISH_COOLDOWN_S = 5;
 var SPOTS = {
   pond: {
     name: "pond", biteMin: 3, biteMax: 9, biteWindow: 2000,
-    dist: 60, tensionPerReel: 7, decayPerSec: 6, fightMin: 5, fightMax: 12,
+    dist: 60, tensionPerReel: 13, decayPerSec: 10, fightMin: 2, fightMax: 5, /* fishing-escape101 */
     common: [
       { name: "bluegill", min: 8, max: 20 }, { name: "minnow", min: 5, max: 10 },
-      { name: "perch", min: 10, max: 25 }, { name: "catfish", min: 20, max: 60 }
+      { name: "perch", min: 10, max: 25 }, { name: "catfish", min: 20, max: 60 }, { name: "sunfish", min: 10, max: 22 }, { name: "bullhead", min: 15, max: 35 }
     ],
     uncommon: [
       { name: "bass", min: 25, max: 50 }, { name: "trout", min: 20, max: 45 },
-      { name: "crappie", min: 15, max: 30 }
+      { name: "crappie", min: 15, max: 30 }, { name: "walleye", min: 30, max: 60 }
     ],
     rare: [
       { name: "koi", min: 30, max: 60 }, { name: "golden carp", min: 25, max: 50 },
@@ -307,13 +309,13 @@ var SPOTS = {
   },
   river: {
     name: "river", biteMin: 2, biteMax: 7, biteWindow: 1500,
-    dist: 80, tensionPerReel: 9, decayPerSec: 5, fightMin: 7, fightMax: 15,
+    dist: 80, tensionPerReel: 13, decayPerSec: 11, fightMin: 3, fightMax: 6, /* fishing-escape101 */
     common: [
       { name: "dace", min: 8, max: 15 }, { name: "chub", min: 10, max: 25 },
-      { name: "grayling", min: 15, max: 30 }
+      { name: "grayling", min: 15, max: 30 }, { name: "pike", min: 40, max: 90 }
     ],
     uncommon: [
-      { name: "rainbow trout", min: 25, max: 55 }, { name: "brown trout", min: 25, max: 50 }
+      { name: "rainbow trout", min: 25, max: 55 }, { name: "brown trout", min: 25, max: 50 }, { name: "eel", min: 40, max: 80 }
     ],
     rare: [
       { name: "salmon", min: 50, max: 90 }, { name: "steelhead", min: 50, max: 85 }
@@ -323,20 +325,20 @@ var SPOTS = {
     ]
   },
   ocean: {
-    name: "ocean", biteMin: 4, biteMax: 10, biteWindow: 2000,
-    dist: 120, tensionPerReel: 8, decayPerSec: 6, fightMin: 6, fightMax: 12,
+    name: "ocean", biteMin: 3, biteMax: 8, biteWindow: 2600,
+    dist: 100, tensionPerReel: 11, decayPerSec: 12, fightMin: 2, fightMax: 5, /* fishing96 ocean easier + escape101 */
     common: [
       { name: "sardine", min: 10, max: 20 }, { name: "mackerel", min: 20, max: 40 },
-      { name: "herring", min: 15, max: 30 }
+      { name: "herring", min: 15, max: 30 }, { name: "sea bass", min: 30, max: 70 }, { name: "flounder", min: 25, max: 55 }
     ],
     uncommon: [
-      { name: "tuna", min: 60, max: 120 }, { name: "cod", min: 40, max: 90 }
+      { name: "tuna", min: 60, max: 120 }, { name: "cod", min: 40, max: 90 }, { name: "mahi mahi", min: 70, max: 140 }, { name: "barracuda", min: 60, max: 130 }
     ],
     rare: [
-      { name: "marlin", min: 150, max: 250 }, { name: "swordfish", min: 150, max: 300 }
+      { name: "marlin", min: 150, max: 250 }, { name: "swordfish", min: 150, max: 300 }, { name: "bluefin tuna", min: 120, max: 250 }
     ],
     legendary: [
-      { name: "giant squid", min: 200, max: 400 }, { name: "the old boot", min: 30, max: 40 }
+      { name: "giant squid", min: 200, max: 400 }, { name: "anglerfish", min: 80, max: 160 }, { name: "the old boot", min: 30, max: 40 }
     ]
   }
 };
@@ -351,7 +353,13 @@ var UPGRADES = [
   { id: "finder", name: "fish finder", price: 150, desc: "shows a hint about what is biting while you wait." },
   { id: "reel", name: "faster reel", price: 200, desc: "each tap pulls the fish in further." },
   { id: "gloves", name: "fishing gloves", price: 150, desc: "when a fish fights back, the tension spike is half as big." },
-  { id: "arms", name: "stronger arms", price: 250, desc: "every reel tap pulls the fish in even further. stacks with the faster reel." }
+  { id: "arms", name: "stronger arms", price: 250, desc: "every reel tap pulls the fish in even further. stacks with the faster reel." },
+  { id: "lure", name: "lucky lure", price: 300, desc: "rare and shiny fish bite more often." },
+  { id: "chair", name: "comfy chair", price: 150, desc: "bait rests faster between casts (3s instead of 5s)." },
+  { id: "boat", name: "little boat", price: 500, desc: "ocean fish start closer and fight gentler." },
+  { id: "stall", name: "market stall", price: 300, desc: "business: +1 customer every market visit, forever." },
+  { id: "sign", name: "bright sign", price: 200, desc: "business: every listed fish is more likely to sell." },
+  { id: "cooler", name: "big cooler", price: 400, desc: "business: order bonuses pay double." }
 ];
 /* ads: one active at a time, lasts 60 seconds, brings extra customers
    per market tick (1 customer per tick with no ad). */
@@ -361,11 +369,15 @@ var ADS = {
 };
 var AD_SECS = 60;
 var MARKET_TICK_MS = 4000;
-var fishSave = { total: 0, points: 0, coll: {}, spot: "pond", coins: 0, inv: [], listings: [], upg: {}, adLevel: "", adUntil: 0, nextId: 1, log: [] };
+var fishSave = { total: 0, points: 0, coll: {}, spot: "pond", coins: 0, inv: [], listings: [], upg: {}, adLevel: "", adUntil: 0, nextId: 1, log: [], order: null, variants: {} };
 var fishState = "idle"; // idle | waiting | bite | reeling | cooldown
 var fishCurrent = null; // {name, rarity, size}
 var fishTension = 0;
 var fishDist = 0;
+var fishSlackSince = 0; /* fishing-escape101: when tension hit slack */
+var fishLastReel = 0; /* fishing-escape101: yank penalty */
+var FISH_FIGHT_MULT = { common: 0.85, uncommon: 1, rare: 1.2, legendary: 1.4 };
+var FISH_PULLBACK = { common: [0, 1], uncommon: [0, 2], rare: [1, 3], legendary: [2, 4] };
 var fishTimers = [];
 var fishMarketTimer = null;
 
@@ -403,6 +415,8 @@ function fishLoad() {
         }
         if (typeof d.adLevel === "string") { fishSave.adLevel = d.adLevel; }
         if (typeof d.adUntil === "number") { fishSave.adUntil = d.adUntil; }
+        if (d.order && typeof d.order === "object") { fishSave.order = d.order; }
+        if (d.variants && typeof d.variants === "object") { fishSave.variants = d.variants; }
       }
     }
   } catch (e) { /* fresh save */ }
@@ -416,7 +430,11 @@ function fishSaveGame() {
 }
 function fishSpotUnlocked(key) { return fishSave.total >= SPOT_UNLOCK[key]; }
 function fishHasUpgrade(id) { return !!fishSave.upg[id]; }
-function fishBaseValue(f) { return FISH_VALUE[f.rarity] + Math.floor(f.size / 10); }
+var FISH_VARIANTS = { speckled: 1.5, shiny: 2, golden: 3 };
+function fishVariantMult(f) { return (f && FISH_VARIANTS[f.variant]) || 1; }
+function fishDisplayName(f) { return (f && f.variant ? f.variant + " " : "") + f.name; }
+function fishBaseValue(f) { return Math.round((FISH_VALUE[f.rarity] + Math.floor(f.size / 10)) * fishVariantMult(f)); }
+function fishNewOrder() { var r = ["common","uncommon","rare"]; fishSave.order = { rarity: r[Math.floor(Math.random()*r.length)], bonus: 20 + Math.floor(Math.random()*31) }; }
 /* sale chance per market tick for one listed fish, by asking price vs base value. */
 function fishSaleChance(ratio) {
   if (ratio <= 1) { return 0.90; }
@@ -473,7 +491,8 @@ function fishShow() {
   if (fishState === "reeling") {
     fishEl("water-tension").className = "";
     fishEl("water-dist").className = "";
-    fishEl("water-tension").innerHTML = "tension: <span class=\"bar\">" + fishBar(fishTension) + "</span> " + Math.round(fishTension) + "%";
+    var fishZone = fishTension >= 85 ? " DANGER - ease off!" : fishTension >= 65 ? " ease off..." : fishTension <= 10 ? " too slack - reel!" : "";
+    fishEl("water-tension").innerHTML = "tension: <span class=\"bar\">" + fishBar(fishTension) + "</span> " + Math.round(fishTension) + "%" + fishZone;
     fishEl("water-dist").innerHTML = "distance: <span class=\"bar\">" + fishBar(100 * fishDist / fishCurrent.dist) + "</span> " + fishDist + "m";
   } else {
     fishEl("water-tension").className = "hidden";
@@ -488,12 +507,15 @@ function fishSetState(state, text) {
 }
 function fishRoll() {
   var spot = SPOTS[fishSave.spot];
-  var r = Math.random();
+  var r = Math.random() - (fishHasUpgrade("lure") ? 0.04 : 0);
   var rarity = (r < 0.60) ? "common" : (r < 0.90) ? "uncommon" : (r < 0.99) ? "rare" : "legendary";
   var list = spot[rarity];
   var f = list[Math.floor(Math.random() * list.length)];
   var size = f.min + Math.floor(Math.random() * (f.max - f.min + 1));
-  return { name: f.name, rarity: rarity, size: size, dist: spot.dist };
+  var vr = Math.random() - (fishHasUpgrade("lure") ? 0.02 : 0);
+  var variant = vr < 0.02 ? "golden" : vr < 0.07 ? "shiny" : vr < 0.15 ? "speckled" : "";
+  var dist = spot.dist - ((fishSave.spot === "ocean" && fishHasUpgrade("boat")) ? 20 : 0);
+  return { name: f.name, rarity: rarity, size: size, dist: dist, variant: variant };
 }
 function fishHint() {
   if (!fishHasUpgrade("finder") || !fishCurrent) { return ""; }
@@ -525,38 +547,62 @@ function fishReelIn() {
   if (fishState !== "bite") { return; }
   fishClearTimers();
   var spot = SPOTS[fishSave.spot];
-  fishTension = 20;
+  fishTension = 25;
   fishDist = fishCurrent.dist;
-  fishSetState("reeling", "reel it in — keep the tension down!");
+  fishSlackSince = 0;
+  fishLastReel = 0;
+  fishSetState("reeling", "reel it in - pace your taps! too fast snaps, too slack shakes the hook.");
   fishTimers.push(setInterval(function () {
     if (fishState !== "reeling") { return; }
     fishTension = Math.max(0, fishTension - spot.decayPerSec * 0.1);
+    if (fishTension <= 5) {
+      if (!fishSlackSince) { fishSlackSince = Date.now(); }
+      else if (Date.now() - fishSlackSince >= 2500) { fishEscape("slack"); return; }
+    } else { fishSlackSince = 0; }
     fishShow();
   }, 100));
   (function scheduleFight() {
     if (fishState !== "reeling") { return; }
     fishTimers.push(setTimeout(function () {
       if (fishState !== "reeling") { return; }
-      fishTension += (spot.fightMin + Math.random() * (spot.fightMax - spot.fightMin)) * (fishHasUpgrade("gloves") ? 0.5 : 1);
+      if (fishTension >= 85 && Math.random() < 0.3) { fishEscape("shake"); return; }
+      var mult = FISH_FIGHT_MULT[fishCurrent.rarity] || 1;
+      fishTension += (spot.fightMin + Math.random() * (spot.fightMax - spot.fightMin)) * mult * (fishHasUpgrade("gloves") ? 0.5 : 1) * ((fishSave.spot === "ocean" && fishHasUpgrade("boat")) ? 0.7 : 1);
+      var pb = FISH_PULLBACK[fishCurrent.rarity] || [0, 1];
+      fishDist = Math.min(fishCurrent.dist, fishDist + (pb[0] + Math.random() * (pb[1] - pb[0])) * ((fishSave.spot === "ocean" && fishHasUpgrade("boat")) ? 0.7 : 1));
+      fishDist = Math.round(fishDist * 10) / 10;
       if (fishTension >= 100) { fishSnap(); return; }
+      fishEl("water-state").textContent = "it pulled back! watch the tension...";
       fishShow();
       scheduleFight();
-    }, 900 + Math.random() * 700));
+    }, 1100 + Math.random() * 700));
   })();
 }
 function fishReel() {
   if (fishState !== "reeling") { return; }
   var spot = SPOTS[fishSave.spot];
-  fishDist -= (fishHasUpgrade("reel") ? 12 : 8) + (fishHasUpgrade("arms") ? 4 : 0);
-  fishTension += fishHasUpgrade("line") ? 5 : spot.tensionPerReel;
+  var now = Date.now();
+  var yank = fishLastReel && (now - fishLastReel < 700);
+  fishLastReel = now;
+  var pull = (fishHasUpgrade("reel") ? 12 : 8) + (fishHasUpgrade("arms") ? 4 : 0);
+  if (yank || fishTension > 75) { pull = pull / 2; }
+  fishDist -= pull;
+  fishTension += (spot.tensionPerReel - (fishHasUpgrade("line") ? 4 : 0)) * (FISH_FIGHT_MULT[fishCurrent.rarity] || 1) + (yank ? 8 : 0);
+  if (yank) { fishEl("water-state").textContent = "don't yank! pace your taps..."; }
   if (fishTension >= 100) { fishSnap(); return; }
   if (fishDist <= 0) { fishCaught(); return; }
   fishShow();
 }
-function fishSnap() {
+function fishSnap() { fishEscape("snap"); }
+function fishEscape(reason) {
   fishClearTimers();
-  fishEl("fish-msg").textContent = "the line snapped! the " + fishCurrent.name + " got away.";
+  var name = fishCurrent ? fishCurrent.name : "fish";
+  fishEl("fish-msg").textContent = reason === "slack" ? "the line went slack and the " + name + " shook the hook! keep some tension on it."
+    : reason === "shake" ? "the " + name + " shook free in the danger zone! ease off when tension is high."
+    : "the line snapped! the " + name + " got away.";
   fishCurrent = null;
+  fishSlackSince = 0;
+  fishLastReel = 0;
   fishCooldown();
 }
 var fishBoardOn = false;
@@ -600,15 +646,16 @@ function fishCaught() {
   if (f.size > prev.biggest) { prev.biggest = f.size; }
   fishSave.coll[f.name] = prev;
   fishSave.total += 1;
-  fishSave.inv.push({ id: fishSave.nextId++, name: f.name, rarity: f.rarity, size: f.size });
-  var pts = RARITY_POINTS[f.rarity] + (first ? 10 : 0);
+  fishSave.inv.push({ id: fishSave.nextId++, name: f.name, rarity: f.rarity, size: f.size, variant: f.variant || "" });
+  if (f.variant) { fishSave.variants[f.variant] = (fishSave.variants[f.variant] || 0) + 1; }
+  var pts = RARITY_POINTS[f.rarity] + (first ? 10 : 0) + (f.variant ? 15 : 0);
   fishSave.points += pts;
   fishSaveGame();
   fishSyncBoard();
   /* real XP, like Outbreak: +2 per catch, +10 for the first of a species. */
   try { grantXp(2, "fishcatch", 0); } catch (e) {}
   if (first) { try { grantXp(10, "fishfirst-" + f.name, 86400000); } catch (e) {} }
-  var msg = "caught a " + f.name + "! " + f.size + "cm (" + f.rarity + ") +" + pts + " points +2 XP" + (first ? " +10 XP (first of its kind!)" : "") + ". it is in your inventory — sell it at the market!";
+  var msg = "caught a " + fishDisplayName(f) + "! " + f.size + "cm (" + f.rarity + ") +" + pts + " points +2 XP" + (first ? " +10 XP (first of its kind!)" : "") + ". it is in your inventory — sell it at the market!";
   if (first) { msg += " first one — new species!"; }
   if (f.name === "the old boot") { msg += " it is a boot. a boot."; }
   if (fishSave.total === SPOT_UNLOCK.river) { msg += " the river is open now!"; }
@@ -620,7 +667,7 @@ function fishCaught() {
 }
 function fishCooldown() {
   fishSetState("cooldown", "bait is resting...");
-  var left = FISH_COOLDOWN_S;
+  var left = fishHasUpgrade("chair") ? 3 : FISH_COOLDOWN_S;
   fishEl("fish-cast").className = "hidden";
   fishEl("fish-cast").disabled = true;
   fishEl("fish-cast").textContent = "cast line (" + left + "s)";
@@ -648,6 +695,8 @@ function fishReset() {
   fishCurrent = null;
   fishTension = 0;
   fishDist = 0;
+  fishSlackSince = 0;
+  fishLastReel = 0;
   fishState = "idle";
   var cast = fishEl("fish-cast");
   if (cast) { cast.disabled = false; cast.textContent = "cast line"; }
@@ -688,6 +737,7 @@ function fishRenderCollection() {
       html += "<div class=\"coll-row\"><b>???</b> " + sp.rarity + " &middot; " + sp.spot + " &middot; not caught yet</div>";
     }
   }
+  html += "<p style=\"font-size:15px;\">variants: speckled " + (fishSave.variants.speckled||0) + " &middot; shiny " + (fishSave.variants.shiny||0) + " &middot; golden " + (fishSave.variants.golden||0) + " (worth 1.5x / 2x / 3x!)</p>";
   html += "<p style=\"font-size:15px;\">" + caught + " of " + all.length + " species caught." + (caught === all.length ? " whole collection done — nice!" : "") + "</p>";
   box.innerHTML = html;
 }
@@ -714,7 +764,7 @@ function fishListFish(id) {
     if (fishSave.inv[i].id === id) {
       var f = fishSave.inv.splice(i, 1)[0];
       var base = fishBaseValue(f);
-      fishSave.listings.push({ id: f.id, name: f.name, rarity: f.rarity, size: f.size, base: base, price: base });
+      fishSave.listings.push({ id: f.id, name: f.name, rarity: f.rarity, size: f.size, variant: f.variant || "", base: base, price: base });
       fishSaveGame();
       fishRenderMarket();
       return;
@@ -725,7 +775,7 @@ function fishDelist(id) {
   for (var i = 0; i < fishSave.listings.length; i++) {
     if (fishSave.listings[i].id === id) {
       var f = fishSave.listings.splice(i, 1)[0];
-      fishSave.inv.push({ id: f.id, name: f.name, rarity: f.rarity, size: f.size });
+      fishSave.inv.push({ id: f.id, name: f.name, rarity: f.rarity, size: f.size, variant: f.variant || "" });
       fishSaveGame();
       fishRenderMarket();
       return;
@@ -763,17 +813,20 @@ function fishRenderMarket() {
   if (adLeft > 0) {
     html += "<p>" + ADS[fishSave.adLevel].name + " running — +" + ADS[fishSave.adLevel].extra + " customers per visit, " + adLeft + "s left.</p>";
   }
+  if (!fishSave.order) { fishNewOrder(); }
+  html += "<h2>customer order</h2><p>someone wants a <b>" + fishSave.order.rarity + "</b> fish — sell one and get a <b>+" + fishSave.order.bonus + " coin bonus</b>" + (fishHasUpgrade("cooler") ? " (doubled by your cooler!)" : "") + " on top of the price.</p>";
   html += "<h2>advertise</h2>";
   html += "<p style=\"text-align:center;\"><button id=\"fish-ad-small\" class=\"mini\" " + (fishSave.coins < ADS.small.cost ? "disabled" : "") + ">small ad — 20 coins (+1 customer)</button> ";
   html += "<button id=\"fish-ad-big\" class=\"mini\" " + (fishSave.coins < ADS.big.cost ? "disabled" : "") + ">big ad — 50 coins (+3 customers)</button></p>";
   html += "<p style=\"font-size:15px;text-align:center;\">ads last 60 seconds. Spend coins to bring more buyers — but only if your fish are priced to sell!</p>";
   html += "<h2>your fish (" + fishSave.inv.length + ")</h2>";
+  if (fishSave.inv.length > 1) { html += "<p><button id=\"fish-list-all\" class=\"mini\">list all for sale</button></p>"; }
   if (!fishSave.inv.length) {
     html += "<p style=\"font-size:15px;\">no fish in your inventory yet — go catch some!</p>";
   }
   for (var i = 0; i < fishSave.inv.length; i++) {
     var f = fishSave.inv[i];
-    html += "<div class=\"mkt-row\"><h3>" + f.name + " — " + f.size + "cm (" + f.rarity + ")</h3><p>worth about " + fishBaseValue(f) + " coins</p><p><button class=\"mini\" data-list=\"" + f.id + "\">list for sale</button></p></div>";
+    html += "<div class=\"mkt-row\"><h3>" + fishDisplayName(f) + " — " + f.size + "cm (" + f.rarity + ")</h3><p>worth about " + fishBaseValue(f) + " coins</p><p><button class=\"mini\" data-list=\"" + f.id + "\">list for sale</button></p></div>";
   }
   html += "<h2>for sale (" + fishSave.listings.length + ")</h2>";
   if (!fishSave.listings.length) {
@@ -782,7 +835,7 @@ function fishRenderMarket() {
   for (var j = 0; j < fishSave.listings.length; j++) {
     var l = fishSave.listings[j];
     var ratio = l.price / l.base;
-    html += "<div class=\"mkt-row\"><h3>" + l.name + " — " + l.size + "cm (" + l.rarity + ")</h3>";
+    html += "<div class=\"mkt-row\"><h3>" + fishDisplayName(l) + " — " + l.size + "cm (" + l.rarity + ")</h3>";
     html += "<p>asking <span class=\"price\">" + l.price + " coins</span> &middot; base value " + l.base + " &middot; " + fishSaleHint(ratio) + "</p>";
     html += "<p><button class=\"mini\" data-dec5=\"" + l.id + "\">-5</button><button class=\"mini\" data-dec1=\"" + l.id + "\">-1</button><button class=\"mini\" data-inc1=\"" + l.id + "\">+1</button><button class=\"mini\" data-inc5=\"" + l.id + "\">+5</button> <button class=\"mini secondary\" data-delist=\"" + l.id + "\">take down</button></p></div>";
   }
@@ -791,6 +844,8 @@ function fishRenderMarket() {
   for (var k = 0; k < fishSave.log.length; k++) { html += "<p>" + fishSave.log[k] + "</p>"; }
   html += "</div>";
   box.innerHTML = html;
+  var la = fishEl("fish-list-all");
+  if (la) { la.onclick = function () { while (fishSave.inv.length) { var ff = fishSave.inv.pop(); fishSave.listings.push({ id: ff.id, name: ff.name, rarity: ff.rarity, size: ff.size, variant: ff.variant || "", base: fishBaseValue(ff), price: fishBaseValue(ff) }); } fishSaveGame(); fishRenderMarket(); }; }
   var adS = fishEl("fish-ad-small");
   if (adS) { adS.onclick = function () { fishBuyAd("small"); }; }
   var adB = fishEl("fish-ad-big");
@@ -822,17 +877,18 @@ function fishMarketTick() {
     fishLog("your ad ran out.");
     fishSaveGame();
   }
-  var customers = 1 + fishAdExtra();
+  var customers = 1 + fishAdExtra() + (fishHasUpgrade("stall") ? 1 : 0);
   var soldAny = false;
   for (var c = 0; c < customers; c++) {
     if (!fishSave.listings.length) { break; }
     var idx = Math.floor(Math.random() * fishSave.listings.length);
     var l = fishSave.listings[idx];
-    var chance = fishSaleChance(l.price / l.base);
+    var chance = Math.min(0.98, fishSaleChance(l.price / l.base) + (fishHasUpgrade("sign") ? 0.10 : 0));
     if (Math.random() < chance) {
       fishSave.listings.splice(idx, 1);
       fishSave.coins += l.price;
-      fishLog("sold a " + l.size + "cm " + l.name + " for " + l.price + " coins!");
+      fishLog("sold a " + l.size + "cm " + fishDisplayName(l) + " for " + l.price + " coins!");
+      if (fishSave.order && l.rarity === fishSave.order.rarity) { var bonus = fishSave.order.bonus * (fishHasUpgrade("cooler") ? 2 : 1); fishSave.coins += bonus; fishLog("order filled! +" + bonus + " bonus coins."); fishNewOrder(); }
       soldAny = true;
     }
   }
@@ -962,9 +1018,9 @@ fishEl("fish-back-btn").onclick = function () { fishStopMarket(); fishCloseUpgra
       settings: [{ id: "draw", label: "draw", opts: ["1", "3"] }] },
     critter: { title: "critter catch", desc: "Catch wild critters, battle them, and build your collection! 12 original critters to find.",
       settings: [] },
-    alc: { title: "alchemy", desc: "Mix elements to discover new ones! Start with 4 basics and find all 900+! /* batch3-alc-desc */",
+    alc: { title: "alchemy", desc: "Mix elements to discover new ones! Start with 4 basics and find all 900+!",
       settings: [] },
-    gamble: { title: "play your luck", desc: "Bet your XP on coin flips, dice rolls, and slots! Wins pay small XP bonuses, losses take your whole bet. Bets cap at 25 XP with a 15-second pause between rounds. /* batch3-gamble-desc */ The biggest losers board tracks who lost the most.",
+    gamble: { title: "play your luck", desc: "Bet your XP on coin flips, dice rolls, and slots! Wins pay small XP bonuses, losses take your whole bet. Bets cap at 25 XP with a 15-second pause between rounds. The biggest losers board tracks who lost the most.",
       settings: [] },
     snake: { title: "snake", desc: "Classic snake! Eat food, grow long, don't hit yourself. Walls wrap around!",
       settings: [],
@@ -1024,6 +1080,7 @@ fishEl("fish-back-btn").onclick = function () { fishStopMarket(); fishCloseUpgra
      never read again) because the vote rules are per-uid owner-only. */
   var WYR_QS = [["fly", "be invisible"], ["read minds", "see the future"], ["time travel to the past", "time travel to the future"], ["be super strong", "be super fast"], ["talk to animals", "speak every language"], ["teleport anywhere", "run at light speed"], ["walk through walls", "turn into mist"], ["control fire", "control water"], ["stop time", "rewind time"], ["have super hearing", "have x-ray vision"], ["breathe underwater", "survive in space"], ["heal anyone with a touch", "never get sick yourself"], ["shape-shift into any animal", "turn into any person"], ["control the weather", "control plants"], ["be the smartest person alive", "be the strongest person alive"], ["only eat pizza forever", "only eat tacos forever"], ["never eat chocolate again", "never eat chips again"], ["eat the same meal every day", "never eat your favorite food again"], ["have free ice cream forever", "have free pizza forever"], ["cook like a chef", "bake like a pro"], ["eat a whole lemon", "eat a raw onion"], ["drink only water forever", "drink only soda forever"], ["give up breakfast", "give up dinner"], ["eat with chopsticks forever", "eat with your hands forever"], ["have a personal chef", "have a restaurant named after you"], ["eat a spoonful of hot sauce", "eat a whole raw chili"], ["only eat food that is blue", "only eat food that is spicy"], ["never taste sweet again", "never taste salty again"], ["have unlimited snacks", "have unlimited drinks"], ["eat a giant burger in one bite", "drink a gallon of milk in one go"], ["only eat cold food", "only eat super hot food"], ["have ketchup on everything", "have mustard on everything"], ["eat cereal with water", "eat cereal with orange juice"], ["give up candy", "give up fast food"], ["be able to eat anything without getting full", "never need to eat at all"], ["have a third eye", "have a tail"], ["sneeze glitter", "burp bubbles"], ["sweat maple syrup", "cry hot sauce"], ["always smell like cheese", "always smell like fish"], ["have a voice like a robot", "have a voice like a baby"], ["hiccup every 5 minutes", "sneeze every 5 minutes"], ["have hair that changes color daily", "have hair that grows 1 inch a day"], ["talk in rhymes forever", "sing everything you say"], ["have a permanent bad hair day", "have a permanent stain on your shirt"], ["always have wet socks", "always have sand in your shoes"], ["laugh every time someone says your name", "cry every time someone says hello"], ["have a clown nose forever", "have elf ears forever"], ["own a pet dragon", "own a pet unicorn"], ["be able to fly like a bird", "swim like a dolphin"], ["have a pet tiger", "have a pet penguin"], ["turn into a cat", "turn into a dog"], ["talk to dogs", "talk to cats"], ["live with 100 cats", "live with 100 dogs"], ["be chased by a goose every day", "be followed by a duck every day"], ["have a pet snake", "have a pet spider"], ["ride a horse to school", "ride an elephant to school"], ["be a lion for a day", "be an eagle for a day"], ["have wings", "have gills"], ["have a monkey as a best friend", "have a parrot as a best friend"], ["never do homework again", "never take a test again"], ["have a 4-day weekend every week", "have summer break all year but school on weekends"], ["be the best student", "be the most popular student"], ["have every teacher love you", "have every student love you"], ["skip a grade", "stay with your friends"], ["never have to wake up early", "never have to stay up late"], ["do all your homework in 5 minutes", "never have homework but school is 2 hours longer"], ["be able to ace every test", "be able to play any sport perfectly"], ["have a locker that never runs out of snacks", "have a backpack that carries everything"], ["sit next to your best friend in every class", "sit next to your crush in every class"], ["have school start at noon", "have school end at noon"], ["get $100 every school day", "get no school ever again but no money"], ["be famous", "be rich"], ["win the lottery", "find a treasure chest"], ["have $1 million now", "have $10,000 every month forever"], ["be a famous singer", "be a famous actor"], ["have a million followers", "have a million dollars"], ["be the richest person alive", "be the most loved person alive"], ["find $100 on the ground every day", "find a $20 bill in every pocket"], ["get paid to sleep", "get paid to eat"], ["own a private island", "own a private jet"], ["be famous for something good", "be rich but nobody knows you"], ["live in a treehouse", "live in a castle"], ["live at the beach", "live in the mountains"], ["travel the whole world", "live in your dream house"], ["visit space", "visit the bottom of the ocean"], ["live in New York", "live in Hawaii"], ["be able to teleport to school", "be able to teleport anywhere once a day"], ["live in the past", "live in the future"], ["have a house made of candy", "have a house made of Lego"], ["live on a boat", "live in an RV"], ["vacation in the snow", "vacation in the desert"], ["never use a phone again", "never use the internet again"], ["have the fastest wifi ever", "have unlimited data forever"], ["be able to hack anything", "be able to fix anything"], ["have a robot butler", "have a self-driving car"], ["play video games all day", "watch movies all day"], ["have every game ever made", "have every movie ever made"], ["be a famous YouTuber", "be a famous streamer"], ["have a phone that never dies", "have a phone that never breaks"], ["never sleep again", "never eat again"], ["always be warm", "always be cold"], ["have perfect eyesight", "have perfect hearing"], ["never feel pain", "never feel tired"], ["be 10 feet tall", "be 2 feet tall"], ["run as fast as a cheetah", "jump as high as a kangaroo"], ["always have clean hands", "always have fresh breath"], ["never need to blink", "never need to sneeze"], ["have eyes in the back of your head", "have a third arm"], ["taste everything as chocolate", "taste everything as pizza"], ["live forever but never age", "live 200 years then die happy"], ["relive one day forever", "skip to your 30th birthday now"], ["know the date you will die", "know how you will die"], ["go back to age 5 with what you know now", "jump to age 25 right now"], ["have a time machine that only goes back 1 day", "have a time machine that only goes forward 1 day"], ["stop time for 1 hour a day", "rewind 10 seconds whenever you want"], ["always be 10 minutes early", "always be 10 minutes late"], ["have a pause button for life", "have a skip button for boring parts"], ["fight one horse-sized duck", "fight 100 duck-sized horses"], ["wear a chicken suit every day", "wear a dinosaur suit every day"], ["only whisper", "only shout"], ["have a personal theme song play everywhere you go", "have a laugh track follow you"], ["be able to talk to plants", "be able to talk to furniture"], ["have your thoughts show above your head", "have your dreams play on TV"], ["always know when someone is lying", "always know when someone likes you"], ["have a magic carpet", "have a flying broomstick"], ["be a wizard", "be a superhero"], ["find a genie with 3 wishes", "find a wallet with $10,000"], ["have a lightsaber", "have a wand"], ["be able to become a ghost", "be able to become a shadow"], ["have a twin", "be an only child"], ["be able to speak to ghosts", "be able to speak to aliens"], ["always have a song stuck in your head", "always have a movie playing in your head"], ["spend a night in a haunted house", "spend a night in a dark forest"], ["meet a ghost", "meet an alien"], ["be chased by a zombie", "be chased by a vampire"], ["watch a scary movie alone", "walk alone at midnight"], ["have nightmares every night", "never dream at all"], ["be stuck in an elevator", "be stuck in a cave"], ["fight a zombie", "fight a werewolf"], ["live in a haunted house", "live next to a graveyard"], ["win a gold medal", "win a video game tournament"], ["be the best at soccer", "be the best at basketball"], ["play in the World Cup", "play in the NBA finals"], ["have unlimited Robux", "have unlimited V-Bucks"], ["beat any video game instantly", "never lose at any board game"], ["be a pro gamer", "be a pro athlete"], ["play only Minecraft forever", "play only Fortnite forever"], ["win every race you run", "win every game you play"], ["listen to only one song forever", "listen to only one artist forever"], ["be able to play any instrument", "be able to sing perfectly"], ["have your favorite show never end", "have your favorite movie get a sequel"], ["be in a famous band", "be a solo superstar"], ["dance like a pro", "draw like a pro"], ["watch only cartoons", "watch only movies"], ["have a theme song", "have a catchphrase"], ["meet your favorite celebrity", "meet your favorite YouTuber"], ["always tell the truth", "always lie"], ["know what everyone thinks of you", "never know what anyone thinks of you"], ["have a rewind button for conversations", "have a mute button for people"], ["swap lives with your best friend for a day", "swap lives with a celebrity for a day"], ["be stuck on an island alone", "be stuck in a city with no money"], ["have no internet for a year", "have no friends for a year"], ["give up your phone for a month", "give up dessert for a year"], ["be able to read books instantly", "be able to learn any skill instantly"], ["have a photographic memory", "have a perfect sense of direction"], ["never get bored", "never get embarrassed"], ["always know the right thing to say", "always know the right thing to do"], ["be the funniest person alive", "be the kindest person alive"], ["have unlimited energy", "have unlimited patience"], ["be able to stop aging at 18", "be able to choose your age"], ["have a superpower but nobody believes you", "have no powers but everyone thinks you do"], ["eat ice cream with a fork", "eat soup with a fork"], ["wear the same outfit every day", "change outfits 5 times a day"], ["have a pet that talks", "have a car that talks"], ["be able to shrink to the size of an ant", "be able to grow to the size of a house"], ["have fingers that light up", "have hair that glows in the dark"], ["always have to hop everywhere", "always have to skip everywhere"], ["talk to animals but they insult you", "talk to plants but they never shut up"], ["have a nose that grows when you lie", "have ears that wiggle when you are nervous"], ["be able to taste colors", "be able to hear smells"], ["have a built-in GPS in your head", "have a built-in calculator in your head"], ["never wait in line again", "never get stuck in traffic again"], ["have a snow day every Friday", "have a half day every day"], ["be able to make anyone laugh", "be able to make anyone calm down"], ["have a library of every book", "have a theater of every movie"], ["live without music", "live without movies"], ["be able to cook anything perfectly", "be able to build anything perfectly"], ["have a million dollars but you can only spend it on food", "have $10,000 but you can spend it on anything"], ["be the best dancer", "be the best comedian"], ["know every language", "play every sport"], ["have a time machine", "have a money machine"], ["be able to teleport but only to places you have been", "be able to fly but only 10 feet high"], ["have a friend who is a robot", "have a friend who is a ghost"], ["always have good luck", "always have good weather"], ["be able to control dreams", "be able to remember every dream"], ["have a personal chef who only makes desserts", "have a personal driver who only drives to fun places"], ["win a lifetime supply of candy", "win a lifetime supply of video games"], ["be able to talk to your future self", "be able to talk to your past self"], ["have a house with a secret room", "have a house with a slide instead of stairs"], ["never have to clean your room", "never have to do the dishes"]];
   var wyrDeck = [], wyrIdx = 0, wyrCustom = {}, wyrCurrent = null;
+  var wyrCounted = {}; /* leaderboards79: qids already counted this session */
   function wyrShuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
@@ -1079,7 +1136,7 @@ fishEl("fish-back-btn").onclick = function () { fishStopMarket(); fishCloseUpgra
     try {
       db.ref("wyrVotes/" + q.id + "/" + u).once("value", function (snap) {
         var v = snap.val();
-        if ((v === "a" || v === "b") && wyrCurrent && wyrCurrent.id === q.id) { wyrShowResults(v); }
+        if ((v === "a" || v === "b") && wyrCurrent && wyrCurrent.id === q.id) { wyrCounted[q.id] = true; wyrShowResults(v); }
       });
     } catch (e) {}
   }
@@ -1092,6 +1149,7 @@ fishEl("fish-back-btn").onclick = function () { fishStopMarket(); fishCloseUpgra
     msg.textContent = "";
     try {
       db.ref("wyrVotes/" + q.id + "/" + u).set(which).then(function () {
+        if (!wyrCounted[q.id]) { wyrCounted[q.id] = true; try { recordBoardCount("wyr"); } catch (eLB) {} } /* leaderboards79 */
         if (wyrCurrent && wyrCurrent.id === q.id) { wyrShowResults(which); }
       }).catch(function () {
         msg.textContent = "couldn't save your vote just now. try again.";
@@ -1576,9 +1634,11 @@ fishEl("fish-back-btn").onclick = function () { fishStopMarket(); fishCloseUpgra
     }
     golGrid = next;
     golGen++;
+    if (golGen % 10 === 0) { try { recordBoardBest("gol", golGen); } catch (eLB) {} } /* leaderboards79 */
     golRender();
   }
   function golPause() {
+    try { if (golGen > 0) { recordBoardBest("gol", golGen); } } catch (eLB) {} /* leaderboards79 */
     if (golTimer) { clearInterval(golTimer); golTimer = null; }
     var b = document.getElementById("gol-play-btn");
     if (b) { b.textContent = "play"; }
@@ -3630,118 +3690,12 @@ petSprites["turkeyleg"] = pixelSprite(TURKEY_ROWS, { b: "#a0622d", w: "#f5f5f5" 
 petNames["ghost"] = "ghost";
 petNames["turkeyleg"] = "turkey leg";
 
-/* ---------- dino runner + crossy roads (2026-12-22) ----------
-   Original text-glyph games. Local best scores; +5 xp once a day
-   each for a good run (grantXp cooldown), so no farming. */
+/* ---------- crossy roads (2026-12-22; dino removed remove-games91)
+   Original text-glyph game. Local best score; +5 xp once a day
+   for a good run (grantXp cooldown), so no farming. */
 function dcEl(id) { return document.getElementById(id); }
 function dcBest(key) { try { return parseInt(lsGet(key) || "0", 10) || 0; } catch (e) { return 0; } }
 function dcSaveBest(key, v) { try { lsSet(key, String(v)); } catch (e) {} }
-
-/* ----- dino runner ----- */
-var dinoTimer = null, dinoScore = 0, dinoY = 0, dinoVy = 0, dinoDuck = false;
-var dinoObs = [], dinoGap = 0, dinoOver = true, dinoLeg = 0;
-var DINO_W = 30, DINO_X = 3;
-function dinoStop() { if (dinoTimer) { clearInterval(dinoTimer); dinoTimer = null; } }
-function dinoSpeed() { return Math.max(170, 320 - Math.floor(dinoScore / 50) * 18); }
-function dinoCells() {
-  var feet = 5 - dinoY, cells = [], x;
-  for (x = DINO_X; x < DINO_X + 3; x++) { cells.push(x + "," + feet); }
-  if (!dinoDuck && dinoY === 0 || dinoY > 0) {
-    for (x = DINO_X; x < DINO_X + 3; x++) { cells.push(x + "," + (feet - 1)); }
-  }
-  return cells;
-}
-function dinoRender() {
-  var rows = [], r, c;
-  for (r = 0; r < 7; r++) { var row = []; for (c = 0; c < DINO_W; c++) { row.push(" "); } rows.push(row); }
-  for (c = 0; c < DINO_W; c++) { rows[6][c] = (c + dinoScore) % 7 === 0 ? "-" : "─"; }
-  var i, o;
-  for (i = 0; i < dinoObs.length; i++) {
-    o = dinoObs[i];
-    if (o.x < 0 || o.x >= DINO_W) { continue; }
-    if (o.kind === "bird") { rows[4][o.x] = "~"; if (o.x + 1 < DINO_W) { rows[4][o.x + 1] = "⌒"; } }
-    else if (o.kind === "rock") { rows[5][o.x] = "▲"; }
-    else { rows[5][o.x] = "Ψ"; if (o.tall) { rows[4][o.x] = "Ψ"; } }
-  }
-  var feet = 5 - dinoY;
-  if (dinoDuck && dinoY === 0) {
-    rows[feet][DINO_X] = "█"; rows[feet][DINO_X + 1] = "█"; rows[feet][DINO_X + 2] = "▸";
-  } else {
-    rows[feet - 1][DINO_X + 1] = "█"; rows[feet - 1][DINO_X + 2] = "▸";
-    rows[feet][DINO_X] = "█"; rows[feet][DINO_X + 1] = "█"; rows[feet][DINO_X + 2] = "█";
-    if (dinoY === 0) { rows[feet][DINO_X + (dinoLeg ? 0 : 2)] = " "; }
-  }
-  var out = [];
-  for (r = 0; r < 7; r++) { out.push(rows[r].join("")); }
-  dcEl("dino-board").textContent = out.join("\n");
-  dcEl("dino-score").textContent = "score: " + dinoScore + "   best: " +
-    Math.max(dcBest("readium_dino_best"), dinoScore);
-}
-function dinoGameOver() {
-  dinoOver = true; dinoStop();
-  var best = dcBest("readium_dino_best");
-  if (dinoScore > best) { dcSaveBest("readium_dino_best", dinoScore); best = dinoScore; }
-  dcEl("dino-msg").textContent = "crash! score " + dinoScore + " - best " + best + ". tap new run!";
-  if (dinoScore >= 100 && typeof grantXp === "function") { grantXp(5, "dino", 86400000); }
-  dinoRender();
-}
-function dinoTick() {
-  var scr = dcEl("dino-screen");
-  if (!scr || scr.className === "hidden") { dinoStop(); return; }
-  dinoScore++; dinoLeg = dinoLeg ? 0 : 1; /* duck persists until jump: kindle taps are slow */
-  if (dinoVy !== 0 || dinoY > 0) {
-    dinoY += dinoVy; dinoVy -= 1;
-    if (dinoY <= 0) { dinoY = 0; dinoVy = 0; }
-    if (dinoY > 3) { dinoY = 3; }
-  }
-  var i;
-  for (i = dinoObs.length - 1; i >= 0; i--) {
-    dinoObs[i].x -= 1;
-    if (dinoObs[i].x < -1) { dinoObs.splice(i, 1); }
-  }
-  dinoGap -= 1;
-  if (dinoGap <= 0) {
-    var roll = Math.random();
-    if (roll < 0.22 && dinoScore > 60) { dinoObs.push({ x: DINO_W - 1, kind: "bird" }); }
-    else if (roll < 0.45) { dinoObs.push({ x: DINO_W - 1, kind: "rock" }); }
-    else { dinoObs.push({ x: DINO_W - 1, kind: "cactus", tall: Math.random() < 0.4 }); }
-    dinoGap = 9 + Math.floor(Math.random() * 8) - Math.min(3, Math.floor(dinoScore / 150));
-  }
-  var cells = dinoCells(), hit = false;
-  for (i = 0; i < dinoObs.length && !hit; i++) {
-    var o = dinoObs[i], oc = [];
-    if (o.kind === "bird") { oc = [o.x + ",4", (o.x + 1) + ",4"]; }
-    else if (o.kind === "rock") { oc = [o.x + ",5"]; }
-    else { oc = [o.x + ",5"]; if (o.tall) { oc.push(o.x + ",4"); } }
-    for (var j = 0; j < oc.length; j++) { if (cells.indexOf(oc[j]) >= 0) { hit = true; } }
-  }
-  if (hit) { dinoGameOver(); return; }
-  dinoRender();
-  if (dinoScore % 50 === 0) { dinoStop(); dinoTimer = setInterval(dinoTick, dinoSpeed()); }
-}
-function dinoJump() {
-  if (dinoOver) { dinoNew(); return; }
-  if (dinoY === 0) { dinoVy = 2; dinoY = 2; dinoDuck = false; dinoRender(); }
-}
-function dinoDuckNow() {
-  if (dinoOver) { return; }
-  if (dinoY > 0) { dinoY = 0; dinoVy = 0; }
-  dinoDuck = true; dinoRender();
-}
-function dinoNew() {
-  dinoStop();
-  dinoScore = 0; dinoY = 0; dinoVy = 0; dinoDuck = false;
-  dinoObs = []; dinoGap = 14; dinoOver = false;
-  dcEl("dino-msg").textContent = "run!";
-  dinoRender();
-  dinoTimer = setInterval(dinoTick, dinoSpeed());
-}
-function enterDino() {
-  showScreen("dino-screen");
-  if (dinoOver) { dinoScore = 0; dinoObs = []; dinoY = 0; dinoRender();
-    dcEl("dino-msg").textContent = "tap new run, or jump to start!"; }
-  else if (!dinoTimer) { dinoTimer = setInterval(dinoTick, dinoSpeed()); }
-}
 
 /* ----- crossy roads ----- */
 var crossyTimer = null, crossyOver = true, crossyScore = 0;
@@ -3807,6 +3761,7 @@ function crossyGameOver(why) {
   var best = dcBest("readium_crossy_best");
   if (crossyScore > best) { dcSaveBest("readium_crossy_best", crossyScore); best = crossyScore; }
   dcEl("crossy-msg").textContent = why + " score " + crossyScore + " - best " + best + ". tap new game!";
+  try { recordBoardBest("crossy", best); } catch (eLB) {} /* leaderboards79 */
   if (crossyScore >= 10 && typeof grantXp === "function") { grantXp(5, "crossy", 86400000); }
   crossyRender();
 }
@@ -3863,10 +3818,6 @@ function enterCrossy() {
 /* ----- wiring ----- */
 (function () {
   function on(id, fn) { var el = dcEl(id); if (el) { el.onclick = fn; } }
-  on("dino-jump-btn", dinoJump);
-  on("dino-duck-btn", dinoDuckNow);
-  on("dino-new-btn", dinoNew);
-  on("dino-back-btn", function () { dinoStop(); enterGames(); });
   on("crossy-up-btn", function () { crossyMove(0, 1); });
   on("crossy-down-btn", function () { crossyMove(0, -1); });
   on("crossy-left-btn", function () { crossyMove(-1, 0); });
@@ -3874,11 +3825,8 @@ function enterCrossy() {
   on("crossy-new-btn", crossyNew);
   on("crossy-back-btn", function () { crossyStop(); enterGames(); });
   document.addEventListener("keydown", function (e) {
-    var ds = dcEl("dino-screen"), cs = dcEl("crossy-screen");
-    if (ds && ds.className !== "hidden") {
-      if (e.key === " " || e.key === "ArrowUp") { dinoJump(); e.preventDefault(); }
-      else if (e.key === "ArrowDown") { dinoDuckNow(); e.preventDefault(); }
-    } else if (cs && cs.className !== "hidden") {
+    var cs = dcEl("crossy-screen");
+    if (cs && cs.className !== "hidden") {
       if (e.key === "ArrowUp" || e.key === "w") { crossyMove(0, 1); e.preventDefault(); }
       else if (e.key === "ArrowDown" || e.key === "s") { crossyMove(0, -1); e.preventDefault(); }
       else if (e.key === "ArrowLeft" || e.key === "a") { crossyMove(-1, 0); e.preventDefault(); }
@@ -3886,4 +3834,4 @@ function enterCrossy() {
     }
   });
 })();
-/* /dino-crossy */
+/* /crossy */

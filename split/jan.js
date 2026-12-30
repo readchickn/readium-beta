@@ -25,7 +25,7 @@
     }
     if (typeof janSpotFill === "function") { janSpotFill(); }
   }
-  /* ---------- JANUARY EVENT: The Stolen Stars ---------- */
+  /* ---------- JANUARY EVENT: The Stolen Stars (beta) ---------- */
     var JAN_TEAMS = [
     { id: "dragon", name: "Azure Dragon", dir: "east", sym: "\u9F8D" },
     { id: "bird", name: "Vermilion Bird", dir: "south", sym: "\u9CE5" },
