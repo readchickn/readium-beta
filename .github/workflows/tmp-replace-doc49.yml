@@ -1,0 +1,16 @@
+name: tmp-replace-doc49
+on: workflow_dispatch
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mv index-doc49.html index.html
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add index.html index-doc49.html
+          git commit -m "beta sync doc49: replace index"
+          git push
