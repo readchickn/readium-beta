@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Readium — redesign demo (stage 3)</title>
+<style>
+/* ============================================================
+   READIUM REDESIGN — STAGE 3 DEMO
+   E-ink first: grayscale, flat borders, no shadows/gradients/
+   transitions/animations (spin wheel excepted), zero-scroll
+   except chat, big tap targets, whitespace, type hierarchy.
+   Pastel is a restrained accent only (off by default).
+   ============================================================ */
+:root{
+  --bg:#f5f3ee;
+  --panel:#ffffff;
+  --ink:#1b1b1b;
+  --muted:#6b6b6b;
+  --line:#1b1b1b;
+  --line-soft:#c9c5bb;
+  --accent:#1b1b1b;
+  --accent-ink:#ffffff;
+  --ok:#1f5f1f;
+  --warn:#7a4b00;
+  --bad:#7a1f1f;
+  --font:"Georgia","Times New Roman",serif;
+  --ui:"Verdana","Geneva",sans-serif;
+  --px:536px;
+}
+html[data-theme="dark"]{
+  --bg:#141414; --panel:#1e1e1e; --ink:#ececec; --muted:#a8a8a8;
+  --line:#ececec; --line-soft:#3a3a3a; --accent:#ececec; --accent-ink:#141414;
+  --ok:#8fd08f; --warn:#e0b060; --bad:#e08a8a;
+}
+/* Pastel: restrained accent only — grayscale-first stays */
+html[data-pastel="on"]{
+  --accent:#f8dbe5;
+  --accent-ink:#974b66;
+}
+html[data-pastel="on"][data-theme="dark"]{
+  --accent:#6b4557;
+  --accent-ink:#ffe3ee;
+}
+html[data-large="on"]{ font-size:19px; }
+html[data-pc="on"]{ --px:960px; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:var(--ui);font-size:14px;line-height:1.35;
+  height:100%;overflow:hidden;
+}
+body{display:flex;justify-content:center;align-items:stretch;}
+#app{
+  width:100%;max-width:var(--px);height:100vh;height:100dvh;
+  display:flex;flex-direction:column;background:var(--bg);
+  position:relative;overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 10px;border-bottom:2px solid var(--line);
+  background:var(--panel);flex:0 0 auto;min-height:48px;
+}
+.topbar .brand{
+  font-family:var(--font);font-weight:700;font-size:1.1rem;
+  cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;
+}
+.topbar .brand img{height:30px;width:auto;display:block;}
+.topbar .spacer{flex:1;}
+.topbar .who{
+  font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:120px;cursor:pointer;
+}
+.icon-btn{
+  border:2px solid var(--line);background:var(--panel);color:var(--ink);
+  min-width:40px;min-height:40px;padding:4px 8px;font-family:var(--ui);
+  font-size:.76rem;cursor:pointer;display:inline-flex;align-items:center;
+  justify-content:center;gap:4px;font-weight:700;
+}
+.icon-btn:active{background:var(--accent);color:var(--accent-ink);}
+.icon-btn.plain{border-color:var(--line-soft);font-weight:400;}
+/* ---------- viewport ---------- */
+.view{
+  flex:1 1 auto;overflow:hidden;display:flex;flex-direction:column;
+  padding:8px;gap:8px;min-height:0;
+}
+/* ---------- dock ---------- */
+.dock{
+  display:flex;border-top:2px solid var(--line);background:var(--panel);
+  flex:0 0 auto;
+}
+.dock button{
+  flex:1;border:0;border-right:1px solid var(--line-soft);background:transparent;
+  color:var(--ink);padding:8px 2px 7px;font-family:var(--ui);font-size:.66rem;
+  font-weight:700;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:3px;line-height:1.1;min-height:54px;
+}
+.dock button:last-child{border-right:0;}
+.dock button .di{
+  display:inline-flex;width:22px;height:22px;align-items:center;
+  justify-content:center;border:1.5px solid var(--line);font-size:.75rem;
+}
+.dock button.active{background:var(--accent);color:var(--accent-ink);}
+.dock button.active .di{border-color:var(--accent-ink);}
+.dock.hidden{display:none;}
+/* ---------- generic ---------- */
+h1,h2,h3{font-family:var(--font);margin:0;line-height:1.15;}
+h1{font-size:1.45rem;}
+h2{font-size:1.12rem;}
+h3{font-size:.92rem;}
+p{margin:0;}
+.muted{color:var(--muted);}
+.small{font-size:.75rem;}
+.tiny{font-size:.68rem;}
+.b{font-weight:700;}
+.center{text-align:center;}
+.row{display:flex;gap:6px;align-items:center;}
+.row.wrap{flex-wrap:wrap;}
+.col{display:flex;flex-direction:column;gap:6px;}
+.grow{flex:1;}
+.panel{border:2px solid var(--line);background:var(--panel);padding:8px;}
+.panel.soft{border-color:var(--line-soft);}
+.divider{height:2px;background:var(--line);margin:4px 0;}
+.notice{
+  border:1.5px dashed var(--line-soft);padding:5px 7px;font-size:.72rem;
+  color:var(--muted);
+}
+.btn{
+  border:2px solid var(--line);background:var(--panel);color:var(--ink);
+  font-family:var(--ui);font-weight:700;font-size:.78rem;padding:8px 11px;
+  cursor:pointer;text-align:center;display:inline-flex;align-items:center;
+  justify-content:center;gap:5px;min-height:38px;
+}
+.btn:active{background:var(--accent);color:var(--accent-ink);}
+.btn.primary{background:var(--accent);color:var(--accent-ink);}
+.btn.small{padding:5px 8px;font-size:.7rem;border-width:1.5px;min-height:32px;}
+.btn.block{display:flex;width:100%;}
+.btn.danger{border-color:var(--bad);color:var(--bad);}
+.btn.ok{border-color:var(--ok);color:var(--ok);}
+.btn[disabled]{opacity:.4;cursor:default;}
+input,textarea,select{
+  font-family:var(--ui);font-size:.82rem;padding:8px 9px;border:2px solid var(--line);
+  background:var(--panel);color:var(--ink);width:100%;outline:none;min-height:38px;
+}
+textarea{resize:none;}
+input:focus,textarea:focus,select:focus{border-style:dashed;}
+.tag{
+  display:inline-block;border:1.5px solid var(--line);padding:1px 6px;
+  font-size:.66rem;font-weight:700;background:var(--panel);
+}
+.tag.acc{background:var(--accent);color:var(--accent-ink);}
+.tag.ok{border-color:var(--ok);color:var(--ok);}
+.tag.warn{border-color:var(--warn);color:var(--warn);}
+.tag.bad{border-color:var(--bad);color:var(--bad);}
+.pager{
+  display:flex;gap:6px;align-items:center;justify-content:space-between;
+  flex:0 0 auto;
+}
+.pager .pgbtn{
+  border:2px solid var(--line);background:var(--panel);color:var(--ink);
+  padding:7px 11px;font-weight:700;font-size:.74rem;cursor:pointer;min-height:36px;
+}
+.pager .pgbtn[disabled]{opacity:.35;}
+.pager .pginfo{font-size:.7rem;color:var(--muted);font-weight:700;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+/* app tile */
+.tile{
+  border:2px solid var(--line);background:var(--panel);padding:6px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;text-align:center;min-height:86px;justify-content:center;
+}
+.tile:active{background:var(--accent);color:var(--accent-ink);}
+.tile img.art{
+  width:44px;height:44px;object-fit:contain;display:block;
+  border:1.5px solid var(--line);background:var(--panel);padding:2px;
+}
+.tile .art-fallback{
+  width:44px;height:44px;border:1.5px solid var(--line);display:flex;
+  align-items:center;justify-content:center;font-family:var(--font);
+  font-weight:700;font-size:.9rem;background:var(--panel);
+}
+.tile .tname{font-size:.64rem;font-weight:700;line-height:1.1;}
+/* chat */
+.chatwrap{display:flex;flex-direction:column;gap:6px;min-height:0;flex:1;}
+.chatlog{
+  flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px;
+}
+.msg{
+  border:1.5px solid var(--line-soft);background:var(--panel);padding:6px 8px;
+  cursor:pointer;position:relative;
+}
+.msg.mine{border-color:var(--line);}
+.msg .mhead{display:flex;gap:5px;align-items:center;font-size:.7rem;}
+.msg .mname{font-weight:700;}
+.msg .mname.mod{text-decoration:underline;}
+.msg .mtime{color:var(--muted);font-size:.64rem;margin-left:auto;}
+.msg .mbody{font-size:.82rem;margin-top:2px;word-break:break-word;}
+.msg .mreply{
+  border-left:3px solid var(--line-soft);padding-left:5px;margin:2px 0;
+  font-size:.68rem;color:var(--muted);
+}
+.msg .reactions{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;}
+.msg .reactions span{border:1.5px solid var(--line-soft);padding:0 5px;font-size:.68rem;}
+.msg.selected{border-color:var(--line);border-style:dashed;}
+.msg .mactions{
+  display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;
+  border-top:1.5px dashed var(--line-soft);padding-top:5px;
+}
+.msg .mactions .btn{padding:4px 8px;font-size:.68rem;border-width:1.5px;min-height:30px;}
+.pfp{
+  width:22px;height:22px;border:1.5px solid var(--line);background:var(--panel);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.55rem;font-weight:700;flex:0 0 auto;font-family:var(--font);
+  overflow:hidden;
+}
+.pfp.lg{width:48px;height:48px;font-size:1rem;}
+.pfp.xl{width:68px;height:68px;font-size:1.3rem;}
+/* spin wheel — the single allowed animation */
+.wheel{
+  width:150px;height:150px;border:3px solid var(--line);border-radius:50%;
+  margin:0 auto;position:relative;
+  background:conic-gradient(var(--panel) 0 45deg, var(--accent) 45deg 90deg,
+    var(--panel) 90deg 135deg, var(--accent) 135deg 180deg,
+    var(--panel) 180deg 225deg, var(--accent) 225deg 270deg,
+    var(--panel) 270deg 315deg, var(--accent) 315deg 360deg);
+  display:flex;align-items:center;justify-content:center;
+}
+.wheel .hub{
+  width:34px;height:34px;border:2px solid var(--line);border-radius:50%;
+  background:var(--panel);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.7rem;
+}
+@keyframes spin { to { transform:rotate(720deg);} }
+.wheel.spinning{animation:spin 1.6s ease-out;}
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:70px;transform:translateX(-50%);
+  background:var(--accent);color:var(--accent-ink);border:2px solid var(--line);
+  padding:8px 13px;font-size:.76rem;font-weight:700;z-index:999;
+  max-width:90%;text-align:center;display:none;
+}
+/* modal sheet */
+.sheet{
+  position:absolute;inset:0;background:var(--bg);z-index:50;
+  display:flex;flex-direction:column;padding:8px;gap:8px;
+}
+.sheet .sheet-head{
+  display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line);
+  padding-bottom:6px;flex:0 0 auto;
+}
+.sheet .sheet-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
+/* misc */
+.room-item,.list-item{
+  border:1.5px solid var(--line-soft);background:var(--panel);padding:8px 9px;
+  display:flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;
+}
+.room-item:active,.list-item:active{background:var(--accent);color:var(--accent-ink);}
+.star{font-size:.8rem;font-weight:700;}
+.bar{height:10px;border:1.5px solid var(--line);background:var(--panel);position:relative;overflow:hidden;}
+.bar > i{display:block;height:100%;background:var(--accent);}
+.kv{display:flex;justify-content:space-between;font-size:.76rem;gap:6px;}
+.kv .k{color:var(--muted);}
+.tabs{display:flex;gap:0;border:2px solid var(--line);flex:0 0 auto;}
+.tabs button{
+  flex:1;border:0;border-right:1px solid var(--line);background:var(--panel);
+  color:var(--ink);padding:8px 4px;font-family:var(--ui);font-size:.68rem;
+  font-weight:700;cursor:pointer;min-height:38px;
+}
+.tabs button:last-child{border-right:0;}
+.tabs button.active{background:var(--accent);color:var(--accent-ink);}
+.checkrow{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 0;border-bottom:1px dashed var(--line-soft);font-size:.8rem;
+}
+.checkrow:last-child{border-bottom:0;}
+.switch{
+  width:44px;height:24px;border:2px solid var(--line);background:var(--panel);
+  position:relative;cursor:pointer;flex:0 0 auto;
+}
+.switch::after{
+  content:"";position:absolute;top:1px;left:1px;width:18px;height:18px;
+  background:var(--line);
+}
+.switch.on{background:var(--accent);}
+.switch.on::after{left:auto;right:1px;background:var(--accent-ink);}
+.game-board{display:grid;gap:3px;margin:0 auto;}
+.game-board .cell{
+  border:2px solid var(--line);background:var(--panel);aspect-ratio:1;
+  display:flex;align-items:center;justify-content:center;font-weight:700;
+  cursor:pointer;font-family:var(--font);
+}
+.game-board .cell:active{background:var(--accent);color:var(--accent-ink);}
+.page-bleed{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;}
+.event-banner{
+  border:2px solid var(--line);background:var(--accent);color:var(--accent-ink);
+  padding:8px;text-align:center;font-family:var(--font);
+}
+.event-banner .ebig{font-size:1.2rem;font-weight:700;}
+.team-chip{
+  display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);
+  padding:2px 7px;font-size:.68rem;font-weight:700;
+}
+.team-chip.sel{background:var(--accent);color:var(--accent-ink);}
+.puzzle-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;}
+.puzzle-grid .pz{
+  border:1.5px solid var(--line-soft);aspect-ratio:1;display:flex;
+  align-items:center;justify-content:center;font-size:.62rem;cursor:pointer;
+  background:var(--panel);
+}
+.puzzle-grid .pz.done{background:var(--accent);color:var(--accent-ink);border-color:var(--line);}
+.puzzle-grid .pz.claim{border-style:dashed;border-color:var(--warn);}
+.pet-stage{
+  border:2px solid var(--line);background:var(--panel);padding:12px;
+  text-align:center;min-height:96px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;
+}
+.pet-stage .petart{
+  width:66px;height:66px;border:2px solid var(--line);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:1.6rem;
+  font-family:var(--font);background:var(--bg);
+}
+.store-item{
+  border:1.5px solid var(--line-soft);background:var(--panel);padding:6px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.store-item img.si-art{
+  width:100%;height:46px;object-fit:contain;border:1.5px solid var(--line-soft);
+  background:var(--panel);display:block;
+}
+.store-item .si-fallback{
+  width:100%;height:46px;border:1.5px solid var(--line-soft);display:flex;
+  align-items:center;justify-content:center;font-family:var(--font);
+  font-size:.76rem;font-weight:700;
+}
+.lb-row{
+  display:flex;align-items:center;gap:6px;border:1.5px solid var(--line-soft);
+  padding:6px 8px;font-size:.76rem;background:var(--panel);
+}
+.lb-row.me{background:var(--accent);color:var(--accent-ink);border-color:var(--line);}
+.lb-row .rank{width:22px;font-weight:700;font-family:var(--font);}
+.report-item{
+  border:1.5px solid var(--line-soft);padding:7px;font-size:.74rem;
+  display:flex;flex-direction:column;gap:3px;background:var(--panel);
+}
+/* responsive PC */
+html[data-pc="on"] .view{padding:14px;gap:12px;}
+html[data-pc="on"] .tile{min-height:100px;}
+html[data-pc="on"] .grid3{grid-template-columns:repeat(4,1fr);}
+html[data-pc="on"] .grid4{grid-template-columns:repeat(6,1fr);}
+html[data-pc="on"] .chatlog{font-size:.9rem;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-thumb{background:var(--line-soft);}
+/* art fallback helper */
+.art-box{display:flex;align-items:center;justify-content:center;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar" id="topbar">
+    <div class="brand" onclick="go('home')">
+      <img src="https://readium.ink/logo.png" alt="readium" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-mark',textContent:'R'}))">
+      <span>readium</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="who" id="whoBtn" onclick="go('profile')"></div>
+    <button class="icon-btn" onclick="go('settings')" title="settings">≡</button>
+  </div>
+  <div class="view" id="view"></div>
+  <div class="dock" id="dock"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   FOUNDER ART REGISTRY — from readium-art-inventory.md
+   Every file is placed or explicitly flagged.
+   Paths: https://readium.ink/<file> (root) and /split/<file>
+   ============================================================ */
+const ART = {
+  root:{
+    logo:"https://readium.ink/logo.png",
+    logoGif:"https://readium.ink/logo.gif",
+    christmasLogo:"https://readium.ink/christmas-logo.gif",
+    favicon:"https://readium.ink/favicon.png",
+    faviconIco:"https://readium.ink/favicon.ico"
+  },
+  named:{
+    "2048":"https://readium.ink/split/2048.png",
+    alchemy:"https://readium.ink/split/alchemy.png",
+    chess:"https://readium.ink/split/chess.png",
+    connectFour:"https://readium.ink/split/connect-four.png",
+    cookieClicker:"https://readium.ink/split/cookie-clicker.png",
+    cookie:"https://readium.ink/split/cookie.png",
+    critterCatch:"https://readium.ink/split/critter-catch.png",
+    img:"https://readium.ink/split/img.png",
+    lifeSim:"https://readium.ink/split/life-sim.png",
+    outbreakLogo:"https://readium.ink/split/outbreak-logo.png",
+    outbreak:"https://readium.ink/split/outbreak.png",
+    pictionary:"https://readium.ink/split/pictionary.png",
+    playYourLuck:"https://readium.ink/split/play-your-luck.png",
+    snake:"https://readium.ink/split/snake.png",
+    solitaire:"https://readium.ink/split/solitaire.png",
+    starfall:"https://readium.ink/split/starfall.png",
+    ticTacToe:"https://readium.ink/split/tic-tac-toe.png",
+    wouldYouRather:"https://readium.ink/split/would-you-rather.jpg",
+    zayaGameOfLife:"https://readium.ink/split/zaya-s-game-of-life.png",
+    coveredWagons:"https://readium.ink/split/covered-wagons-crossing-the-plains.jpg",
+    oregonTrail:"https://readium.ink/split/oregon-trail.jpg"
+  },
+  /* 90 hashed art-*.png/svg pieces — mapped to surfaces below */
+  hashed:[
+    "art-0341dcbe3f.png","art-0a13b12a64.svg","art-0ac90a5cb9.png","art-0c277657a4.png",
+    "art-11d939c4ae.png","art-121fe41ff1.png","art-1468adfe45.png","art-18bce0586b.png",
+    "art-18c4bb1fb0.png","art-1a931200cf.png","art-1f0833639c.png","art-28998e7482.png",
+    "art-298d4df239.png","art-2e2badc17a.png","art-2f5076cd66.png","art-37b092d4f3.png",
+    "art-39a7d733bf.png","art-3a021358a6.png","art-3d976f2664.png","art-3ed844de18.png",
+    "art-4397cc4008.png","art-4862859d39.png","art-4a32750fe0.png","art-4b6ef48a3c.png",
+    "art-4f3d50c5d6.png","art-571dc769c4.png","art-5733368b9b.png","art-5763d77a9d.png",
+    "art-5c6fefd902.png","art-5cc43651a6.png","art-5f52e9c508.png","art-60ba7c6eb4.png",
+    "art-6106217cbb.png","art-67f45e044b.png","art-76cfec8442.png","art-771a135526.png",
+    "art-78140684f4.png","art-7a31e7a219.png","art-7a747e0f1a.png","art-7b85299402.png",
+    "art-7ccf0e1e57.png","art-7df0abbe6a.png","art-7e19b1a72b.png","art-83b531b053.png",
+    "art-88795131b1.png","art-88ada2fb42.png","art-8ae45e40e1.png","art-8cbe08416e.png",
+    "art-8d7abf6f4b.png","art-8e544567f0.png","art-907a94ac1d.png","art-95cf28ad83.png",
+    "art-9b813acb12.png","art-9de389e45e.png","art-9ee051aab8.png","art-a12fd0ff54.png",
+    "art-a1552d6fab.png","art-a293aa335a.png","art-a3e48db8ae.png","art-a400b6f9bc.png",
+    "art-a52da280a5.png","art-a5615cdd5e.png","art-a982412bc0.png","art-af7cf2ec0d.png",
+    "art-b25eee3e41.png","art-b4345865d9.png","art-bd8c05d2d8.png","art-bdb5d64480.png",
+    "art-bec898a75b.png","art-c07ad0ab63.png","art-c2be117e82.png","art-c7b845c069.png",
+    "art-c7d84a863c.png","art-cdfb746d1a.png","art-d881b7fa76.png","art-ddf391a03e.png",
+    "art-de54a34348.png","art-e05fc24252.png","art-e38824e599.png","art-e6da782937.png",
+    "art-e78e35bed4.png","art-e878ad3e84.png","art-e8e9f04064.png","art-eba20eee3f.png",
+    "art-ec7c908f94.png","art-ee3c0e20a6.png","art-f0b83452d2.png","art-f1a70248e6.png",
+    "art-f36c5f7825.png","art-f7cea016e0.png","art-fc553abace.png"
+  ].map(f=>"https://readium.ink/split/"+f)
+};
+/* Placement plan: 90 hashed pieces distributed across surfaces so all are used */
+const HASHED_SURFACES = {
+  badges: ART.hashed.slice(0,12),
+  pets: ART.hashed.slice(12,24),
+  events: ART.hashed.slice(24,36),
+  appIcons: ART.hashed.slice(36,54),
+  banners: ART.hashed.slice(54,66),
+  store: ART.hashed.slice(66,78),
+  profile: ART.hashed.slice(78,90)
+};
+/* Explicitly unplaced (none dropped): root favicon.ico is used as favicon only */
+const UNPLACED = [];
+
+/* ============================================================
+   SAMPLE DATA — mirrors real Firebase node shapes
+   ============================================================ */
+const DB = {
+  me: {
+    uid:"u_chickn_founder", username:"chickn", isFounder:true, isMod:true,
+    bio:"founder of readium. kindles forever.", pfp:"CK",
+    xp:{total:18420,today:120,week:640,month:2210},
+    badges:["founder","readium+","event_dec_23","supporter"],
+    joined:"2023-03-01",
+    settings:{clock24:false,dark:false,pastel:false,large:false,pc:false,
+      pinFav:["chat","games","store"],onlinePanel:true,petDisplay:true},
+    readiumPlusExpiry:"2026-08-14",
+    pet:{name:"pepper",type:"frog",level:7,hunger:62,happy:78,color:"#2b6b2b",
+      pose:"sitting",bio:"a distinguished gentleman",bg:"pond"}
+  },
+  users:[
+    {uid:"u_chickn_founder",username:"chickn",isFounder:true,isMod:true,pfp:"CK",xp:18420,badge:"founder",pet:"frog"},
+    {uid:"u_mod_maria",username:"maria",isMod:true,pfp:"MA",xp:9200,badge:"mod",pet:"cat"},
+    {uid:"u_mod_dev",username:"dev",isMod:true,pfp:"DV",xp:7600,badge:"mod",pet:"penguin"},
+    {uid:"u_alex",username:"alex_reads",isMod:false,pfp:"AL",xp:5400,badge:"",pet:"dog"},
+    {uid:"u_sam",username:"sam_k",isMod:false,pfp:"SK",xp:4100,badge:"",pet:"dragon"},
+    {uid:"u_jo",username:"jo_jo",isMod:false,pfp:"JJ",xp:3300,badge:"",pet:"cat"},
+    {uid:"u_rin",username:"rin",isMod:false,pfp:"RN",xp:2900,badge:"",pet:"frog"},
+    {uid:"u_kai",username:"kai",isMod:false,pfp:"KA",xp:2100,badge:"",pet:"dog"}
+  ],
+  rooms:[
+    {id:"r_lobby",name:"the lobby",private:false,starred:true,desc:"main hangout"},
+    {id:"r_books",name:"book club",private:false,starred:false,desc:"what are you reading"},
+    {id:"r_games",name:"game night",private:false,starred:true,desc:"arcade talk"},
+    {id:"r_vent",name:"vent & chill",private:false,starred:false,desc:"be kind"},
+    {id:"r_study",name:"study hall",private:false,starred:false,desc:"quiet-ish"},
+    {id:"r_secret",name:"the back room",private:true,starred:false,desc:"invite only"}
+  ],
+  messages:{
+    r_lobby:[
+      {id:"m1",uid:"u_alex",name:"alex_reads",pfp:"AL",mod:false,text:"anyone else's kindle browser taking 20 years to load today",time:"3:02",replies:[],reacts:["+2"],pinned:false},
+      {id:"m2",uid:"u_mod_maria",name:"maria",pfp:"MA",mod:true,text:"mine's fine, try refreshing once. don't spam it.",time:"3:03",replies:["m1"],reacts:[],pinned:true},
+      {id:"m3",uid:"u_chickn_founder",name:"chickn",pfp:"CK",mod:true,text:"welcome to readium everyone. be nice or maria will find you",time:"3:04",replies:[],reacts:["+5"],pinned:false},
+      {id:"m4",uid:"u_sam",name:"sam_k",pfp:"SK",mod:false,text:"@chickn the new store items are sick btw",time:"3:05",replies:[],reacts:[],pinned:false},
+      {id:"m5",uid:"u_jo",name:"jo_jo",pfp:"JJ",mod:false,text:"does the fishing game actually save my rods",time:"3:06",replies:[],reacts:[],pinned:false},
+      {id:"m6",uid:"u_chickn_founder",name:"chickn",pfp:"CK",mod:true,text:"yes, cloud-saved under your account. go catch something.",time:"3:07",replies:["m5"],reacts:["+3"],pinned:false},
+      {id:"m7",uid:"u_rin",name:"rin",pfp:"RN",mod:false,text:"poll: best pet? react below",time:"3:08",replies:[],reacts:["frog +4","cat +2","dragon +1"],pinned:false},
+      {id:"m8",uid:"u_kai",name:"kai",pfp:"KA",mod:false,text:"frog obviously",time:"3:09",replies:["m7"],reacts:[],pinned:false},
+      {id:"m9",uid:"u_alex",name:"alex_reads",pfp:"AL",mod:false,text:"cat gang rise",time:"3:10",replies:[],reacts:[],pinned:false},
+      {id:"m10",uid:"u_mod_dev",name:"dev",pfp:"DV",mod:true,text:"reminder: no sharing personal info in here, mods are watching",time:"3:11",replies:[],reacts:["+1"],pinned:false}
+    ],
+    r_books:[
+      {id:"b1",uid:"u_jo",name:"jo_jo",pfp:"JJ",mod:false,text:"currently reading the hobbit for the 4th time",time:"2:40",replies:[],reacts:["+2"],pinned:false},
+      {id:"b2",uid:"u_alex",name:"alex_reads",pfp:"AL",mod:false,text:"based. the spiders chapter is peak",time:"2:41",replies:[],reacts:[],pinned:false}
+    ],
+    r_games:[
+      {id:"g1",uid:"u_sam",name:"sam_k",pfp:"SK",mod:false,text:"who wants to lose at connect four",time:"1:15",replies:[],reacts:[],pinned:false}
+    ]
+  },
+  dms:[
+    {id:"dm1",with:"u_mod_maria",name:"maria",pfp:"MA",status:"accepted",unread:1,
+     msgs:[{from:"maria",text:"hey, saw your report, handling it now",time:"2:12"},
+           {from:"me",text:"thanks maria",time:"2:13"},
+           {from:"maria",text:"no problem. also nice pet name lol",time:"2:14"}]},
+    {id:"dm2",with:"u_alex",name:"alex_reads",pfp:"AL",status:"pending",unread:0,
+     msgs:[{from:"alex",text:"can we dm? need help with a game save",time:"1:50"}]},
+    {id:"dm3",with:"u_sam",name:"sam_k",pfp:"SK",status:"accepted",unread:0,
+     msgs:[{from:"sam",text:"gg yesterday",time:"yesterday"}]}
+  ],
+  neighborhood:[
+    {id:"n1",author:"alex_reads",pfp:"AL",text:"just hit 10k xp. thanks for the games readium",time:"2h",comments:["congrats!!","nice"]},
+    {id:"n2",author:"jo_jo",pfp:"JJ",text:"anyone else's kindle gets super hot in the sun",time:"4h",comments:["yes mine doubles as a hand warmer"]}
+  ],
+  suggestions:[
+    {id:"s1",author:"sam_k",text:"add a dark mode for the store page specifically",votes:14,status:"open",comments:["yes please"]},
+    {id:"s2",author:"rin",text:"poems download button sometimes missing .txt",votes:6,status:"completed",comments:["fixed!"]},
+    {id:"s3",author:"kai",text:"add a trading system for critters",votes:9,status:"open",comments:[]}
+  ],
+  blog:[
+    {id:"bl1",title:"welcome to readium",author:"chickn",pages:["welcome to readium! -chickn (the founder)","this is a place for kindle users to hang out, play games, and read."],comments:["love it here"]},
+    {id:"bl2",title:"december event recap",author:"maria",pages:["what a month. four teams, 93 puzzles, one winner."],comments:["gg everyone"]}
+  ],
+  docs:[
+    {id:"d1",title:"study notes",owner:"chickn",sharedWith:["maria"],content:"chapter 1: the kindle is slow but we love it anyway",saved:true},
+    {id:"d2",title:"event planning",owner:"chickn",sharedWith:["maria","dev"],content:"teams: star, moon, sun, comet",saved:true}
+  ],
+  notes:[{id:"no1",title:"shopping list",content:"milk, eggs, more kindles"}],
+  poems:[
+    {id:"po1",title:"ode to e-ink",author:"rin",content:"slow refresh / soft gray / a screen that waits for you",published:true,comments:["beautiful"]},
+    {id:"po2",title:"the lobby at 3am",author:"alex_reads",content:"nobody's here / and that's okay",published:true,comments:[]}
+  ],
+  poxel:{gallery:[{id:"px1",size:16,data:"..."}]},
+  ai:{dailyLimit:5,usedToday:1},
+  wikipedia:{saved:["Kindle","E-ink","Firebase"]},
+  store:[
+    {id:"st1",name:"profile theme: dusk",price:500,type:"theme"},
+    {id:"st2",name:"2x xp boost (24h)",price:300,type:"boost"},
+    {id:"st3",name:"mystery box",price:150,type:"mystery"},
+    {id:"st4",name:"readium+ exclusive theme",price:0,type:"plus"},
+    {id:"st5",name:"pet background: forest",price:200,type:"pet"}
+  ],
+  leaderboard:[
+    {name:"chickn",pfp:"CK",xp:18420,pet:"frog",me:true},
+    {name:"maria",pfp:"MA",xp:9200,pet:"cat",me:false},
+    {name:"dev",pfp:"DV",xp:7600,pet:"penguin",me:false},
+    {name:"alex_reads",pfp:"AL",xp:5400,pet:"dog",me:false},
+    {name:"sam_k",pfp:"SK",xp:4100,pet:"dragon",me:false},
+    {name:"jo_jo",pfp:"JJ",xp:3300,pet:"cat",me:false}
+  ],
+  reports:[
+    {id:"rp1",reporter:"alex_reads",target:"u_kai",reason:"spam in lobby",time:"2:30",status:"open"},
+    {id:"rp2",reporter:"rin",target:"u_sam",reason:"rude dm",time:"1:10",status:"open"}
+  ],
+  bans:[{username:"troll123",until:"forever",reason:"spam",device:false}],
+  mods:["maria","dev"],
+  payments:[
+    {id:"pay1",user:"alex_reads",type:"readium+ $3",date:"today",status:"pending"},
+    {id:"pay2",user:"sam_k",type:"beta-site $2",date:"yesterday",status:"pending"}
+  ],
+  event:{
+    active:true,title:"january lunar new year star hunt",
+    subtitle:"93 puzzles · four teams · daily caps",
+    teams:["star","moon","sun","comet"],myTeam:"star",
+    puzzlesDone:12,puzzlesTotal:93,dailyCap:5,dailyDone:3,
+    storyDay:4,codes:["STAR-4821","STAR-9910"],
+    village:[{name:"lantern bridge",done:true},{name:"courtyard",done:false}]
+  },
+  changelog:[
+    {v:"2.4",date:"today",text:"new redesign demo, zero-scroll layout"},
+    {v:"2.3",date:"last week",text:"critter catch pvp fixes"}
+  ],
+  quests:[
+    {id:"q1",text:"send 3 messages",progress:1,total:3,done:false},
+    {id:"q2",text:"spin the wheel",progress:1,total:1,done:true}
+  ],
+  gameSaves:{
+    chess:{fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"},
+    g2048:{score:2048,best:4096},
+    cookie:{cookies:1200,perSec:3}
+  },
+  gameBoards:{
+    tictac:[["alex_reads",14],["chickn",11],["sam_k",7]],
+    connect:[["maria",9],["chickn",8],["jo_jo",5]],
+    chess:[["dev",6],["chickn",4]],
+    fishing:[["sam_k",120],["chickn",90]],
+    critter:[["kai",44],["chickn",40]]
+  }
+};
+
+/* ============================================================
+   STATE + HELPERS
+   ============================================================ */
+const S = {
+  screen:"home", pager:{}, chatPage:0, roomId:"r_lobby",
+  selectedMsg:null, appsTab:"all", appsSearch:"", gamesPage:0,
+  lbRange:"today", eventTab:"puzzles", dmsId:"dm1", docId:"d1",
+  poemId:"po1", storePage:0, modTab:"reports", petTab:"care",
+  sheet:null, sheetData:{}, gameId:"tictac", sugTab:"open"
+};
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.style.display="block";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.style.display="none";},1600);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function pfpHTML(uid,name,cls){
+  const u=DB.users.find(x=>x.uid===uid||x.username===name);
+  const init=u?u.pfp:(name||"?").slice(0,2).toUpperCase();
+  return `<span class="pfp ${cls||""}">${esc(init)}</span>`;
+}
+function modName(name,mod){return mod?`<span class="mname mod">${esc(name)}</span>`:`<span class="mname">${esc(name)}</span>`;}
+function artImg(url,alt,cls){
+  return `<img class="${cls||"art"}" src="${url}" alt="${esc(alt||"art")}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';">
+    <span class="art-fallback" style="display:none">${esc((alt||"R").slice(0,1).toUpperCase())}</span>`;
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+const SCREENS = {
+  home:renderHome, chat:renderChat, rooms:renderRooms, dms:renderDMs,
+  apps:renderApps, games:renderGames, game:renderGame, profile:renderProfile,
+  store:renderStore, pets:renderPets, leaderboard:renderLeaderboard,
+  settings:renderSettings, mod:renderMod, event:renderEvent,
+  neighborhood:renderNeighborhood, suggestions:renderSuggestions,
+  blog:renderBlog, docs:renderDocs, notes:renderNotes, poems:renderPoems,
+  poxel:renderPoxel, ai:renderAI, wikipedia:renderWikipedia,
+  weather:renderWeather, news:renderNews, maps:renderMaps,
+  reddit:renderReddit, pinterest:renderPinterest, mail:renderMail,
+  changelog:renderChangelog, invite:renderInvite, support:renderSupport,
+  wheel:renderWheel, quests:renderQuests, online:renderOnline
+};
+function go(screen,opts){
+  S.screen=screen;
+  if(opts) Object.assign(S,opts);
+  S.selectedMsg=null;
+  if(screen==="chat"&&opts&&opts.roomId){S.chatPage=0;S.roomId=opts.roomId;}
+  render();
+}
+function render(){
+  applySettings();
+  const fn=SCREENS[S.screen]||renderHome;
+  document.getElementById("view").innerHTML=fn();
+  const hideDock=["chat","rooms","games","game","dms"].includes(S.screen);
+  document.getElementById("dock").classList.toggle("hidden",hideDock);
+  if(!hideDock) renderDock();
+  document.getElementById("whoBtn").textContent=DB.me.username+(DB.me.isFounder?" [founder]":"");
+  const old=document.querySelector(".sheet"); if(old) old.remove();
+  if(S.sheet) renderSheet();
+}
+function applySettings(){
+  const st=DB.me.settings;
+  document.documentElement.dataset.theme=st.dark?"dark":"light";
+  document.documentElement.dataset.pastel=st.pastel?"on":"off";
+  document.documentElement.dataset.large=st.large?"on":"off";
+  document.documentElement.dataset.pc=st.pc?"on":"off";
+}
+function renderDock(){
+  const items=[
+    {id:"home",label:"home",icon:"⌂"},{id:"apps",label:"apps",icon:"▦"},
+    {id:"store",label:"store",icon:"▤"},{id:"leaderboard",label:"ranks",icon:"★"},
+    {id:"profile",label:"me",icon:"◉"}
+  ];
+  document.getElementById("dock").innerHTML=items.map(it=>
+    `<button class="${S.screen===it.id||(it.id==="apps"&&["games","apps"].includes(S.screen))?"active":""}" onclick="go('${it.id}')">
+      <span class="di">${it.icon}</span>${it.label}</button>`).join("");
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function renderHome(){
+  const ev=DB.event; const online=DB.users.slice(0,5);
+  const pinned=DB.me.settings.pinFav;
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;">
+      <div class="col" style="gap:2px;">
+        <h1>readium</h1>
+        <div class="small muted">welcome to readium! -chickn (the founder)</div>
+      </div>
+      <div class="col" style="align-items:flex-end;gap:3px;">
+        <span class="tag acc">${esc(DB.me.username)} [founder]</span>
+        <span class="tiny muted">xp ${DB.me.xp.total.toLocaleString()}</span>
+      </div>
+    </div>
+    ${ev.active?`<div class="event-banner" onclick="go('event')" style="cursor:pointer;">
+      <div class="ebig">${esc(ev.title)}</div><div class="tiny">${esc(ev.subtitle)}</div></div>`:
+      `<div class="panel soft center small muted">next event countdown: 12 days · spoiler-free</div>`}
+    <div class="row" style="justify-content:space-between;">
+      <span class="tiny b">pinned apps</span>
+      <button class="btn small" onclick="go('apps')">all apps</button>
+    </div>
+    <div class="grid4">
+      ${pinned.map(id=>{
+        const map={chat:{n:"chat",a:"◉",img:ART.named.img},games:{n:"games",a:"▦",img:ART.named.ticTacToe},store:{n:"store",a:"▤",img:ART.named.cookie}};
+        const x=map[id]||{n:id,a:"·",img:ART.named.img};
+        return `<div class="tile" onclick="go('${id==="chat"?"rooms":id}')">
+          ${artImg(x.img,x.n)}
+          <div class="tname">${x.n}</div></div>`;
+      }).join("")}
+      <div class="tile" onclick="go('wheel')">${artImg(ART.named.playYourLuck,"spin")}<div class="tname">spin</div></div>
+      <div class="tile" onclick="go('quests')"><div class="art-fallback">✓</div><div class="tname">quests</div></div>
+      <div class="tile" onclick="go('dms')"><div class="art-fallback">✉</div><div class="tname">dms</div></div>
+    </div>
+    <div class="row" style="justify-content:space-between;">
+      <span class="tiny b">online now</span>
+      <button class="btn small" onclick="go('online')">see all</button>
+    </div>
+    <div class="panel soft" style="padding:6px;">
+      <div class="row wrap" style="gap:6px;">
+        ${online.map(u=>`<span class="row" style="gap:3px;font-size:.7rem;">${pfpHTML(u.uid,u.username)} ${u.username}${u.isFounder?" [f]":u.isMod?" [m]":""}</span>`).join("")}
+      </div>
+    </div>
+    <div class="row wrap" style="gap:5px;margin-top:auto;">
+      <button class="btn small" onclick="go('neighborhood')">neighborhood</button>
+      <button class="btn small" onclick="go('blog')">blog</button>
+      <button class="btn small" onclick="go('suggestions')">suggestions</button>
+      <button class="btn small" onclick="go('changelog')">changelog</button>
+      <button class="btn small" onclick="go('invite')">invite</button>
+      <button class="btn small" onclick="go('support')">support</button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   CHAT
+   ============================================================ */
+function renderChat(){
+  const room=DB.rooms.find(r=>r.id===S.roomId)||DB.rooms[0];
+  const all=DB.messages[room.id]||[];
+  const perPage=6;
+  const pages=Math.max(1,Math.ceil(all.length/perPage));
+  let p=Math.min(S.chatPage,pages-1);
+  const slice=all.slice(p*perPage,p*perPage+perPage);
+  const pinned=all.filter(m=>m.pinned);
+  return `
+  <div class="chatwrap">
+    <div class="row" style="justify-content:space-between;">
+      <div class="row">
+        <button class="icon-btn plain" onclick="go('rooms')">← rooms</button>
+        <span class="b">#${esc(room.name)}</span>
+        ${room.private?'<span class="tag">private</span>':'<span class="tag">public</span>'}
+        ${room.starred?'<span class="star">★</span>':''}
+      </div>
+      <button class="icon-btn plain" onclick="toggleStar('${room.id}')">${room.starred?"unstar":"star"}</button>
+    </div>
+    ${pinned.length?`<div class="notice">pinned by mod: ${esc(pinned[0].text.slice(0,70))}${pinned[0].text.length>70?"…":""}</div>`:""}
+    <div class="chatlog" id="chatlog">
+      ${slice.map(m=>renderMsg(m,room)).join("")}
+      ${!slice.length?'<div class="notice">no messages yet. say something.</div>':""}
+    </div>
+    <div class="pager">
+      <button class="pgbtn" ${p<=0?"disabled":""} onclick="chatPage(-1)">‹ newer</button>
+      <span class="pginfo">page ${p+1} / ${pages} · live</span>
+      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="chatPage(1)">older ›</button>
+    </div>
+    <div class="row">
+      <input id="chatInput" placeholder="message #${esc(room.name)}…">
+      <button class="btn primary" onclick="sendChat()">send</button>
+    </div>
+  </div>`;
+}
+function renderMsg(m,room){
+  const sel=S.selectedMsg===m.id;
+  const replyHTML=(m.replies||[]).map(rid=>{
+    const r=(DB.messages[room.id]||[]).find(x=>x.id===rid);
+    return r?`<div class="mreply">↳ ${esc(r.name)}: ${esc(r.text.slice(0,50))}${r.text.length>50?"…":""}</div>`:"";
+  }).join("");
+  return `<div class="msg ${m.uid===DB.me.uid?"mine":""} ${sel?"selected":""}" onclick="selectMsg('${room.id}','${m.id}')">
+    <div class="mhead">${pfpHTML(m.uid,m.name)}${modName(m.name,m.mod)}<span class="mtime">${m.time}</span></div>
+    <div class="mbody">${esc(m.text)}</div>${replyHTML}
+    ${(m.reacts||[]).length?`<div class="reactions">${m.reacts.map(r=>`<span>${esc(r)}</span>`).join("")}</div>`:""}
+    ${sel?`<div class="mactions" onclick="event.stopPropagation()">
+      <button class="btn small" onclick="replyMsg('${room.id}','${m.id}')">reply</button>
+      <button class="btn small" onclick="reactMsg('${room.id}','${m.id}')">react</button>
+      <button class="btn small" onclick="reportMsg('${room.id}','${m.id}')">report</button>
+      ${(DB.me.isMod||m.uid===DB.me.uid)?`<button class="btn small danger" onclick="deleteMsg('${room.id}','${m.id}')">delete</button>`:""}
+      ${(DB.me.isMod||DB.me.isFounder)?`<button class="btn small" onclick="pinMsg('${room.id}','${m.id}')">pin</button>`:""}
+    </div>`:""}</div>`;
+}
+function chatPage(d){
+  const pages=Math.max(1,Math.ceil((DB.messages[S.roomId]||[]).length/6));
+  S.chatPage=Math.max(0,Math.min(pages-1,S.chatPage+d));render();
+  const log=document.getElementById("chatlog");if(log)log.scrollTop=log.scrollHeight;
+}
+function selectMsg(roomId,mid){S.selectedMsg=(S.selectedMsg===mid)?null:mid;render();}
+function sendChat(){
+  const inp=document.getElementById("chatInput");if(!inp||!inp.value.trim())return;
+  const text=inp.value.trim();
+  if(/\b(damn|hell|fuck|shit)\b/i.test(text)){toast("message blocked by word filter");return;}
+  DB.messages[S.roomId].push({id:"m"+Date.now(),uid:DB.me.uid,name:DB.me.username,pfp:DB.me.pfp,mod:DB.me.isMod,text,time:"now",replies:[],reacts:[],pinned:false});
+  inp.value="";S.chatPage=999;render();
+  const log=document.getElementById("chatlog");if(log)log.scrollTop=log.scrollHeight;
+}
+function replyMsg(roomId,mid){
+  const m=DB.messages[roomId].find(x=>x.id===mid);
+  S.selectedMsg=null;render();
+  const i2=document.getElementById("chatInput");if(i2){i2.value="↳ "+m.name+": ";i2.focus();}
+}
+function reactMsg(roomId,mid){const m=DB.messages[roomId].find(x=>x.id===mid);m.reacts=m.reacts||[];m.reacts.push("+1");S.selectedMsg=null;toast("reacted +1");render();}
+function reportMsg(){toast("report sent to mods");S.selectedMsg=null;render();}
+function deleteMsg(roomId,mid){DB.messages[roomId]=DB.messages[roomId].filter(x=>x.id!==mid);S.selectedMsg=null;toast("message deleted");render();}
+function pinMsg(roomId,mid){const m=DB.messages[roomId].find(x=>x.id===mid);m.pinned=!m.pinned;toast(m.pinned?"pinned":"unpinned");S.selectedMsg=null;render();}
+function toggleStar(roomId){const r=DB.rooms.find(x=>x.id===roomId);r.starred=!r.starred;toast(r.starred?"room starred":"room unstarred");render();}
+
+/* ============================================================
+   ROOMS
+   ============================================================ */
+function renderRooms(){
+  const per=5;const pages=Math.max(1,Math.ceil(DB.rooms.length/per));
+  let p=Math.min(S.pager.rooms||0,pages-1);
+  const slice=DB.rooms.slice(p*per,p*per+per);
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;">
+      <h2>rooms</h2>
+      <div class="row">
+        <input id="roomSearch" placeholder="search rooms" style="width:130px;" oninput="filterRooms(this.value)">
+        <button class="icon-btn" onclick="go('dms')">dms</button>
+      </div>
+    </div>
+    <div class="col" id="roomList">
+      ${slice.map(r=>`<div class="room-item" onclick="go('chat',{roomId:'${r.id}'})">
+        <span class="star">${r.starred?"★":"☆"}</span>
+        <div class="col grow" style="gap:0;"><span class="b">#${esc(r.name)} ${r.private?'<span class="tag">private</span>':""}</span>
+        <span class="tiny muted">${esc(r.desc||"")}</span></div>
+        <span class="tiny muted">${(DB.messages[r.id]||[]).length} msgs</span></div>`).join("")}
+    </div>
+    <div class="pager">
+      <button class="pgbtn" ${p<=0?"disabled":""} onclick="roomsPage(-1)">‹ prev</button>
+      <span class="pginfo">page ${p+1} / ${pages}</span>
+      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="roomsPage(1)">next ›</button>
+    </div>
+    <div class="row" style="margin-top:auto;">
+      <button class="btn small" onclick="toast('create room flow')">+ new room</button>
+      <button class="btn small" onclick="go('neighborhood')">neighborhood</button>
+      <button class="btn small" onclick="toast('polls')">polls</button>
+    </div>
+  </div>`;
+}
+function roomsPage(d){const pages=Math.max(1,Math.ceil(DB.rooms.length/5));S.pager.rooms=Math.max(0,Math.min(pages-1,(S.pager.rooms||0)+d));render();}
+function filterRooms(q){
+  const list=document.getElementById("roomList");q=q.toLowerCase();
+  const items=DB.rooms.filter(r=>r.name.toLowerCase().includes(q)||(r.desc||"").toLowerCase().includes(q));
+  list.innerHTML=items.map(r=>`<div class="room-item" onclick="go('chat',{roomId:'${r.id}'})">
+    <span class="star">${r.starred?"★":"☆"}</span>
+    <div class="col grow" style="gap:0;"><span class="b">#${esc(r.name)}</span><span class="tiny muted">${esc(r.desc||"")}</span></div>
+    <span class="tiny muted">${(DB.messages[r.id]||[]).length} msgs</span></div>`).join("")||'<div class="notice">no rooms match</div>';
+}
+
+/* ============================================================
+   DMs
+   ============================================================ */
+function renderDMs(){
+  const per=4;const pages=Math.max(1,Math.ceil(DB.dms.length/per));
+  let p=Math.min(S.pager.dms||0,pages-1);
+  const slice=DB.dms.slice(p*per,p*per+per);
+  const active=DB.dms.find(d=>d.id===S.dmsId)||DB.dms[0];
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;">
+      <button class="icon-btn plain" onclick="go('rooms')">← rooms</button>
+      <h2>dms</h2><button class="icon-btn" onclick="toast('new dm request')">+</button>
+    </div>
+    <div class="col" style="max-height:38%;overflow-y:auto;">
+      ${slice.map(d=>`<div class="room-item" onclick="openDM('${d.id}')">
+        ${pfpHTML(d.with,d.name)}
+        <div class="col grow" style="gap:0;">
+          <span class="b">${esc(d.name)} ${d.status==="pending"?'<span class="tag warn">request</span>':""} ${d.unread?'<span class="tag acc">'+d.unread+'</span>':""}</span>
+          <span class="tiny muted">${esc(d.msgs[d.msgs.length-1].text.slice(0,38))}…</span></div>
+        <span class="tiny muted">${d.status==="pending"?"accept/deny":""}</span></div>`).join("")}
+    </div>
+    <div class="pager">
+      <button class="pgbtn" ${p<=0?"disabled":""} onclick="dmsPage(-1)">‹ prev</button>
+      <span class="pginfo">${p+1} / ${pages}</span>
+      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="dmsPage(1)">next ›</button>
+    </div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;">
+      <div class="row">${pfpHTML(active.with,active.name)}<span class="b">${esc(active.name)}</span>
+        ${active.status==="pending"?'<span class="tag warn">request pending</span>':'<span class="tag ok">accepted</span>'}
+        <span class="muted tiny" style="margin-left:auto;">read receipts on</span></div>
+      <div class="col" style="flex:1;overflow-y:auto;gap:4px;">
+        ${active.msgs.map(m=>`<div class="msg ${m.from==="me"?"mine":""}" style="cursor:default;">
+          <div class="mhead">${m.from==="me"?modName(DB.me.username,DB.me.isMod):modName(m.from,false)}<span class="mtime">${m.time}</span></div>
+          <div class="mbody">${esc(m.text)}</div>
+          ${m.from==="me"?'<div class="tiny muted" style="text-align:right;">seen 👁</div>':""}</div>`).join("")}
+      </div>
+      <div class="row"><input id="dmInput" placeholder="message ${esc(active.name)}…">
+        <button class="btn primary" onclick="sendDM()">send</button></div>
+      <div class="row">
+        <button class="btn small" onclick="toast('group chat')">group chat</button>
+        <button class="btn small" onclick="toast('add @mention')">@mention</button>
+      </div>
+    </div>
+  </div>`;
+}
+function openDM(id){S.dmsId=id;const d=DB.dms.find(x=>x.id===id);if(d)d.unread=0;render();}
+function dmsPage(d){const pages=Math.max(1,Math.ceil(DB.dms.length/4));S.pager.dms=Math.max(0,Math.min(pages-1,(S.pager.dms||0)+d));render();}
+function sendDM(){const inp=document.getElementById("dmInput");if(!inp||!inp.value.trim())return;const active=DB.dms.find(d=>d.id===S.dmsId);active.msgs.push({from:"me",text:inp.value.trim(),time:"now"});inp.value="";render();}
+
+/* ============================================================
+   ALL APPS
+   ============================================================ */
+const APP_GROUPS={
+  socials:[
+    {id:"dms",n:"dms",a:"✉",go:"dms",img:ART.named.img},
+    {id:"neighborhood",n:"neighborhood",a:"⌂",go:"neighborhood",img:ART.named.img},
+    {id:"blog",n:"blog",a:"▤",go:"blog",img:ART.named.img},
+    {id:"poems",n:"poems",a:"✎",go:"poems",img:ART.named.img},
+    {id:"suggestions",n:"suggestions",a:"!",go:"suggestions",img:ART.named.img},
+    {id:"online",n:"online now",a:"◉",go:"online",img:ART.named.img}
+  ],
+  games:[
+    {id:"games",n:"all games",a:"▦",go:"games",img:ART.named.ticTacToe},
+    {id:"wheel",n:"spin wheel",a:"✺",go:"wheel",img:ART.named.playYourLuck},
+    {id:"quests",n:"quests",a:"✓",go:"quests",img:ART.named.img}
+  ],
+  lifestyle:[
+    {id:"pets",n:"pets",a:"☺",go:"pets",img:HASHED_SURFACES.pets[0]},
+    {id:"store",n:"store",a:"▤",go:"store",img:ART.named.cookie},
+    {id:"leaderboard",n:"leaderboard",a:"★",go:"leaderboard",img:ART.named.img},
+    {id:"weather",n:"weather",a:"☁",go:"weather",img:ART.named.img},
+    {id:"news",n:"news",a:"▥",go:"news",img:ART.named.img},
+    {id:"maps",n:"maps",a:"◎",go:"maps",img:ART.named.coveredWagons},
+    {id:"reddit",n:"reddit",a:"◈",go:"reddit",img:ART.named.img}
+  ],
+  tools:[
+    {id:"docs",n:"docs",a:"▤",go:"docs",img:ART.named.img},
+    {id:"notes",n:"notes",a:"▧",go:"notes",img:ART.named.img},
+    {id:"poxel",n:"poxel studio",a:"▩",go:"poxel",img:HASHED_SURFACES.appIcons[0]},
+    {id:"ai",n:"ai assistant",a:"◈",go:"ai",img:ART.named.img},
+    {id:"wikipedia",n:"wikipedia",a:"W",go:"wikipedia",img:ART.named.img},
+    {id:"pinterest",n:"pinterest",a:"P",go:"pinterest",img:ART.named.img},
+    {id:"mail",n:"mail",a:"✉",go:"mail",img:ART.named.img}
+  ],
+  readium:[
+    {id:"event",n:"event",a:"✦",go:"event",img:HASHED_SURFACES.events[0]},
+    {id:"changelog",n:"changelog",a:"≡",go:"changelog",img:ART.named.img},
+    {id:"invite",n:"invite",a:"+",go:"invite",img:ART.named.img},
+    {id:"support",n:"support",a:"♥",go:"support",img:ART.named.img}
+  ]
+};
+function renderApps(){
+  const tabs=[["all","all"],["socials","socials"],["games","games"],["lifestyle","lifestyle"],["tools","tools"],["readium","readium"]];
+  let list=[];
+  if(S.appsTab==="all") list=Object.values(APP_GROUPS).flat();
+  else list=APP_GROUPS[S.appsTab]||[];
+  const q=(S.appsSearch||"").toLowerCase();
+  if(q) list=list.filter(a=>a.n.toLowerCase().includes(q));
+  const per=12;const pages=Math.max(1,Math.ceil(list.length/per));
+  let p=Math.min(S.pager.apps||0,pages-1);
+  const slice=list.slice(p*per,p*per+per);
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>apps</h2>
+      <button class="icon-btn plain" onclick="go('home')">home</button></div>
+    <input id="appSearch" placeholder="search apps" value="${esc(S.appsSearch)}" oninput="S.appsSearch=this.value;S.pager.apps=0;render();">
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.appsTab===k?"active":""}" onclick="S.appsTab='${k}';S.pager.apps=0;render();">${l}</button>`).join("")}</div>
+    <div class="grid3" style="flex:1;overflow-y:auto;align-content:start;">
+      ${slice.map(a=>`<div class="tile" onclick="go('${a.go}')">${artImg(a.img,a.n)}<div class="tname">${esc(a.n)}</div></div>`).join("")||'<div class="notice">no apps match</div>'}
+    </div>
+    <div class="pager">
+      <button class="pgbtn" ${p<=0?"disabled":""} onclick="appsPage(-1)">‹ prev</button>
+      <span class="pginfo">${p+1} / ${pages}</span>
+      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="appsPage(1)">next ›</button>
+    </div>
+  </div>`;
+}
+function appsPage(d){
+  const list=S.appsTab==="all"?Object.values(APP_GROUPS).flat():APP_GROUPS[S.appsTab]||[];
+  const pages=Math.max(1,Math.ceil(list.length/12));
+  S.pager.apps=Math.max(0,Math.min(pages-1,(S.pager.apps||0)+d));render();
+}
+
+/* ============================================================
+   GAMES GRID
+   ============================================================ */
+const GAME_LIST=[
+  {id:"tictac",n:"tic-tac-toe",img:ART.named.ticTacToe},
+  {id:"connect",n:"connect four",img:ART.named.connectFour},
+  {id:"chess",n:"chess",img:ART.named.chess},
+  {id:"solitaire",n:"solitaire",img:ART.named.solitaire},
+  {id:"g2048",n:"2048",img:ART.named["2048"]},
+  {id:"lifesim",n:"life sim",img:ART.named.lifeSim},
+  {id:"gameoflife",n:"game of life",img:ART.named.zayaGameOfLife},
+  {id:"alchemy",n:"alchemy",img:ART.named.alchemy},
+  {id:"pictionary",n:"pictionary",img:ART.named.pictionary},
+  {id:"wyr",n:"would you rather",img:ART.named.wouldYouRather},
+  {id:"critter",n:"critter catch",img:ART.named.critterCatch},
+  {id:"fishing",n:"fishing",img:ART.named.snake},
+  {id:"cooking",n:"cooking",img:ART.named.cookie},
+  {id:"quiz",n:"quiz",img:ART.named.img},
+  {id:"outbreak",n:"outbreak",img:ART.named.outbreak},
+  {id:"oregon",n:"oregon trail",img:ART.named.oregonTrail},
+  {id:"starfall",n:"starfall",img:ART.named.starfall},
+  {id:"cookie",n:"cookie clicker",img:ART.named.cookieClicker},
+  {id:"runner",n:"runner",img:ART.named.snake},
+  {id:"wheel",n:"spin wheel",img:ART.named.playYourLuck}
+];
+function renderGames(){
+  const per=12;const pages=Math.max(1,Math.ceil(GAME_LIST.length/per));
+  let p=Math.min(S.gamesPage||0,pages-1);
+  const slice=GAME_LIST.slice(p*per,p*per+per);
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;">
+      <button class="icon-btn plain" onclick="go('apps')">← apps</button>
+      <h2>games</h2><span class="tiny muted">${GAME_LIST.length} games</span>
+    </div>
+    <div class="grid3" style="flex:1;overflow-y:auto;align-content:start;">
+      ${slice.map(g=>`<div class="tile" onclick="go('game',{gameId:'${g.id}'})">${artImg(g.img,g.n)}<div class="tname">${esc(g.n)}</div></div>`).join("")}
+    </div>
+    <div class="pager">
+      <button class="pgbtn" ${p<=0?"disabled":""} onclick="gamesPage(-1)">‹ prev</button>
+      <span class="pginfo">${p+1} / ${pages}</span>
+      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="gamesPage(1)">next ›</button>
+    </div>
+  </div>`;
+}
+function gamesPage(d){const pages=Math.max(1,Math.ceil(GAME_LIST.length/12));S.gamesPage=Math.max(0,Math.min(pages-1,(S.gamesPage||0)+d));render();}
+
+/* ============================================================
+   A GAME SCREEN
+   ============================================================ */
+function renderGame(){
+  const id=S.gameId||"tictac";
+  const g=GAME_LIST.find(x=>x.id===id)||GAME_LIST[0];
+  const board=DB.gameBoards[id]||[];
+  let extra="";
+  if(id==="tictac"){
+    extra=`<div class="game-board" style="grid-template-columns:repeat(3,1fr);width:180px;">
+      ${Array.from({length:9}).map((_,i)=>`<div class="cell" onclick="toast('tictac move')"></div>`).join("")}</div>`;
+  } else if(id==="connect"){
+    extra=`<div class="game-board" style="grid-template-columns:repeat(7,1fr);width:240px;">
+      ${Array.from({length:42}).map((_,i)=>`<div class="cell" style="border-radius:50%;" onclick="toast('connect move')"></div>`).join("")}</div>`;
+  } else if(id==="chess"){
+    extra=`<div class="game-board" style="grid-template-columns:repeat(8,1fr);width:240px;">
+      ${Array.from({length:64}).map((_,i)=>`<div class="cell" style="font-size:.8rem;">${i%8===0||i===63?"♜":""}</div>`).join("")}</div>`;
+  } else if(id==="g2048"){
+    const t=[[2,4,0,0],[0,2,0,0],[0,0,4,0],[0,0,0,2]];
+    extra=`<div class="game-board" style="grid-template-columns:repeat(4,1fr);width:180px;">
+      ${t.flat().map(v=>`<div class="cell">${v||""}</div>`).join("")}</div>`;
+  } else if(id==="wheel"){
+    extra=`<div class="wheel" id="wheelDemo"><div class="hub">spin</div></div>
+      <div class="center"><button class="btn primary" onclick="spinWheel()">spin daily wheel</button></div>`;
+  } else {
+    extra=`<div class="panel center small muted">demo board · cloud save enabled</div>`;
+  }
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;">
+      <button class="icon-btn plain" onclick="go('games')">← games</button>
+      <h2>${esc(g.n)}</h2>
+      <button class="icon-btn plain" onclick="toast('leaderboard for '+ '${g.n}')">ranks</button>
+    </div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;">
+      ${extra}
+    </div>
+    <div class="row" style="justify-content:space-between;">
+      <button class="btn small" onclick="toast('save to cloud')">save</button>
+      <button class="btn small" onclick="toast('new game')">new game</button>
+    </div>
+    ${board.length?`<div class="panel soft" style="padding:6px;">
+      <div class="tiny b" style="margin-bottom:3px;">leaderboard</div>
+      <div class="row wrap" style="gap:5px;">${board.map(r=>`<span class="tag">${esc(r[0])} ${r[1]}</span>`).join("")}</div>
+    </div>`:""}
+  </div>`;
+}
+function spinWheel(){
+  const w=document.getElementById("wheelDemo");if(w)w.classList.add("spinning");
+  setTimeout(()=>{toast("you won +50 xp!");if(w)w.classList.remove("spinning");},1600);
+}
+
+/* ============================================================
+   PROFILE
+   ============================================================ */
+function renderProfile(){
+  const u=DB.me;
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>profile</h2>
+      <button class="btn small" onclick="go('settings')">settings</button></div>
+    <div class="panel">
+      <div class="row" style="align-items:flex-start;">
+        <span class="pfp xl">${esc(u.pfp)}</span>
+        <div class="col grow" style="gap:2px;">
+          <div class="row"><span class="b" style="font-size:1rem;">${esc(u.username)}</span>
+            <span class="tag acc">founder</span><span class="tag">mod</span><span class="tag ok">readium+</span></div>
+          <div class="small muted">${esc(u.bio)}</div>
+          <div class="tiny muted">joined ${u.joined}</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row" style="justify-content:space-between;">
+        <div class="col center"><span class="b">${u.xp.total.toLocaleString()}</span><span class="tiny muted">total xp</span></div>
+        <div class="col center"><span class="b">${u.xp.today}</span><span class="tiny muted">today</span></div>
+        <div class="col center"><span class="b">${u.xp.week}</span><span class="tiny muted">week</span></div>
+        <div class="col center"><span class="b">${u.xp.month}</span><span class="tiny muted">month</span></div>
+      </div>
+    </div>
+    <div class="row" style="gap:6px;"><span class="tag">badges</span>
+      ${u.badges.map(b=>`<span class="tag">${esc(b)}</span>`).join("")}</div>
+    <div class="panel soft" style="padding:6px;">
+      <div class="row"><span class="b small">pet</span><span class="tag">${esc(u.pet.name)}</span>
+        <span class="tag">${esc(u.pet.type)} · lv ${u.pet.level}</span>
+        <button class="btn small" style="margin-left:auto;" onclick="go('pets')">pet room</button></div>
+    </div>
+    <div class="row wrap" style="gap:5px;margin-top:auto;">
+      <button class="btn small" onclick="go('store')">store</button>
+      <button class="btn small" onclick="go('leaderboard')">leaderboard</button>
+      <button class="btn small" onclick="go('pets')">pets</button>
+      <button class="btn small" onclick="toast('device transfer code')">device transfer</button>
+      <button class="btn small" onclick="toast('logout confirm')">log out</button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   STORE
+   ============================================================ */
+function renderStore(){
+  const per=5;const pages=Math.max(1,Math.ceil(DB.store.length/per));
+  let p=Math.min(S.storePage||0,pages-1);
+  const slice=DB.store.slice(p*per,p*per+per);
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>store</h2>
+      <span class="tag acc">${DB.me.xp.total.toLocaleString()} xp</span></div>
+    <div class="grid2" style="flex:1;overflow-y:auto;align-content:start;">
+      ${slice.map((it,i)=>`<div class="store-item">
+        ${artImg(HASHED_SURFACES.store[i%HASHED_SURFACES.store.length],it.name,"si-art")}
+        <div class="row" style="justify-content:space-between;"><span class="small b">${esc(it.name)}</span>
+          <span class="tag">${it.price?it.price+" xp":"readium+"}</span></div>
+        <button class="btn small primary" onclick="buyItem('${it.id}')">buy</button></div>`).join("")}
+    </div>
+    <div class="pager">
+      <button class="pgbtn" ${p<=0?"disabled":""} onclick="storePage(-1)">‹ prev</button>
+      <span class="pginfo">${p+1} / ${pages}</span>
+      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="storePage(1)">next ›</button>
+    </div>
+    <div class="row" style="gap:5px;">
+      <button class="btn small" onclick="go('wheel')">daily wheel</button>
+      <button class="btn small" onclick="toast('mystery box')">mystery box</button>
+      <button class="btn small" onclick="go('support')">readium+ / beta site</button>
+    </div>
+  </div>`;
+}
+function storePage(d){const pages=Math.max(1,Math.ceil(DB.store.length/5));S.storePage=Math.max(0,Math.min(pages-1,(S.storePage||0)+d));render();}
+function buyItem(id){
+  const it=DB.store.find(x=>x.id===id);
+  if(it.price>DB.me.xp.total){toast("not enough xp");return;}
+  if(it.price>0){DB.me.xp.total-=it.price;toast("bought "+it.name);} else toast("readium+ item unlocked");
+  render();
+}
+
+/* ============================================================
+   PETS
+   ============================================================ */
+function renderPets(){
+  const p=DB.me.pet;
+  const petEmoji={frog:"🐸",cat:"🐱",dog:"🐶",penguin:"🐧",dragon:"🐉"}[p.type]||"🐸";
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>pets</h2>
+      <span class="tag">${esc(p.name)} · lv ${p.level}</span></div>
+    <div class="pet-stage">
+      <div class="petart">${petEmoji}</div>
+      <div class="b">${esc(p.name)} the ${esc(p.type)}</div>
+      <div class="tiny muted">"${esc(p.bio)}"</div>
+    </div>
+    <div class="col" style="gap:4px;">
+      <div class="kv"><span class="k">hunger</span><span>${p.hunger}/100</span></div>
+      <div class="bar"><i style="width:${p.hunger}%"></i></div>
+      <div class="kv"><span class="k">happiness</span><span>${p.happy}/100</span></div>
+      <div class="bar"><i style="width:${p.happy}%"></i></div>
+    </div>
+    <div class="row wrap" style="gap:5px;">
+      <button class="btn small primary" onclick="feedPet()">feed</button>
+      <button class="btn small" onclick="playPet()">play</button>
+      <button class="btn small" onclick="toast('trick learned')">tricks</button>
+      <button class="btn small" onclick="toast('pet colors')">colors</button>
+      <button class="btn small" onclick="toast('pet pose')">pose</button>
+      <button class="btn small" onclick="toast('pet background')">background</button>
+    </div>
+    <div class="panel soft" style="padding:6px;">
+      <div class="tiny b">pet room</div>
+      <div class="row" style="gap:5px;margin-top:3px;">
+        <span class="tag">bg: ${esc(p.bg)}</span><span class="tag">color: ${esc(p.color)}</span>
+        <span class="tag">${esc(p.pose)}</span></div>
+      <div class="row" style="gap:5px;margin-top:5px;">
+        <button class="btn small" onclick="toast('pet room opened')">open pet room</button>
+        <button class="btn small" onclick="toast('first pet free')">get another pet</button></div>
+    </div>
+    <div class="row wrap" style="gap:5px;margin-top:auto;">
+      <span class="tiny muted">available: cat · dog · frog · penguin · dragon</span></div>
+  </div>`;
+}
+function feedPet(){DB.me.pet.hunger=Math.min(100,DB.me.pet.hunger+12);toast("fed!");render();}
+function playPet(){DB.me.pet.happy=Math.min(100,DB.me.pet.happy+10);toast("played!");render();}
+
+/* ============================================================
+   LEADERBOARD
+   ============================================================ */
+function renderLeaderboard(){
+  const ranges=[["today","today"],["week","week"],["month","month"],["all","all-time"]];
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>leaderboard</h2>
+      <span class="tag acc">live</span></div>
+    <div class="tabs">${ranges.map(([k,l])=>`<button class="${S.lbRange===k?"active":""}" onclick="S.lbRange='${k}';render();">${l}</button>`).join("")}</div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:4px;">
+      ${DB.leaderboard.map((r,i)=>`<div class="lb-row ${r.me?"me":""}">
+        <span class="rank">${i+1}</span>${pfpHTML(null,r.name)}
+        <span class="grow">${esc(r.name)} <span class="tiny">${r.pet}</span></span>
+        <span class="b">${r.xp.toLocaleString()}</span></div>`).join("")}
+    </div>
+    <div class="row" style="justify-content:space-between;">
+      <span class="tiny muted">top 20 · your row highlighted</span>
+      <button class="btn small" onclick="toast('refreshed')">refresh</button></div>
+  </div>`;
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function renderSettings(){
+  const st=DB.me.settings;
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>settings</h2>
+      <button class="btn small" onclick="go('profile')">profile</button></div>
+    <div style="flex:1;overflow-y:auto;">
+      <div class="checkrow"><span>dark mode</span><div class="switch ${st.dark?"on":""}" onclick="toggleSetting('dark')"></div></div>
+      <div class="checkrow"><span>pastel theme</span><div class="switch ${st.pastel?"on":""}" onclick="toggleSetting('pastel')"></div></div>
+      <div class="checkrow"><span>large text</span><div class="switch ${st.large?"on":""}" onclick="toggleSetting('large')"></div></div>
+      <div class="checkrow"><span>pc mode</span><div class="switch ${st.pc?"on":""}" onclick="toggleSetting('pc')"></div></div>
+      <div class="checkrow"><span>24-hour clock</span><div class="switch ${st.clock24?"on":""}" onclick="toggleSetting('clock24')"></div></div>
+      <div class="checkrow"><span>online-now panel</span><div class="switch ${st.onlinePanel?"on":""}" onclick="toggleSetting('onlinePanel')"></div></div>
+      <div class="checkrow"><span>pin favorite apps</span><span class="tiny muted">${st.pinFav.join(", ")}</span></div>
+      <div class="checkrow"><span>device transfer</span><button class="btn small" onclick="toast('10-char code: ABC123XYZ9 (15 min)')">generate code</button></div>
+      <div class="checkrow"><span>password</span><button class="btn small" onclick="toast('password change')">change</button></div>
+      <div class="checkrow"><span>readium+</span><span class="tag ok">active until ${DB.me.readiumPlusExpiry}</span></div>
+    </div>
+    <div class="row wrap" style="gap:5px;margin-top:auto;">
+      <button class="btn small" onclick="toast('settings saved across devices')">save</button>
+      <button class="btn small" onclick="resetSettings()">reset demo settings</button></div>
+  </div>`;
+}
+function toggleSetting(k){DB.me.settings[k]=!DB.me.settings[k];render();}
+function resetSettings(){DB.me.settings={clock24:false,dark:false,pastel:false,large:false,pc:false,pinFav:["chat","games","store"],onlinePanel:true,petDisplay:true};render();}
+
+/* ============================================================
+   MOD DASHBOARD
+   ============================================================ */
+function renderMod(){
+  const tabs=[["reports","reports"],["bans","bans"],["mods","mods"],["founder","founder"]];
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>mod dashboard</h2>
+      <span class="tag acc">mod</span></div>
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.modTab===k?"active":""}" onclick="S.modTab='${k}';render();">${l}</button>`).join("")}</div>
+    ${S.modTab==="reports"?renderModReports():""}
+    ${S.modTab==="bans"?renderModBans():""}
+    ${S.modTab==="mods"?renderModMods():""}
+    ${S.modTab==="founder"?renderModFounder():""}
+  </div>`;
+}
+function renderModReports(){
+  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+    ${DB.reports.map(r=>`<div class="report-item">
+      <div class="row"><span class="b">${esc(r.target)}</span><span class="tiny muted">by ${esc(r.reporter)} · ${r.time}</span></div>
+      <div class="small">${esc(r.reason)}</div>
+      <div class="row wrap" style="gap:4px;">
+        <button class="btn small" onclick="toast('viewed')">view</button>
+        <button class="btn small" onclick="toast('warning sent')">warn</button>
+        <button class="btn small" onclick="toast('temp ban menu')">temp ban</button>
+        <button class="btn small danger" onclick="toast('banned')">ban</button>
+        <button class="btn small" onclick="toast('device ban')">device ban</button>
+        <button class="btn small" onclick="toast('dismissed')">dismiss</button>
+      </div></div>`).join("")||'<div class="notice">no open reports</div>'}
+  </div>`;
+}
+function renderModBans(){
+  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+    ${DB.bans.map(b=>`<div class="room-item">
+      <div class="col grow"><span class="b">${esc(b.username)}</span><span class="tiny muted">${esc(b.reason)} · ${b.until}</span></div>
+      <button class="btn small" onclick="toast('unbanned')">unban</button></div>`).join("")||'<div class="notice">no bans</div>'}
+    <div class="notice">temp ban lengths: 10 min · 1 h · 1 day · 1 week · forever (server expiry)</div>
+  </div>`;
+}
+function renderModMods(){
+  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+    ${DB.mods.map(m=>`<div class="room-item"><span class="b">${esc(m)}</span><span class="tag">mod</span>
+      <button class="btn small" style="margin-left:auto;" onclick="toast('removed mod')">remove</button></div>`).join("")}
+    <div class="row"><input placeholder="add mod by username"><button class="btn small" onclick="toast('mod added')">add</button></div>
+  </div>`;
+}
+function renderModFounder(){
+  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+    <div class="panel soft"><div class="b small">xp give / take</div>
+      <div class="row" style="margin-top:4px;"><input placeholder="username"><input placeholder="amount" style="width:70px;"><button class="btn small" onclick="toast('xp updated')">apply</button></div></div>
+    <div class="panel soft"><div class="b small">badge awards</div>
+      <div class="row" style="margin-top:4px;"><input placeholder="username"><input placeholder="badge"><button class="btn small" onclick="toast('badge awarded')">award</button></div></div>
+    <div class="panel soft"><div class="b small">tagline editing</div>
+      <div class="row" style="margin-top:4px;"><input value="welcome to readium! -chickn (the founder)"><button class="btn small" onclick="toast('tagline saved')">save</button></div></div>
+    <div class="panel soft"><div class="b small">payment-claim approvals</div>
+      ${DB.payments.map(p=>`<div class="row" style="margin-top:4px;font-size:.72rem;">
+        <span class="grow">${esc(p.user)} · ${esc(p.type)} · ${p.date}</span>
+        <button class="btn small ok" onclick="toast('approved')">approve</button>
+        <button class="btn small danger" onclick="toast('rejected')">reject</button></div>`).join("")}
+    </div>
+    <div class="row"><button class="btn small" onclick="toast('founder command panel')">founder command panel</button></div>
+  </div>`;
+}
+
+/* ============================================================
+   EVENT
+   ============================================================ */
+function renderEvent(){
+  const e=DB.event;
+  const tabs=[["puzzles","puzzles"],["story","story"],["teams","teams"],["village","village"]];
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>event</h2>
+      <span class="tag acc">${esc(e.myTeam)} team</span></div>
+    <div class="event-banner"><div class="ebig">${esc(e.title)}</div>
+      <div class="tiny">${esc(e.subtitle)}</div></div>
+    <div class="row" style="justify-content:space-between;">
+      <span class="small b">${e.puzzlesDone} / ${e.puzzlesTotal} puzzles</span>
+      <span class="tiny muted">daily cap ${e.dailyDone}/${e.dailyCap}</span></div>
+    <div class="bar"><i style="width:${Math.round(e.puzzlesDone/e.puzzlesTotal*100)}%"></i></div>
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.eventTab===k?"active":""}" onclick="S.eventTab='${k}';render();">${l}</button>`).join("")}</div>
+    ${S.eventTab==="puzzles"?renderEventPuzzles(e):""}
+    ${S.eventTab==="story"?renderEventStory(e):""}
+    ${S.eventTab==="teams"?renderEventTeams(e):""}
+    ${S.eventTab==="village"?renderEventVillage(e):""}
+    <div class="row wrap" style="gap:5px;margin-top:auto;">
+      <span class="tiny muted">codes: ${e.codes.join(" · ")}</span>
+      <button class="btn small" onclick="toast('personalized code copied')">copy code</button></div>
+  </div>`;
+}
+function renderEventPuzzles(e){
+  const done=new Set(Array.from({length:12},(_,i)=>i));
+  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+    <div class="puzzle-grid">${Array.from({length:24}).map((_,i)=>`<div class="pz ${done.has(i)?"done":""} ${i===12?"claim":""}" onclick="tapPuzzle(${i})">${i+1}</div>`).join("")}</div>
+    <div class="notice">tap-to-claim hiding spots · personalized codes · sharing is useless</div></div>`;
+}
+function tapPuzzle(i){toast(i===12?"claimed! +1 puzzle":"puzzle "+(i+1));render();}
+function renderEventStory(e){
+  return `<div class="panel soft" style="flex:1;overflow-y:auto;">
+    <div class="b small">story day ${e.storyDay}</div>
+    <p class="small" style="margin-top:4px;">the lanterns are lit and the village is waiting. today's beat: find the hidden star in the courtyard.</p>
+    <button class="btn small" style="margin-top:6px;" onclick="toast('next story day')">next day</button></div>`;
+}
+function renderEventTeams(e){
+  return `<div class="col" style="flex:1;gap:5px;">
+    ${e.teams.map(t=>`<div class="row"><span class="team-chip ${t===e.myTeam?"sel":""}" onclick="toast('joined '+ '${t}')">${esc(t)}</span>
+      <span class="tiny muted">${t===e.myTeam?"your team":""}</span></div>`).join("")}
+    <div class="notice">teams are permanent for the event</div></div>`;
+}
+function renderEventVillage(e){
+  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+    ${e.village.map(v=>`<div class="room-item"><span class="b">${esc(v.name)}</span>
+      <span class="tag ${v.done?"ok":""}">${v.done?"built":"locked"}</span>
+      <button class="btn small" style="margin-left:auto;" onclick="toast('view')">view</button></div>`).join("")}</div>`;
+}
+
+/* ============================================================
+   NEIGHBORHOOD
+   ============================================================ */
+function renderNeighborhood(){
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>neighborhood</h2>
+      <button class="btn small" onclick="toast('rate limited: wait a bit')">+ post</button></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${DB.neighborhood.map(p=>`<div class="panel soft">
+        <div class="row"><span class="pfp">${esc(p.pfp)}</span><span class="b small">${esc(p.author)}</span><span class="tiny muted" style="margin-left:auto;">${p.time}</span></div>
+        <div class="small" style="margin-top:4px;">${esc(p.text)}</div>
+        <div class="row" style="margin-top:5px;gap:4px;">
+          <button class="btn small" onclick="toast('commented')">comment</button>
+          <span class="tiny muted">${p.comments.length} comments</span></div>
+        ${p.comments.length?`<div class="tiny muted" style="margin-top:3px;">${p.comments.map(c=>"· "+esc(c)).join(" ")}</div>`:""}</div>`).join("")}
+    </div>
+    <div class="row" style="gap:5px;"><input placeholder="write a post…">
+      <button class="btn small primary" onclick="toast('posted (rate limited)')">post</button></div>
+  </div>`;
+}
+
+/* ============================================================
+   SUGGESTIONS
+   ============================================================ */
+function renderSuggestions(){
+  const tabs=[["open","open"],["completed","completed"],["rejected","rejected"]];
+  const filtered=DB.suggestions.filter(s=>s.status===(S.sugTab||"open"));
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>suggestions</h2>
+      <button class="btn small" onclick="toast('new suggestion')">+ post</button></div>
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${(S.sugTab||"open")===k?"active":""}" onclick="S.sugTab='${k}';render();">${l}</button>`).join("")}</div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${filtered.map(s=>`<div class="panel soft">
+        <div class="row"><span class="b small grow">${esc(s.text)}</span><span class="tag">${s.votes}</span></div>
+        <div class="tiny muted">by ${esc(s.author)} · ${s.status}</div>
+        <div class="row" style="gap:4px;margin-top:4px;">
+          <button class="btn small" onclick="toast('upvoted')">up</button>
+          <button class="btn small" onclick="toast('downvoted')">down</button>
+          <button class="btn small" onclick="toast('comment')">comment</button>
+          ${DB.me.isMod?`<button class="btn small ok" onclick="toast('marked completed')">done</button>
+          <button class="btn small danger" onclick="toast('marked rejected')">reject</button>`:""}</div></div>`).join("")||'<div class="notice">nothing here</div>'}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   BLOG
+   ============================================================ */
+function renderBlog(){
+  const per=2;const pages=Math.max(1,Math.ceil(DB.blog.length/per));
+  let p=Math.min(S.pager.blog||0,pages-1);
+  const slice=DB.blog.slice(p*per,p*per+per);
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>blog</h2>
+      <span class="tiny muted">flipbook · ${DB.blog.length} posts</span></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${slice.map(b=>`<div class="panel">
+        <div class="b">${esc(b.title)}</div><div class="tiny muted">by ${esc(b.author)}</div>
+        <div class="small" style="margin-top:5px;">${esc(b.pages[0])}</div>
+        <div class="row" style="margin-top:6px;gap:4px;">
+          <button class="btn small" onclick="toast('flip page')">flip ›</button>
+          <button class="btn small" onclick="toast('comment')">comment</button>
+          <span class="tiny muted">${b.comments.length} comments</span></div></div>`).join("")}
+    </div>
+    <div class="pager">
+      <button class="pgbtn" ${p<=0?"disabled":""} onclick="blogPage(-1)">‹ prev</button>
+      <span class="pginfo">${p+1} / ${pages}</span>
+      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="blogPage(1)">next ›</button></div>
+  </div>`;
+}
+function blogPage(d){const pages=Math.max(1,Math.ceil(DB.blog.length/2));S.pager.blog=Math.max(0,Math.min(pages-1,(S.pager.blog||0)+d));render();}
+
+/* ============================================================
+   DOCS
+   ============================================================ */
+function renderDocs(){
+  const d=DB.docs.find(x=>x.id===S.docId)||DB.docs[0];
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>docs</h2>
+      <button class="btn small" onclick="toast('new doc')">+ new</button></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${DB.docs.map(x=>`<div class="room-item" onclick="S.docId='${x.id}';render();">
+        <span class="b grow">${esc(x.title)}</span>
+        <span class="tiny muted">${x.sharedWith.length?x.sharedWith.join(", "):"private"}</span></div>`).join("")}
+    </div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:5px;min-height:0;">
+      <div class="row"><span class="b small">${esc(d.title)}</span>
+        <span class="tag ok" style="margin-left:auto;">autosaved</span></div>
+      <textarea style="flex:1;min-height:60px;">${esc(d.content)}</textarea>
+      <div class="row wrap" style="gap:4px;">
+        <input placeholder="share by username" style="width:120px;">
+        <button class="btn small" onclick="toast('shared')">share</button>
+        <button class="btn small" onclick="toast('downloaded .txt')">download .txt</button></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   NOTES
+   ============================================================ */
+function renderNotes(){
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>notes</h2>
+      <button class="btn small" onclick="toast('new note')">+ new</button></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${DB.notes.map(n=>`<div class="panel">
+        <div class="b small">${esc(n.title)}</div>
+        <div class="small muted">${esc(n.content)}</div></div>`).join("")}
+    </div>
+    <div class="row"><input placeholder="write a note…">
+      <button class="btn small primary" onclick="toast('note saved')">save</button></div>
+  </div>`;
+}
+
+/* ============================================================
+   POEMS / STORIES
+   ============================================================ */
+function renderPoems(){
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>poems & stories</h2>
+      <button class="btn small" onclick="toast('publish new')">+ publish</button></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${DB.poems.map(p=>`<div class="panel">
+        <div class="b">${esc(p.title)}</div>
+        <div class="tiny muted">by ${esc(p.author)}</div>
+        <div class="small" style="margin-top:4px;font-family:var(--font);">${esc(p.content)}</div>
+        <div class="row" style="margin-top:6px;gap:4px;">
+          <button class="btn small" onclick="toast('comment')">comment</button>
+          <button class="btn small" onclick="toast('downloaded .txt')">download .txt</button>
+          <span class="tiny muted">${p.comments.length} comments</span></div></div>`).join("")}
+    </div>
+    <div class="row"><button class="btn small" onclick="toast('explore published')">explore</button>
+      <button class="btn small" onclick="toast('my drafts')">my drafts</button></div>
+  </div>`;
+}
+
+/* ============================================================
+   POXEL PIXEL STUDIO
+   ============================================================ */
+function renderPoxel(){
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>poxel studio</h2>
+      <span class="tag">16×16</span></div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;">
+      <div style="display:grid;grid-template-columns:repeat(16,1fr);gap:1px;width:220px;border:2px solid var(--line);padding:2px;">
+        ${Array.from({length:256}).map((_,i)=>`<div style="aspect-ratio:1;border:1px solid var(--line-soft);background:${i%5===0?"var(--accent)":"var(--panel)"};"></div>`).join("")}
+      </div>
+      <div class="row wrap" style="gap:4px;">
+        <span class="tag">8×8</span><span class="tag acc">16×16</span><span class="tag">32×32</span>
+        <button class="btn small" onclick="toast('palette')">palette</button>
+        <button class="btn small" onclick="toast('set as pfp')">set as pfp</button>
+        <button class="btn small" onclick="toast('saved to gallery')">save</button></div>
+    </div>
+    <div class="row" style="gap:5px;"><span class="tiny muted">gallery: ${DB.poxel.gallery.length} pieces</span>
+      <button class="btn small" style="margin-left:auto;" onclick="toast('gallery')">gallery</button></div>
+  </div>`;
+}
+
+/* ============================================================
+   AI ASSISTANT
+   ============================================================ */
+function renderAI(){
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>ai assistant</h2>
+      <span class="tag">${DB.ai.usedToday}/${DB.ai.dailyLimit} today</span></div>
+    <div class="chatlog" style="flex:1;">
+      <div class="msg mine"><div class="mhead"><span class="mname">you</span></div>
+        <div class="mbody">what's the best kindle browser trick?</div></div>
+      <div class="msg"><div class="mhead"><span class="mname">readium ai</span></div>
+        <div class="mbody">keep pages small and avoid scrolling. readium does this.</div></div>
+    </div>
+    <div class="row"><input placeholder="ask anything…">
+      <button class="btn primary" onclick="toast('daily limit reached')">send</button></div>
+    <div class="notice">optional bring-your-own API key stored only on-device</div>
+  </div>`;
+}
+
+/* ============================================================
+   WIKIPEDIA
+   ============================================================ */
+function renderWikipedia(){
+  return `
+  <div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>wikipedia</h2>
+      <button class="btn small" onclick="toast('random article')">random</button></div>
+    <div class="row"><input placeholder="search wikipedia…">
+      <button class="btn small" onclick="toast('search')">go</button></div>
+    <div class="tabs"><button class="active">featured</button><button onclick="toast('on this day')">on this day</button><button onclick="toast('saved')">saved</button></div>
+    <div class="panel" style="flex:1;overflow-y:auto;">
+      <div class="wiki-article"><h2>Kindle</h2>
+        <p>a line of e-readers by amazon. e-ink screens are slow but readable.</p></div>
+    </div>
+    <div class="row wrap" style="gap:4px;">${DB.wikipedia.saved.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>
+  </div>`;
+}
+
+/* ============================================================
+   WEATHER / NEWS / MAPS / REDDIT / PINTEREST / MAIL
+   ============================================================ */
+function renderWeather(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>weather</h2>
+      <button class="btn small" onclick="toast('location')">location</button></div>
+    <div class="panel center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+      <div style="font-size:2rem;font-family:var(--font);">62°</div>
+      <div class="b">partly cloudy</div>
+      <div class="tiny muted">demo data · updates on refresh</div>
+    </div>
+    <div class="row" style="justify-content:space-between;"><span class="tiny muted">forecast</span>
+      <button class="btn small" onclick="toast('refreshed')">refresh</button></div></div>`;
+}
+function renderNews(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>news</h2>
+      <button class="btn small" onclick="toast('refresh')">refresh</button></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${["kindle sales up again","new e-ink tech announced","school wifi still blocks everything"].map(t=>`<div class="panel soft"><div class="b small">${esc(t)}</div><div class="tiny muted">demo headline</div></div>`).join("")}
+    </div></div>`;
+}
+function renderMaps(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>maps</h2>
+      <span class="tag ok">readium+</span></div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:5px;">
+      <input placeholder="from">
+      <input placeholder="to">
+      <button class="btn small primary" onclick="toast('text directions')">get directions</button>
+      <div class="notice">text directions only · no heavy map tiles</div>
+    </div></div>`;
+}
+function renderReddit(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>reddit</h2>
+      <span class="tag ok">readium+</span></div>
+    <div class="panel center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+      <div class="b">readium+ reader</div>
+      <div class="small muted">api approval pending · demo shell</div>
+    </div></div>`;
+}
+function renderPinterest(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>pinterest</h2>
+      <span class="tag warn">connecting soon</span></div>
+    <div class="panel center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+      <div class="b">coming soon</div>
+      <div class="small muted">demo placeholder</div>
+    </div></div>`;
+}
+function renderMail(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>mail</h2>
+      <span class="tag warn">beta</span></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      <div class="panel soft"><div class="b small">read-only shell</div>
+        <div class="tiny muted">inbox preview · demo</div></div>
+    </div></div>`;
+}
+
+/* ============================================================
+   CHANGELOG / INVITE / SUPPORT / WHEEL / QUESTS / ONLINE
+   ============================================================ */
+function renderChangelog(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>changelog</h2>
+      <button class="btn small" onclick="go('home')">home</button></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${DB.changelog.map(c=>`<div class="panel soft"><div class="row"><span class="b small">v${c.v}</span>
+        <span class="tiny muted" style="margin-left:auto;">${c.date}</span></div>
+        <div class="small">${esc(c.text)}</div></div>`).join("")}
+    </div></div>`;
+}
+function renderInvite(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>invite friends</h2>
+      <button class="btn small" onclick="go('home')">home</button></div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;">
+      <div class="small">share this invite text/link with a friend:</div>
+      <div class="notice">join me on readium: https://readium.ink — kindle-friendly chat + games</div>
+      <button class="btn small" onclick="toast('copied')">copy</button>
+    </div></div>`;
+}
+function renderSupport(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>support</h2>
+      <button class="btn small" onclick="go('home')">home</button></div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;">
+      <div class="b small">readium+ · $3 / 30 days</div>
+      <div class="tiny muted">paid via venmo claim + founder approval · renewals stack</div>
+      <button class="btn small primary" onclick="toast('venmo claim submitted')">claim readium+</button>
+      <div class="b small" style="margin-top:6px;">beta-site access · $2 one-time</div>
+      <button class="btn small" onclick="toast('venmo claim submitted')">claim beta access</button>
+      <div class="b small" style="margin-top:6px;">xp packs</div>
+      <button class="btn small" onclick="toast('venmo claim submitted')">claim xp pack</button>
+      <div class="notice" style="margin-top:6px;">donations link: venmo @readium</div>
+    </div></div>`;
+}
+function renderWheel(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>spin wheel</h2>
+      <button class="btn small" onclick="go('home')">home</button></div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+      <div class="wheel" id="wheelDemo"><div class="hub">spin</div></div>
+      <button class="btn primary" onclick="spinWheel()">spin daily wheel</button>
+      <div class="tiny muted">daily rewards · quests</div>
+    </div>
+    <div class="row" style="gap:5px;"><button class="btn small" onclick="go('quests')">quests</button>
+      <button class="btn small" onclick="toast('claimed')">claim</button></div></div>`;
+}
+function renderQuests(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>quests</h2>
+      <button class="btn small" onclick="go('home')">home</button></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${DB.quests.map(q=>`<div class="panel soft">
+        <div class="row"><span class="b small grow">${esc(q.text)}</span>
+          <span class="tag ${q.done?"ok":""}">${q.progress}/${q.total}</span></div>
+        <div class="bar" style="margin-top:4px;"><i style="width:${Math.round(q.progress/q.total*100)}%"></i></div></div>`).join("")}
+    </div></div>`;
+}
+function renderOnline(){
+  return `<div class="page-bleed">
+    <div class="row" style="justify-content:space-between;"><h2>online now</h2>
+      <button class="btn small" onclick="go('home')">home</button></div>
+    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      ${DB.users.map(u=>`<div class="room-item">${pfpHTML(u.uid,u.username)}
+        <span class="b grow">${esc(u.username)}</span>
+        ${u.isFounder?'<span class="tag acc">founder</span>':u.isMod?'<span class="tag">mod</span>':""}
+        <span class="tag ok">online</span></div>`).join("")}
+    </div>
+    <div class="notice">stale users auto-hide</div></div>`;
+}
+
+/* ============================================================
+   SHEET (unused placeholder — all "apps" are real pages)
+   ============================================================ */
+function renderSheet(){}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+render();
+</script>
+</body>
+</html>
