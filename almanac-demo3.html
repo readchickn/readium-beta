@@ -6,8 +6,11 @@
   <title>Readium — Stage 3 Kindle Demo</title>
   <link rel="icon" href="https://readium.ink/favicon.ico" />
   <style>
-    /* E-ink design: grayscale first, high contrast, flat bordered surfaces.
-       Pastel is only a light tint; state never depends on color alone. */
+    /* Rekindle-inspired in spirit (no Rekindle code): super clean, minimal,
+       text-first Kindle chat. Simple top bar, big readable type, plain
+       bordered buttons and lists, paged nav, one-screen fit, chat as the
+       centerpiece, almost no decoration. E-ink rules: grayscale first,
+       high contrast, pastel only a light tint, state never by color alone. */
     :root {
       --paper: #ffffff;
       --ink: #000000;
@@ -15,8 +18,8 @@
       --muted: #eeeeee;
       --accent: #000000;
       --accent-text: #ffffff;
-      --font-size: 16px;
-      --tap-min: 44px;
+      --font-size: 18px;
+      --tap-min: 46px;
       --max-w: 536px;
     }
 
@@ -48,7 +51,7 @@
     }
 
     html.text-large {
-      --font-size: 19px;
+      --font-size: 20px;
       --tap-min: 50px;
     }
 
@@ -77,7 +80,7 @@
       color: var(--ink);
     }
 
-    h1 { font-size: 1.45em; }
+    h1 { font-size: 1.35em; font-weight: 700; }
     h2 { font-size: 1.18em; }
     h3 { font-size: 1em; }
 
@@ -90,7 +93,7 @@
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Amazon Ember", Arial, sans-serif;
       font-size: var(--font-size);
-      line-height: 1.45;
+      line-height: 1.5;
       overflow-x: hidden;
     }
 
@@ -106,9 +109,7 @@
       overflow-y: auto;
     }
 
-    .mono {
-      font-family: "Courier New", Courier, monospace;
-    }
+    .mono { font-family: inherit; }
 
     .mod-name {
       font-weight: 700;
@@ -121,19 +122,18 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding: 12px;
-      gap: 10px;
+      padding: 10px 16px 14px;
+      gap: 8px;
     }
 
     .panel {
-      border: 2px solid var(--ink);
+      border: 0;
+      border-top: 1px solid var(--ink);
       background: var(--paper);
-      padding: 12px;
+      padding: 10px 0;
     }
 
-    .panel-muted {
-      background: var(--muted);
-    }
+    .panel-muted { background: var(--paper); }
 
     .btn {
       display: inline-flex;
@@ -142,13 +142,13 @@
       gap: 4px;
       min-height: var(--tap-min);
       padding: 8px 12px;
-      border: 2px solid var(--ink);
+      border: 1px solid var(--ink);
       background: var(--paper);
       color: var(--ink);
       font-family: inherit;
       font-size: 0.95em;
       line-height: 1.25;
-      font-weight: 700;
+      font-weight: 600;
       text-align: center;
       cursor: pointer;
       user-select: none;
@@ -174,7 +174,7 @@
     input[type="text"] {
       min-height: var(--tap-min);
       padding: 8px 10px;
-      border: 2px solid var(--ink);
+      border: 1px solid var(--ink);
       background: var(--paper);
       color: var(--ink);
       font-family: inherit;
@@ -187,17 +187,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-height: 60px;
-      padding: 8px 12px;
-      border-bottom: 2px solid var(--ink);
+      min-height: 52px;
+      padding: 4px 12px;
+      border-bottom: 1px solid var(--ink);
       background: var(--paper);
       flex-shrink: 0;
     }
 
     .topbar-title {
-      font-family: "Courier New", Courier, monospace;
       font-weight: 700;
-      font-size: 1em;
+      font-size: 1.05em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -206,7 +205,7 @@
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .grid-3 {
@@ -234,8 +233,8 @@
     .dock {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      min-height: 60px;
-      border-top: 2px solid var(--ink);
+      min-height: 52px;
+      border-top: 1px solid var(--ink);
       background: var(--paper);
       flex-shrink: 0;
     }
@@ -245,9 +244,9 @@
       border-right: 1px solid var(--ink);
       background: var(--paper);
       color: var(--ink);
-      font-family: "Courier New", Courier, monospace;
-      font-weight: 700;
-      font-size: 0.9em;
+      font-family: inherit;
+      font-weight: 400;
+      font-size: 0.95em;
       cursor: pointer;
     }
 
@@ -256,19 +255,21 @@
     }
 
     .dock button {
-      min-height: 60px;
+      min-height: 52px;
       padding: 8px 4px;
     }
 
     .dock button.active {
-      background: var(--accent);
-      color: var(--accent-text);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
       text-decoration: underline;
-      text-underline-offset: 3px;
+      text-underline-offset: 4px;
+      border-top: 3px solid var(--ink);
     }
 
     .logo-img {
-      max-height: 64px;
+      max-height: 48px;
       max-width: min(300px, 100%);
       width: auto;
       height: auto;
@@ -279,15 +280,14 @@
 
     .logo-fallback {
       display: inline-block;
-      border: 2px solid var(--ink);
+      border: 1px solid var(--ink);
       background: var(--paper);
       padding: 8px 10px;
-      font-family: "Courier New", Courier, monospace;
       font-weight: 700;
     }
 
     .game-tile {
-      border: 2px solid var(--ink);
+      border: 1px solid var(--ink);
       background: var(--paper);
       color: var(--ink);
       padding: 8px 6px;
@@ -301,14 +301,13 @@
       font-size: 0.82em;
       line-height: 1.2;
       font-weight: 700;
-      min-height: 92px;
+      min-height: 88px;
     }
 
     .game-tile img {
       width: 48px;
       height: 48px;
       object-fit: contain;
-      border: 1px solid var(--ink);
       background: #ffffff;
     }
 
@@ -320,30 +319,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: "Courier New", Courier, monospace;
       font-size: 0.85em;
     }
 
     .chat-scroll-feed {
       flex: 1;
       overflow-y: auto;
-      border: 2px solid var(--ink);
-      padding: 10px;
+      padding: 2px 0;
       background: var(--paper);
     }
 
     .msg-item {
-      border: 1px solid var(--ink);
-      padding: 10px 12px;
-      margin-bottom: 10px;
+      border-bottom: 1px solid var(--secondary);
+      padding: 12px 2px;
       cursor: pointer;
     }
 
     .msg-item.selected {
       background: var(--muted);
-      border-width: 3px;
+      border-bottom: 2px solid var(--ink);
       outline: 1px solid var(--ink);
-      outline-offset: -6px;
+      outline-offset: -1px;
     }
 
     .msg-actions {
@@ -356,14 +352,13 @@
     }
 
     .pfp-box {
-      width: 22px;
+      min-width: 22px;
       height: 22px;
-      border: 1px solid var(--ink);
-      background: var(--muted);
+      background: var(--paper);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-family: "Courier New", Courier, monospace;
+      font-family: inherit;
       font-size: 0.72em;
       font-weight: 700;
       flex-shrink: 0;
@@ -380,10 +375,10 @@
     }
 
     .lb-row.you {
-      background: var(--accent);
-      color: var(--accent-text);
+      background: var(--muted);
+      color: var(--ink);
       font-weight: 700;
-      border: 2px solid var(--ink);
+      border: 1px solid var(--ink);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -402,7 +397,7 @@
       width: 100%;
       min-height: 90px;
       padding: 10px 12px;
-      border: 2px solid var(--ink);
+      border: 1px solid var(--ink);
       background: var(--paper);
       color: var(--ink);
       font-family: inherit;
@@ -420,12 +415,12 @@
     }
     .app-sub { font-size: 0.86em; color: var(--secondary); line-height: 1.4; }
     .reader-text { font-size: 1em; line-height: 1.65; min-height: 150px; }
-    .poxel-grid { display: grid; gap: 1px; border: 2px solid var(--ink); padding: 4px; background: var(--paper); width: 100%; max-width: 340px; margin: 0 auto; }
+    .poxel-grid { display: grid; gap: 1px; border: 1px solid var(--ink); padding: 4px; background: var(--paper); width: 100%; max-width: 340px; margin: 0 auto; }
     .poxel-cell { border: 1px solid var(--muted); padding: 0; min-height: 0; aspect-ratio: 1; cursor: pointer; background: var(--paper); }
-    .swatch { width: 44px; height: 44px; min-width: 44px; border: 2px solid var(--ink); padding: 0; cursor: pointer; }
+    .swatch { width: 44px; height: 44px; min-width: 44px; border: 1px solid var(--ink); padding: 0; cursor: pointer; }
     .swatch.active { outline: 3px solid var(--ink); outline-offset: 2px; border-width: 4px; }
-    .msg-bubble { border: 1px solid var(--ink); padding: 10px 12px; margin-bottom: 10px; font-size: 0.95em; }
-    .msg-bubble.me { background: var(--muted); border-width: 2px; }
+    .msg-bubble { border-bottom: 1px solid var(--secondary); padding: 12px 2px; font-size: 0.95em; }
+    .msg-bubble.me { background: var(--muted); border-bottom: 2px solid var(--ink); }
 
     .hidden {
       display: none !important;
@@ -437,9 +432,9 @@
   <!-- Top Utility Bar -->
   <header class="topbar">
     <button class="btn btn-sm mono" id="topLeftBtn" onclick="navigate('home')">&lt; Home</button>
-    <div class="topbar-title" id="screenTitle">Readium // Home</div>
+    <div class="topbar-title" id="screenTitle">Readium</div>
     <div style="display:flex;gap:4px;">
-      <button class="btn btn-sm mono" onclick="showStatus('@Inbox (sample): @alex_mod mentioned you in #main.')">@2</button>
+      <button class="btn btn-sm mono" onclick="showStatus('@Inbox (sample): @alex_mod mentioned you in #main.')">Mentions (2)</button>
       <button class="btn btn-sm mono" onclick="navigate('settings')">Settings</button>
     </div>
   </header>
@@ -470,7 +465,7 @@
         <div class="panel">
           <div class="mono" style="font-size:0.8em;font-weight:700;margin-bottom:6px;">Pinned apps</div>
           <div class="grid-2">
-            <button class="btn" onclick="navigate('chat')">#main chat</button>
+            <button class="btn btn-primary" style="grid-column: span 2; min-height: 56px; font-size: 1.05em;" onclick="navigate('chat')">Open #main chat</button>
             <button class="btn" onclick="navigate('games')">Games</button>
             <button class="btn" onclick="navigate('pets')">Pets</button>
             <button class="btn" onclick="navigate('apps')">All apps</button>
@@ -505,11 +500,11 @@
   <!-- ================= 2. CHAT ROOM (Scrolls, Dock OFF) ================= -->
   <main id="screenChat" class="view-shell hidden" style="height:auto;flex:none;">
     <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-      <button class="btn btn-sm btn-primary mono" id="chatRoomBtn" onclick="navigate('rooms')">[*] #main [rooms]</button>
+      <button class="btn btn-sm btn-primary mono" id="chatRoomBtn" onclick="navigate('rooms')">* #main &middot; rooms</button>
       <button class="btn btn-sm mono" onclick="showStatus('Poll: Next game night? Chess (64%) vs Fishing (36%)')">Polls</button>
     </div>
 
-    <div class="panel panel-muted" style="border-style:dashed;font-size:0.84em;">
+    <div class="panel" style="font-size:0.9em;">
       <strong>Pin:</strong> Keep chat clean on school Kindles. No event puzzle spoilers.
     </div>
 
@@ -605,7 +600,7 @@
 
   <!-- ================= 7. STORE (Zero-scroll, Dock ON) ================= -->
   <main id="screenStore" class="view-shell hidden">
-    <div class="panel" style="background:var(--accent);color:var(--accent-text);display:flex;justify-content:space-between;">
+    <div class="panel" style="display:flex;justify-content:space-between;font-weight:700;">
       <span class="mono" style="font-weight:700;">XP: <span id="storeXpCount">4,250</span></span>
       <span class="mono" id="storeBoostFlag">2x boost: off</span>
     </div>
@@ -867,20 +862,20 @@
       });
 
       const titles = {
-        home: "Readium // Home",
-        chat: "Readium // #" + state.room,
-        rooms: "Readium // Rooms",
-        apps: "Readium // All apps",
-        games: "Readium // Games",
-        profile: "Readium // Profile",
-        store: "Readium // Store",
-        pets: "Readium // Pets",
-        leaderboard: "Readium // Leaderboard",
-        settings: "Readium // Settings",
-        mod: "Readium // Mod & founder",
-        event: "Readium // Jan star hunt"
+        home: "Readium",
+        chat: "#" + state.room,
+        rooms: "Rooms",
+        apps: "All apps",
+        games: "Games",
+        profile: "Profile",
+        store: "Store",
+        pets: "Pets",
+        leaderboard: "Leaderboard",
+        settings: "Settings",
+        mod: "Mod and founder",
+        event: "Jan star hunt"
       };
-      document.getElementById("screenTitle").textContent = sc === "app" ? "Readium // " + (APP_TITLES[appState.slug] || "App") : (titles[sc] || "Readium");
+      document.getElementById("screenTitle").textContent = sc === "app" ? (APP_TITLES[appState.slug] || "App") : (titles[sc] || "Readium");
 
       const leftBtn = document.getElementById("topLeftBtn");
       leftBtn.textContent = sc === "rooms" ? "< Chat" : sc === "app" ? "< Apps" : "< Home";
@@ -1053,7 +1048,7 @@
     function pickRoom(id) {
       state.room = id;
       const r = state.rooms.find((x) => x.id === id);
-      document.getElementById("chatRoomBtn").textContent = (r.star ? "[*] " : "") + r.name + " [rooms]";
+      document.getElementById("chatRoomBtn").textContent = (r.star ? "* " : "") + r.name + " \u00b7 rooms";
       navigate("chat");
     }
 
