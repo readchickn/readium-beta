@@ -1,0 +1,1180 @@
+<!DOCTYPE html> to </html>, with nothing summarized or omitted:
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readium — Stage 3 Demo</title>
+<style>
+:root{
+ --bg:#fff0f5;
+ --panel:#ffffff;
+ --accent:#f8dbe5;
+ --ink:#974b66;
+ --text:#49333c;
+ --muted:#987e88;
+ --line:#e8cbd5;
+ --soft:#fff8fa;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;
+ font-size:14px;
+}
+body.dark{
+ --bg:#211a20;--panel:#30242c;--accent:#49303c;
+ --ink:#f0a9c1;--text:#f8eaf0;--muted:#c09aa9;
+ --line:#634353;--soft:#382932;
+}
+body.plain{
+ --bg:#ededed;--panel:#fff;--accent:#ddd;
+ --ink:#333;--text:#222;--muted:#666;--line:#aaa;--soft:#f5f5f5;
+}
+body.large{font-size:17px}
+body.pc .shell{max-width:1100px}
+button,input,textarea,select{
+ font:inherit;color:inherit;
+}
+button{
+ border:1px solid var(--line);background:var(--panel);
+ border-radius:8px;padding:10px 13px;cursor:pointer;
+}
+button:active{background:var(--accent)}
+button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button.soft{background:var(--accent);color:var(--text)}
+button.small{padding:6px 9px;font-size:12px}
+button:disabled{opacity:.4}
+input,textarea,select{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:7px;padding:10px;width:100%;outline:none;
+}
+textarea{resize:none}
+a{color:var(--ink)}
+.shell{
+ width:100%;max-width:536px;height:100dvh;min-height:480px;
+ margin:auto;background:var(--bg);display:flex;flex-direction:column;
+ overflow:hidden;border-left:1px solid var(--line);
+ border-right:1px solid var(--line);
+}
+header{
+ height:49px;flex-shrink:0;display:flex;align-items:center;
+ justify-content:space-between;padding:0 13px;
+ border-bottom:1px solid var(--line);background:var(--panel);
+}
+.brand{font-weight:bold;color:var(--ink);font-size:19px;letter-spacing:-.5px}
+.header-actions{display:flex;gap:6px;align-items:center}
+.header-actions button{padding:6px 9px}
+main{flex:1;min-height:0;position:relative}
+.screen{
+ height:100%;display:none;flex-direction:column;
+ min-height:0;padding:13px;gap:10px;
+}
+.screen.active{display:flex}
+.screen-title{
+ display:flex;align-items:center;justify-content:space-between;
+ flex-shrink:0;gap:8px;
+}
+h1{font-size:21px;color:var(--ink);margin:0}
+h2{font-size:16px;color:var(--ink);margin:0}
+h3{font-size:14px;margin:0}
+p{margin:4px 0;line-height:1.4}
+.muted{color:var(--muted)}
+.card{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:10px;padding:11px;
+}
+.card.accent{background:var(--accent)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row.between{justify-content:space-between}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.scroll{overflow-y:auto;min-height:0}
+.no-scroll{overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{
+ min-height:72px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;
+ gap:5px;background:var(--panel);border:1px solid var(--line);
+ border-radius:9px;padding:9px;cursor:pointer;
+}
+.tile strong{color:var(--ink)}
+.tile small{font-size:11px;color:var(--muted)}
+.tile .symbol{font-size:22px;color:var(--ink);font-weight:bold}
+.dock{
+ flex-shrink:0;display:grid;grid-template-columns:repeat(5,1fr);
+ background:var(--panel);border-top:1px solid var(--line);
+ padding:5px 3px;padding-bottom:max(5px,env(safe-area-inset-bottom));
+}
+.dock button{
+ border:0;background:transparent;border-radius:5px;
+ padding:7px 1px;font-size:11px;display:flex;
+ flex-direction:column;align-items:center;gap:3px;
+}
+.dock button.active{background:var(--accent);color:var(--ink);font-weight:bold}
+.dock .symbol{font-size:17px}
+.no-dock .dock{display:none}
+.no-dock .screen{padding-bottom:13px}
+.logo{
+ display:flex;align-items:center;justify-content:center;
+ height:112px;border:1px solid var(--line);
+ background:var(--panel);border-radius:12px;
+ color:var(--ink);font-weight:bold;font-size:34px;
+ letter-spacing:-2px;position:relative;
+}
+.logo small{position:absolute;bottom:9px;font-size:10px;letter-spacing:1px}
+.home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.home-grid button{min-height:65px}
+.home-grid strong{display:block;color:var(--ink)}
+.home-grid small{font-size:10px;color:var(--muted)}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0}
+.tabs button{padding:7px 10px;font-size:12px}
+.tabs button.selected{background:var(--ink);color:white}
+.item{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:8px;padding:9px;
+}
+.item-title{font-weight:bold;color:var(--ink)}
+.stat{font-size:22px;color:var(--ink);font-weight:bold}
+.bar{height:9px;background:var(--accent);border-radius:8px;overflow:hidden}
+.bar span{height:100%;display:block;background:var(--ink)}
+.chat-layout{display:flex;flex-direction:column;height:100%;min-height:0;gap:8px}
+.chat-messages{flex:1;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:7px}
+.message{padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.message strong{color:var(--ink)}
+.message.mod strong{text-decoration:underline;font-weight:900}
+.message small{color:var(--muted);float:right}
+.message-actions{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.chat-compose{display:flex;gap:5px;flex-shrink:0}
+.chat-compose input{flex:1;min-width:0}
+.chat-compose button{padding:9px}
+.chat-compose input{padding:9px}
+.pager{display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.pager button{padding:7px 12px}
+.profile-pic{
+ width:52px;height:52px;background:var(--accent);
+ border:2px solid var(--ink);border-radius:8px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:20px;font-weight:bold;color:var(--ink);
+}
+.footer-note{font-size:10px;color:var(--muted);text-align:center}
+input[type=checkbox]{width:auto}
+.hidden{display:none!important}
+.art-warning{border:1px dashed var(--ink);background:var(--soft);padding:9px;border-radius:8px;font-size:11px}
+hr{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
+</style>
+</head>
+
+<body>
+<div class="shell" id="shell">
+<header>
+ <div class="brand" onclick="go('home')">readium.</div>
+ <div class="header-actions">
+  <button class="small" onclick="go('profile')">Mia</button>
+  <button class="small" onclick="go('settings')">Settings</button>
+ </div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section class="screen active" id="home">
+ <div class="logo" aria-label="Readium logo placeholder">
+  readium.
+  <small>FOUNDER ART: ORIGINAL LOGO NOT PROVIDED</small>
+ </div>
+ <div class="card accent">
+  <h2>welcome to readium!</h2>
+  <p>-chickn (the founder)</p>
+  <div class="row between">
+   <span class="muted">A little place to connect.</span>
+   <button class="small" onclick="go('event')">Current event</button>
+  </div>
+ </div>
+ <div class="row between">
+  <h2>Your space</h2>
+  <span class="muted">Level 4 · 245 XP</span>
+ </div>
+ <div class="home-grid">
+  <button onclick="go('chat')"><strong>Chat</strong><small>Talk together</small></button>
+  <button onclick="go('rooms')"><strong>Rooms</strong><small>Find a room</small></button>
+  <button onclick="go('dms')"><strong>Messages</strong><small>Private chats</small></button>
+  <button onclick="go('games')"><strong>Games</strong><small>Play and earn</small></button>
+  <button onclick="go('apps')"><strong>All apps</strong><small>Explore Readium</small></button>
+  <button onclick="go('neighborhood')"><strong>Neighborhood</strong><small>Community posts</small></button>
+  <button onclick="go('leaderboard')"><strong>Leaderboard</strong><small>See rankings</small></button>
+  <button onclick="go('pets')"><strong>Your pet</strong><small>Take care of it</small></button>
+  <button onclick="go('store')"><strong>Store</strong><small>Spend your XP</small></button>
+ </div>
+ <div class="card">
+  <div class="row between">
+   <h2>Today's activity</h2>
+   <button class="small" onclick="go('suggestions')">Suggestions</button>
+  </div>
+  <p>3 friends online · 2 new messages · 1 daily quest</p>
+  <div class="row between">
+   <span class="muted">Daily quest</span><strong>Send a message</strong>
+  </div>
+ </div>
+ <div class="footer-note">Readium Stage 3 interactive demo · Sample data</div>
+</section>
+
+<!-- CHAT -->
+<section class="screen" id="chat">
+ <div class="chat-layout">
+  <div class="screen-title">
+   <div><h1>Chat</h1><p class="muted" id="chatRoomName">The lounge</p></div>
+   <button onclick="go('rooms')">Change room</button>
+  </div>
+  <div class="row between">
+   <span class="muted">Public room · 8 online</span>
+   <button class="small" onclick="toggle('onlinePanel')">Online now</button>
+  </div>
+  <div id="onlinePanel" class="card hidden">
+   <strong>Online now</strong>
+   <p>chickn · Mia · Raven · Pixel · Starfish · Luna</p>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+   <div class="message"><strong>chickn</strong><small>12:41</small><p>Welcome back everyone!</p></div>
+   <div class="message"><strong>Raven</strong><small>12:42</small><p>Anyone playing games today?</p></div>
+   <div class="message mod"><strong>Pixel · moderator</strong><small>12:43</small><p>Remember to keep things friendly.</p></div>
+   <div class="message"><strong>Mia</strong><small>12:44</small><p>I'm trying out the new design!</p></div>
+   <div class="message"><strong>Luna</strong><small>12:45</small><p>It looks really cute.</p></div>
+  </div>
+  <div class="card hidden" id="messageActions">
+   <div class="row between"><strong>Message actions</strong><button class="small" onclick="toggle('messageActions')">Close</button></div>
+   <div class="row wrap">
+    <button class="small" onclick="replyMessage()">Reply</button>
+    <button class="small" onclick="reactMessage('♥')">React ♥</button>
+    <button class="small" onclick="reactMessage('!')">React !</button>
+    <button class="small" onclick="reportMessage()">Report</button>
+   </div>
+  </div>
+  <div class="chat-compose">
+   <input id="chatInput" placeholder="Write a message..." maxlength="300">
+   <button class="primary" onclick="sendMessage()">Send</button>
+  </div>
+  <div class="footer-note">Tap a message to see its actions. Demo messages only.</div>
+ </div>
+</section>
+
+<!-- ROOMS -->
+<section class="screen" id="rooms">
+ <div class="screen-title"><h1>Chat rooms</h1><button onclick="go('chat')">Back to chat</button></div>
+ <input placeholder="Search rooms..." oninput="filterItems(this,'roomList')">
+ <div class="scroll stack" id="roomList">
+  <div class="item" onclick="selectRoom('The lounge')"><div class="row between"><strong>The lounge</strong><span>12 online</span></div><p class="muted">The main community room.</p></div>
+  <div class="item" onclick="selectRoom('Gaming')"><div class="row between"><strong>Gaming</strong><span>6 online</span></div><p class="muted">Talk about your favorite games.</p></div>
+  <div class="item" onclick="selectRoom('Art studio')"><div class="row between"><strong>Art studio</strong><span>3 online</span></div><p class="muted">Share artwork and ideas.</p></div>
+  <div class="item" onclick="selectRoom('School')"><div class="row between"><strong>School</strong><span>4 online</span></div><p class="muted">School conversations.</p></div>
+  <div class="item" onclick="selectRoom('Private room')"><div class="row between"><strong>Private room</strong><span>Private</span></div><p class="muted">A private room example.</p></div>
+ </div>
+ <div class="row">
+  <button class="grow" onclick="alert('Demo: room creation form. Real room permissions and database writes are Stage 4.')">Create room</button>
+  <button class="grow" onclick="go('chat')">Open selected</button>
+ </div>
+</section>
+
+<!-- ALL APPS -->
+<section class="screen" id="apps">
+ <div class="screen-title"><h1>All apps</h1><button onclick="go('home')">Home</button></div>
+ <input placeholder="Search apps..." oninput="filterTiles(this)">
+ <div class="tabs" id="appTabs">
+  <button class="selected" onclick="appCategory('all',this)">All</button>
+  <button onclick="appCategory('social',this)">Social</button>
+  <button onclick="appCategory('games',this)">Games</button>
+  <button onclick="appCategory('lifestyle',this)">Lifestyle</button>
+  <button onclick="appCategory('tools',this)">Tools</button>
+  <button onclick="appCategory('readium',this)">Readium</button>
+ </div>
+ <div class="grid three scroll" id="appGrid">
+  <div class="tile" data-cat="social" onclick="go('dms')"><span class="symbol">DM</span><strong>DMs</strong></div>
+  <div class="tile" data-cat="social" onclick="go('neighborhood')"><span class="symbol">N</span><strong>Neighborhood</strong></div>
+  <div class="tile" data-cat="social" onclick="go('suggestions')"><span class="symbol">S</span><strong>Suggestions</strong></div>
+  <div class="tile" data-cat="social" onclick="go('blog')"><span class="symbol">B</span><strong>Blog</strong></div>
+  <div class="tile" data-cat="tools" onclick="go('docs')"><span class="symbol">D</span><strong>Docs</strong></div>
+  <div class="tile" data-cat="tools" onclick="go('notes')"><span class="symbol">N</span><strong>Notes</strong></div>
+  <div class="tile" data-cat="tools" onclick="go('stories')"><span class="symbol">P</span><strong>Poems / Stories</strong></div>
+  <div class="tile" data-cat="tools" onclick="go('poxel')"><span class="symbol">PX</span><strong>Poxel</strong></div>
+  <div class="tile" data-cat="tools" onclick="go('assistant')"><span class="symbol">AI</span><strong>AI assistant</strong></div>
+  <div class="tile" data-cat="readium" onclick="go('wiki')"><span class="symbol">W</span><strong>Wikipedia</strong></div>
+  <div class="tile" data-cat="lifestyle" onclick="go('weather')"><span class="symbol">WX</span><strong>Weather</strong></div>
+  <div class="tile" data-cat="readium" onclick="go('news')"><span class="symbol">N</span><strong>News</strong></div>
+  <div class="tile" data-cat="readium" onclick="go('maps')"><span class="symbol">M</span><strong>Maps</strong></div>
+  <div class="tile" data-cat="social" onclick="go('reddit')"><span class="symbol">R</span><strong>Reddit</strong></div>
+  <div class="tile" data-cat="social" onclick="go('pinterest')"><span class="symbol">P</span><strong>Pinterest</strong></div>
+  <div class="tile" data-cat="tools" onclick="go('mail')"><span class="symbol">M</span><strong>Mail</strong></div>
+  <div class="tile" data-cat="readium" onclick="go('changelog')"><span class="symbol">CL</span><strong>Changelog</strong></div>
+  <div class="tile" data-cat="games" onclick="go('games')"><span class="symbol">G</span><strong>Games</strong></div>
+  <div class="tile" data-cat="readium" onclick="go('store')"><span class="symbol">ST</span><strong>Store</strong></div>
+ </div>
+</section>
+
+<!-- GAMES -->
+<section class="screen" id="games">
+ <div class="screen-title"><h1>Games</h1><span class="muted">245 XP</span></div>
+ <input placeholder="Find a game..." oninput="filterTiles(this)">
+ <div class="grid three scroll">
+  <div class="tile" onclick="openGame('Tic-tac-toe')"><strong>Tic-tac-toe</strong><small>Classic game</small></div>
+  <div class="tile" onclick="openGame('Connect Four')"><strong>Connect Four</strong><small>Strategy</small></div>
+  <div class="tile" onclick="openGame('Chess')"><strong>Chess</strong><small>Full board</small></div>
+  <div class="tile" onclick="openGame('Solitaire')"><strong>Solitaire</strong><small>Cards</small></div>
+  <div class="tile" onclick="openGame('2048')"><strong>2048</strong><small>Numbers</small></div>
+  <div class="tile" onclick="openGame('Life Sim')"><strong>Life Sim</strong><small>Life stories</small></div>
+  <div class="tile" onclick="openGame('Game of Life')"><strong>Game of Life</strong><small>Simulation</small></div>
+  <div class="tile" onclick="openGame('Alchemy')"><strong>Alchemy</strong><small>Combine items</small></div>
+  <div class="tile" onclick="openGame('Pictionary')"><strong>Pictionary</strong><small>Draw and guess</small></div>
+  <div class="tile" onclick="openGame('Would You Rather')"><strong>Would you rather</strong><small>200 questions</small></div>
+  <div class="tile" onclick="openGame('Critter Catch')"><strong>Critter Catch</strong><small>Collect creatures</small></div>
+  <div class="tile" onclick="openGame('Fishing')"><strong>Fishing</strong><small>Catch and upgrade</small></div>
+  <div class="tile" onclick="openGame('Cooking')"><strong>Cooking</strong><small>Make recipes</small></div>
+  <div class="tile" onclick="openGame('Quiz')"><strong>Quiz</strong><small>Test yourself</small></div>
+  <div class="tile" onclick="openGame('Outbreak')"><strong>Outbreak</strong><small>Strategy sim</small></div>
+  <div class="tile" onclick="openGame('Oregon Trail')"><strong>Oregon Trail</strong><small>Adventure</small></div>
+  <div class="tile" onclick="openGame('Starfall')"><strong>Starfall</strong><small>RPG adventure</small></div>
+  <div class="tile" onclick="openGame('Cookie Clicker')"><strong>Cookie Clicker</strong><small>Idle game</small></div>
+  <div class="tile" onclick="openGame('Runner')"><strong>Runner</strong><small>Endless runner</small></div>
+  <div class="tile" onclick="openGame('Spin wheel')"><strong>Spin wheel</strong><small>Daily rewards</small></div>
+  <div class="tile" onclick="openGame('Daily quests')"><strong>Daily quests</strong><small>Earn XP</small></div>
+ </div>
+</section>
+
+<!-- INDIVIDUAL GAME -->
+<section class="screen" id="game">
+ <div class="screen-title"><h1 id="gameTitle">Game</h1><button onclick="go('games')">All games</button></div>
+ <div class="card accent">
+  <div class="row between"><strong id="gameSubtitle">Game demo</strong><span class="muted">Cloud save preview</span></div>
+  <p id="gameDescription">Play this game.</p>
+ </div>
+ <div class="card grow stack" id="gameArea">
+  <h2>Game board</h2>
+  <p>Choose an action to play.</p>
+  <button class="primary" onclick="gameAction()">Play demo round</button>
+  <div id="gameResult" class="muted">Your progress will appear here.</div>
+ </div>
+ <div class="row between">
+  <button onclick="go('leaderboard')">Leaderboard</button>
+  <button onclick="go('profile')">Your profile</button>
+ </div>
+</section>
+
+<!-- PROFILE -->
+<section class="screen" id="profile">
+ <div class="screen-title"><h1>Profile</h1><button onclick="go('settings')">Edit settings</button></div>
+ <div class="card">
+  <div class="row">
+   <div class="profile-pic">M</div>
+   <div class="grow"><h2>Mia</h2><p class="muted">@mia · Joined September 2026</p><p>Community member</p></div>
+   <strong>245 XP</strong>
+  </div>
+  <hr>
+  <p><strong>Bio</strong></p>
+  <p>Just hanging out and exploring Readium!</p>
+ </div>
+ <div class="card">
+  <h2>Level progress</h2>
+  <div class="row between"><span>Level 4</span><span>245 / 300 XP</span></div>
+  <div class="bar"><span style="width:82%"></span></div>
+ </div>
+ <div class="card">
+  <h2>Badges</h2>
+  <div class="row wrap">
+   <span class="item">Early member</span>
+   <span class="item">Explorer</span>
+   <span class="item">Pet friend</span>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Your pet</h2>
+  <div class="row between"><span>Sprout · Frog</span><button onclick="go('pets')">Pet room</button></div>
+ </div>
+ <div class="row">
+  <button class="grow" onclick="alert('Demo profile editor')">Edit profile</button>
+  <button class="grow" onclick="alert('Demo: sign-out confirmation')">Log out</button>
+ </div>
+</section>
+
+<!-- STORE -->
+<section class="screen" id="store">
+ <div class="screen-title"><h1>Store</h1><strong>245 XP</strong></div>
+ <div class="tabs">
+  <button class="selected" onclick="storeTab('themes',this)">Themes</button>
+  <button onclick="storeTab('boosts',this)">Boosts</button>
+  <button onclick="storeTab('boxes',this)">Mystery boxes</button>
+  <button onclick="storeTab('plus',this)">Readium+</button>
+ </div>
+ <div class="scroll stack" id="storeItems">
+  <div class="item"><div class="row between"><strong>Rose theme</strong><strong>100 XP</strong></div><p class="muted">A soft pink profile theme.</p><button class="small" onclick="buyItem(100,'Rose theme')">Buy</button></div>
+  <div class="item"><div class="row between"><strong>Lavender theme</strong><strong>120 XP</strong></div><p class="muted">A gentle purple look.</p><button class="small" onclick="buyItem(120,'Lavender theme')">Buy</button></div>
+  <div class="item"><div class="row between"><strong>2× XP boost</strong><strong>200 XP</strong></div><p class="muted">Double XP for 24 hours.</p><button class="small" onclick="buyItem(200,'2× XP boost')">Buy</button></div>
+  <div class="item"><div class="row between"><strong>Mystery box</strong><strong>75 XP</strong></div><p class="muted">A surprise item.</p><button class="small" onclick="buyItem(75,'Mystery box')">Buy</button></div>
+ </div>
+ <div class="card">
+  <strong>Readium+</strong>
+  <p>$3 / 30 days. Maps, Reddit, exclusive themes, badges and games.</p>
+  <button class="small" onclick="go('plus')">Readium+ information</button>
+ </div>
+</section>
+
+<!-- READIUM PLUS -->
+<section class="screen" id="plus">
+ <div class="screen-title"><h1>Readium+</h1><button onclick="go('store')">Store</button></div>
+ <div class="card accent">
+  <h2>More to explore</h2>
+  <div class="stat">$3</div>
+  <p>30 days · Renewals stack</p>
+  <p>Access premium maps, Reddit, themes, badges and games.</p>
+ </div>
+ <div class="card">
+  <h2>Payment by Venmo claim</h2>
+  <p>Submit a payment claim for founder approval.</p>
+  <input placeholder="Your Venmo username">
+  <input placeholder="Payment reference">
+  <button class="primary" onclick="alert('Demo claim submitted locally. No payment was made.')">Submit demo claim</button>
+ </div>
+ <div class="card">
+  <h2>Other purchases</h2>
+  <p>Beta-site access: $2 one-time.</p>
+  <p>XP packs and donations are also supported.</p>
+  <button onclick="alert('Demo payment flow')">View payment options</button>
+ </div>
+</section>
+
+<!-- PETS -->
+<section class="screen" id="pets">
+ <div class="screen-title"><h1>Your pet</h1><button onclick="go('store')">Pet items</button></div>
+ <div class="card accent">
+  <div class="row">
+   <div class="profile-pic" style="width:75px;height:75px">S</div>
+   <div class="grow"><h2>Sprout</h2><p>Frog · Level 3</p><p class="muted">A happy little friend.</p></div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="row between"><strong>Hunger</strong><span>70%</span></div>
+  <div class="bar"><span style="width:70%"></span></div>
+  <div class="row between"><strong>Happiness</strong><span>90%</span></div>
+  <div class="bar"><span style="width:90%"></span></div>
+ </div>
+ <div class="grid">
+  <button onclick="petAction('fed')">Feed</button>
+  <button onclick="petAction('played')">Play</button>
+  <button onclick="petAction('trick')">Do a trick</button>
+  <button onclick="petAction('rested')">Rest</button>
+ </div>
+ <div class="card" id="petResult">Sprout is waiting to play!</div>
+ <div class="row">
+  <button class="grow" onclick="alert('Demo pet customization')">Customize pet</button>
+  <button class="grow" onclick="alert('Demo pet room')">Pet room</button>
+ </div>
+ <p class="muted">Other pet types: cat, dog, penguin and dragon. Your first pet is free.</p>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="screen" id="leaderboard">
+ <div class="screen-title"><h1>Leaderboard</h1><span class="muted">Top 20</span></div>
+ <div class="tabs">
+  <button class="selected" onclick="leaderTab('today',this)">Today</button>
+  <button onclick="leaderTab('week',this)">Week</button>
+  <button onclick="leaderTab('month',this)">Month</button>
+  <button onclick="leaderTab('all',this)">All time</button>
+ </div>
+ <div class="scroll stack" id="leaderRows">
+  <div class="item row between"><strong>1. chickn</strong><strong>1,250 XP</strong></div>
+  <div class="item row between"><strong>2. Raven</strong><strong>980 XP</strong></div>
+  <div class="item row between"><strong>3. Pixel</strong><strong>875 XP</strong></div>
+  <div class="item row between"><strong>4. Mia</strong><strong>245 XP</strong></div>
+  <div class="item row between"><strong>5. Luna</strong><strong>210 XP</strong></div>
+  <div class="item row between"><strong>6. Starfish</strong><strong>180 XP</strong></div>
+  <div class="item row between"><strong>7. River</strong><strong>155 XP</strong></div>
+ </div>
+ <div class="card accent"><strong>Your position: #4</strong><p>245 XP · Your row is highlighted.</p></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="settings">
+ <div class="screen-title"><h1>Settings</h1><button onclick="go('home')">Done</button></div>
+ <div class="scroll stack">
+  <div class="card stack">
+   <h2>Appearance</h2>
+   <label><input type="checkbox" onchange="document.body.classList.toggle('dark',this.checked)"> Dark mode</label>
+   <label><input type="checkbox" checked onchange="document.body.classList.toggle('plain',!this.checked)"> Pastel theme</label>
+   <label><input type="checkbox" onchange="document.body.classList.toggle('large',this.checked)"> Large text</label>
+   <label><input type="checkbox" onchange="document.body.classList.toggle('pc',this.checked)"> PC mode</label>
+  </div>
+  <div class="card stack">
+   <h2>Preferences</h2>
+   <label>Clock format
+    <select><option>12-hour</option><option>24-hour</option></select>
+   </label>
+   <label><input type="checkbox" checked> Show online-now panel</label>
+   <label><input type="checkbox"> Pin favorite apps</label>
+   <label><input type="checkbox" checked> Show pet beside username</label>
+  </div>
+  <div class="card stack">
+   <h2>Account</h2>
+   <button onclick="alert('Demo password-change form')">Change password</button>
+   <button onclick="alert('Demo: login and password recovery screen')">Forgot password</button>
+   <button onclick="alert('Demo: sign-up / login / logout screens')">Account options</button>
+  </div>
+  <div class="card stack">
+   <h2>Device transfer</h2>
+   <p>Generate a one-time 10-character code, valid for 15 minutes.</p>
+   <button onclick="makeTransferCode()">Generate transfer code</button>
+   <strong id="transferCode"></strong>
+  </div>
+  <div class="card stack">
+   <h2>Privacy and safety</h2>
+   <button onclick="alert('Demo privacy information')">Privacy information</button>
+   <button onclick="alert('Demo blocked-user list')">Blocked users</button>
+  </div>
+ </div>
+</section>
+
+<!-- MOD -->
+<section class="screen" id="mod">
+ <div class="screen-title"><h1>Mod dashboard</h1><span class="muted">Moderator tools</span></div>
+ <div class="tabs">
+  <button class="selected" onclick="modTab('reports',this)">Reports</button>
+  <button onclick="modTab('bans',this)">Bans</button>
+  <button onclick="modTab('staff',this)">Moderators</button>
+  <button onclick="modTab('founder',this)">Founder</button>
+ </div>
+ <div class="scroll stack" id="modContent">
+  <div class="item"><strong>Reported message #104</strong><p>Reported for inappropriate language.</p><div class="row"><button class="small" onclick="alert('Demo: review report')">Review</button><button class="small" onclick="alert('Demo: delete message')">Delete</button><button class="small" onclick="alert('Demo: dismiss report')">Dismiss</button></div></div>
+  <div class="item"><strong>Reported profile: ExampleUser</strong><p>Reported for an inappropriate bio.</p><button class="small" onclick="alert('Demo: review profile')">Review</button></div>
+ </div>
+ <div class="card">
+  <strong>Moderation policy</strong>
+  <p>Bans are manual. Automatic bans are not used.</p>
+ </div>
+</section>
+
+<!-- EVENT -->
+<section class="screen" id="event">
+ <div class="screen-title"><h1>Seasonal event</h1><span class="muted">January event preview</span></div>
+ <div class="card accent">
+  <h2>The lunar star hunt</h2>
+  <p>Find hidden stars, solve puzzles and help your team.</p>
+  <div class="stat">12 / 93</div>
+  <p>Demo puzzle progress</p>
+  <div class="bar"><span style="width:13%"></span></div>
+ </div>
+ <div class="card">
+  <h2>Choose your team</h2>
+  <div class="grid">
+   <button onclick="chooseTeam('Moon')">Moon</button>
+   <button onclick="chooseTeam('Sun')">Sun</button>
+   <button onclick="chooseTeam('Cloud')">Cloud</button>
+   <button onclick="chooseTeam('Star')">Star</button>
+  </div>
+  <p id="teamResult">No team selected.</p>
+ </div>
+ <div class="card">
+  <h2>Story and puzzles</h2>
+  <p>Story day 1 · The village lights are fading.</p>
+  <button onclick="alert('Demo puzzle opened')">Open today's puzzle</button>
+  <button onclick="alert('Demo: enter personalized event code')">Enter event code</button>
+  <button onclick="alert('Demo: claim a hiding spot')">Explore hiding spots</button>
+ </div>
+ <div class="card">
+  <h2>Event rewards</h2>
+  <p>Progress badges, team rewards and winner badges.</p>
+  <p class="muted">Between events: spoiler-free countdown screen.</p>
+ </div>
+</section>
+
+<!-- DMS -->
+<section class="screen" id="dms">
+ <div class="screen-title"><h1>Direct messages</h1><button onclick="go('home')">Home</button></div>
+ <div class="tabs"><button class="selected">Chats</button><button onclick="alert('Demo group chat creation')">New group</button><button onclick="alert('Demo requests')">Requests</button></div>
+ <div class="scroll stack">
+  <div class="item" onclick="openDM('Raven')"><div class="row between"><strong>Raven</strong><span class="muted">Seen</span></div><p>Are you online?</p></div>
+  <div class="item" onclick="openDM('Luna')"><div class="row between"><strong>Luna</strong><span class="muted">Delivered</span></div><p>Thanks for the help!</p></div>
+  <div class="item" onclick="openDM('Pixel group')"><div class="row between"><strong>Pixel group</strong><span class="muted">Group</span></div><p>Let's play something.</p></div>
+ </div>
+ <div class="card">
+  <h2>Message requests</h2>
+  <p>1 new request from Starfish.</p>
+  <button class="small" onclick="alert('Demo request accepted')">Accept request</button>
+ </div>
+</section>
+
+<section class="screen" id="dmthread">
+ <div class="screen-title"><h1 id="dmTitle">Raven</h1><button onclick="go('dms')">All messages</button></div>
+ <div class="scroll stack grow" id="dmMessages">
+  <div class="message"><strong>Raven</strong><p>Are you online?</p><small>Seen</small></div>
+  <div class="message"><strong>Mia</strong><p>Yes! What's up?</p></div>
+  <div class="message"><strong>Raven</strong><p>Want to play a game?</p></div>
+ </div>
+ <div class="chat-compose"><input id="dmInput" placeholder="Write a message..."><button class="primary" onclick="sendDM()">Send</button></div>
+</section>
+
+<!-- NEIGHBORHOOD -->
+<section class="screen" id="neighborhood">
+ <div class="screen-title"><h1>Neighborhood</h1><button onclick="go('home')">Home</button></div>
+ <div class="card"><textarea id="neighborInput" rows="2" placeholder="Share something with the neighborhood..."></textarea><button class="primary" onclick="postNeighborhood()">Post</button></div>
+ <div class="scroll stack" id="neighborPosts">
+  <div class="item"><strong>Raven</strong><p>What games are everyone playing?</p><small>2 comments · 5 likes</small><button class="small" onclick="commentPost(this)">Comment</button></div>
+  <div class="item"><strong>Luna</strong><p>Just finished a new pixel-art project!</p><small>4 comments · 8 likes</small><button class="small" onclick="commentPost(this)">Comment</button></div>
+  <div class="item"><strong>chickn</strong><p>Welcome to the neighborhood!</p><small>10 comments · 12 likes</small><button class="small" onclick="commentPost(this)">Comment</button></div>
+ </div>
+</section>
+
+<!-- SUGGESTIONS -->
+<section class="screen" id="suggestions">
+ <div class="screen-title"><h1>Suggestions</h1><button onclick="go('home')">Home</button></div>
+ <div class="tabs">
+  <button class="selected" onclick="suggestTab('open',this)">Open</button>
+  <button onclick="suggestTab('completed',this)">Completed</button>
+  <button onclick="suggestTab('rejected',this)">Rejected</button>
+ </div>
+ <div class="card">
+  <input id="suggestTitle" placeholder="Idea or bug title">
+  <textarea id="suggestText" rows="2" placeholder="Describe your suggestion..."></textarea>
+  <button class="primary" onclick="submitSuggestion()">Submit suggestion</button>
+ </div>
+ <div class="scroll stack" id="suggestList">
+  <div class="item"><strong>More profile themes</strong><p>More colors and styles for profiles.</p><div class="row"><button class="small" onclick="vote(this,1)">Upvote 12</button><button class="small" onclick="vote(this,-1)">Downvote 2</button><button class="small" onclick="commentPost(this)">Comment</button></div></div>
+  <div class="item"><strong>More games</strong><p>Add more small games to Readium.</p><div class="row"><button class="small" onclick="vote(this,1)">Upvote 8</button><button class="small" onclick="vote(this,-1)">Downvote 1</button><button class="small" onclick="commentPost(this)">Comment</button></div></div>
+ </div>
+</section>
+
+<!-- BLOG -->
+<section class="screen" id="blog">
+ <div class="screen-title"><h1>Readium blog</h1><button onclick="go('home')">Home</button></div>
+ <div class="tabs"><button class="selected">Explore</button><button onclick="alert('Demo blog editor')">Write a blog</button></div>
+ <div class="scroll stack">
+  <div class="card accent">
+   <small class="muted">FEATURED · BY CHICKN</small>
+   <h2>A new chapter for Readium</h2>
+   <p>Welcome to another update. Here's what's new in our community.</p>
+   <button onclick="openBlog('A new chapter for Readium')">Read blog</button>
+  </div>
+  <div class="item">
+   <strong>Community highlights</strong><p>By Raven · 3 pages</p>
+   <button class="small" onclick="openBlog('Community highlights')">Open flipbook</button>
+  </div>
+  <div class="item">
+   <strong>Our favorite games</strong><p>By Luna · 2 pages</p>
+   <button class="small" onclick="openBlog('Our favorite games')">Open flipbook</button>
+  </div>
+ </div>
+</section>
+
+<section class="screen" id="blogread">
+ <div class="screen-title"><h1 id="blogTitle">Blog</h1><button onclick="go('blog')">Back</button></div>
+ <div class="card accent grow">
+  <small>READIUM BLOG · SAMPLE POST</small>
+  <h2 id="blogPageTitle">A new chapter for Readium</h2>
+  <p id="blogPageText">Readium is a place for people to connect, create and play. We are excited to share new things with the community.</p>
+ </div>
+ <div class="pager"><button onclick="blogPage(-1)">Previous</button><span id="blogPageNumber">Page 1 of 3</span><button onclick="blogPage(1)">Next</button></div>
+ <div class="card"><strong>Comments</strong><p>Raven: Great update!</p><input placeholder="Add a comment..."><button class="small" onclick="alert('Demo comment added')">Comment</button></div>
+</section>
+
+<!-- DOCS -->
+<section class="screen" id="docs">
+ <div class="screen-title"><h1>Docs</h1><button onclick="go('home')">Home</button></div>
+ <div class="row"><button class="primary grow" onclick="newDoc()">New document</button><button class="grow" onclick="alert('Demo shared documents')">Shared with me</button></div>
+ <div class="scroll stack" id="docList">
+  <div class="item" onclick="editDoc('Team notes')"><strong>Team notes</strong><p class="muted">Edited today · Shared with Raven</p></div>
+  <div class="item" onclick="editDoc('My project')"><strong>My project</strong><p class="muted">Edited yesterday</p></div>
+ </div>
+</section>
+<section class="screen" id="docedit">
+ <div class="screen-title"><h1 id="docTitle">Document</h1><button onclick="go('docs')">Back</button></div>
+ <input id="docName" value="Team notes" placeholder="Document title">
+ <textarea class="grow" id="docText" placeholder="Start writing...">Ideas for our next project.
+- Plan the design
+- Share tasks
+- Finish the project</textarea>
+ <div class="row">
+  <button class="grow" onclick="alert('Demo document saved locally')">Save</button>
+  <button class="grow" onclick="alert('Demo share by username')">Share</button>
+  <button class="grow" onclick="downloadText('document.txt',document.getElementById('docText').value)">Download .txt</button>
+ </div>
+ <p class="muted">Autosave and collaboration are demonstrated as UI only.</p>
+</section>
+
+<!-- NOTES -->
+<section class="screen" id="notes">
+ <div class="screen-title"><h1>Notes</h1><button onclick="go('home')">Home</button></div>
+ <div class="row"><button class="primary" onclick="newNote()">New note</button><button onclick="alert('Demo note search')">Search</button></div>
+ <div class="scroll stack" id="noteList">
+  <div class="item" onclick="editNote('Ideas')"><strong>Ideas</strong><p>Things to do this week...</p></div>
+  <div class="item" onclick="editNote('Reminders')"><strong>Reminders</strong><p>Remember to check the event.</p></div>
+ </div>
+ <textarea id="noteEditor" class="hidden" rows="5"></textarea>
+ <button id="noteSave" class="hidden" onclick="saveNote()">Save note</button>
+</section>
+
+<!-- POEMS AND STORIES -->
+<section class="screen" id="stories">
+ <div class="screen-title"><h1>Poems and stories</h1><button onclick="go('home')">Home</button></div>
+ <div class="tabs"><button class="selected">Explore</button><button onclick="alert('Demo writing editor')">Publish</button><button onclick="alert('Demo your writing')">My writing</button></div>
+ <div class="scroll stack">
+  <div class="item"><strong>Where the stars sleep</strong><p>Poem · By Luna</p><button class="small" onclick="readStory('Where the stars sleep')">Read</button></div>
+  <div class="item"><strong>The little lighthouse</strong><p>Story · By Raven</p><button class="small" onclick="readStory('The little lighthouse')">Read</button></div>
+  <div class="item"><strong>Rainy afternoon</strong><p>Poem · By Mia</p><button class="small" onclick="readStory('Rainy afternoon')">Read</button></div>
+ </div>
+</section>
+<section class="screen" id="storyread">
+ <div class="screen-title"><h1 id="storyTitle">Story</h1><button onclick="go('stories')">Back</button></div>
+ <div class="card grow">
+  <p>By a Readium community member</p>
+  <hr>
+  <p>Somewhere between the quiet sky and the distant lights, there was a little place where every story had a home.</p>
+  <p>And every day, someone new arrived with a story of their own.</p>
+ </div>
+ <div class="row"><button class="grow" onclick="alert('Demo comment')">Comment</button><button class="grow" onclick="downloadText('story.txt','Somewhere between the quiet sky and the distant lights...')">Download .txt</button></div>
+</section>
+
+<!-- POXEL -->
+<section class="screen" id="poxel">
+ <div class="screen-title"><h1>Poxel studio</h1><button onclick="go('home')">Home</button></div>
+ <div class="tabs">
+  <button class="selected" onclick="pixelSize(8)">8 × 8</button>
+  <button onclick="pixelSize(16)">16 × 16</button>
+  <button onclick="pixelSize(32)">32 × 32</button>
+ </div>
+ <div class="row between"><span class="muted">Tap cells to draw</span><span id="pixelSizeLabel">8 × 8</span></div>
+ <div class="grow" style="display:flex;align-items:center;justify-content:center;min-height:0">
+  <div id="pixelCanvas" style="display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,310px);aspect-ratio:1;border:2px solid var(--ink);background:white"></div>
+ </div>
+ <div class="row wrap" id="palette">
+  <button style="background:#000;color:white" onclick="setPixelColor('#000000')">Black</button>
+  <button style="background:#974b66;color:white" onclick="setPixelColor('#974b66')">Rose</button>
+  <button style="background:#f8dbe5" onclick="setPixelColor('#f8dbe5')">Pink</button>
+  <button style="background:#fff" onclick="setPixelColor('#ffffff')">White</button>
+  <button onclick="setPixelColor('#719c83')">Green</button>
+ </div>
+ <div class="row">
+  <button class="grow" onclick="clearPixels()">Clear</button>
+  <button class="grow" onclick="alert('Demo: saved to local gallery')">Save</button>
+  <button class="grow" onclick="alert('Demo: set as profile picture')">Set as PFP</button>
+ </div>
+ <p class="muted">Gallery and saved pixel-art profile pictures are part of the final implementation.</p>
+</section>
+
+<!-- AI -->
+<section class="screen" id="assistant">
+ <div class="screen-title"><h1>AI assistant</h1><button onclick="go('home')">Home</button></div>
+ <div class="card accent"><strong>Your daily message allowance</strong><p>8 of 10 demo messages remaining</p></div>
+ <div class="scroll stack grow" id="aiMessages">
+  <div class="message"><strong>Assistant</strong><p>Hi! What would you like help with today?</p></div>
+ </div>
+ <div class="chat-compose"><input id="aiInput" placeholder="Ask something..."><button class="primary" onclick="askAI()">Ask</button></div>
+ <div class="card"><small>Optional bring-your-own API key. Stored only on this device in the final implementation.</small><input type="password" placeholder="Your API key (optional)"></div>
+</section>
+
+<!-- WIKIPEDIA -->
+<section class="screen" id="wiki">
+ <div class="screen-title"><h1>Wikipedia</h1><button onclick="go('home')">Home</button></div>
+ <input id="wikiSearch" placeholder="Search Wikipedia...">
+ <button class="primary" onclick="wikiSearch()">Search articles</button>
+ <div class="card"><h2>Featured article</h2><p>Raven — an intelligent bird in the crow family.</p><button class="small" onclick="wikiArticle('Raven')">Read article</button></div>
+ <div class="card"><h2>On this day</h2><p>Explore historical events from today.</p><button class="small" onclick="wikiArticle('On this day')">Explore</button></div>
+ <div class="card"><h2>Discover</h2><div class="row"><button onclick="wikiArticle('Random article')">Random article</button><button onclick="wikiArticle('Saved articles')">Saved</button></div></div>
+</section>
+<section class="screen" id="wikiarticle">
+ <div class="screen-title"><h1 id="wikiTitle">Article</h1><button onclick="go('wiki')">Back</button></div>
+ <div class="card grow scroll"><p>Wikipedia reader demo</p><h2 id="wikiHeading">Raven</h2><p>Ravens are large birds in the genus Corvus. They are known for their intelligence and adaptability.</p><p>In the final implementation, articles are retrieved from Wikipedia and can be saved for later reading.</p></div>
+ <button onclick="alert('Demo article saved')">Save article</button>
+</section>
+
+<!-- WEATHER -->
+<section class="screen" id="weather">
+ <div class="screen-title"><h1>Weather</h1><button onclick="go('home')">Home</button></div>
+ <input id="weatherCity" value="Navarre, Florida" placeholder="Enter a city">
+ <button class="primary" onclick="weatherSearch()">Check weather</button>
+ <div class="card accent">
+  <h2 id="weatherPlace">Navarre, Florida</h2>
+  <div class="stat">72°F</div>
+  <p>Partly cloudy · Sample weather</p>
+  <p>Feels like 70°F · Wind 6 mph</p>
+ </div>
+ <div class="grid">
+  <div class="item"><strong>Today</strong><p>72° / 58°</p></div>
+  <div class="item"><strong>Tomorrow</strong><p>69° / 56°</p></div>
+  <div class="item"><strong>Friday</strong><p>71° / 57°</p></div>
+  <div class="item"><strong>Saturday</strong><p>74° / 60°</p></div>
+ </div>
+ <p class="muted">Weather values are sample data, not a live forecast.</p>
+</section>
+
+<!-- NEWS -->
+<section class="screen" id="news">
+ <div class="screen-title"><h1>News</h1><button onclick="go('home')">Home</button></div>
+ <div class="tabs"><button class="selected">Top stories</button><button onclick="alert('Demo category: science')">Science</button><button onclick="alert('Demo category: technology')">Technology</button></div>
+ <div class="scroll stack">
+  <div class="item"><small class="muted">SCIENCE · SAMPLE</small><strong>New discoveries in space exploration</strong><p>Researchers continue to study distant worlds.</p><button class="small" onclick="readNews('New discoveries in space exploration')">Read</button></div>
+  <div class="item"><small class="muted">TECHNOLOGY · SAMPLE</small><strong>New ideas in accessible technology</strong><p>How simple interfaces can help more people.</p><button class="small" onclick="readNews('New ideas in accessible technology')">Read</button></div>
+  <div class="item"><small class="muted">COMMUNITY · SAMPLE</small><strong>Community projects to watch</strong><p>Creative projects from around the world.</p><button class="small" onclick="readNews('Community projects to watch')">Read</button></div>
+ </div>
+</section>
+<section class="screen" id="newsarticle">
+ <div class="screen-title"><h1>News article</h1><button onclick="go('news')">Back</button></div>
+ <div class="card grow"><h2 id="newsTitle">News</h2><p class="muted">Sample article · Demo content</p><p>This is a sample article view. The final news reader will retrieve articles from its configured sources and display them in a readable, paginated format.</p></div>
+ <button onclick="alert('Demo: saved article')">Save article</button>
+</section>
+
+<!-- MAPS -->
+<section class="screen" id="maps">
+ <div class="screen-title"><h1>Maps</h1><button onclick="go('home')">Home</button></div>
+ <div class="card accent"><strong>Readium+ feature</strong><p>Text-based directions designed for e-ink.</p></div>
+ <input id="mapFrom" placeholder="Starting location" value="Navarre, Florida">
+ <input id="mapTo" placeholder="Destination">
+ <button class="primary" onclick="getDirections()">Get directions</button>
+ <div class="card grow scroll" id="directions"><p class="muted">Enter a destination to see demo directions.</p></div>
+</section>
+
+<!-- REDDIT -->
+<section class="screen" id="reddit">
+ <div class="screen-title"><h1>Reddit</h1><button onclick="go('home')">Home</button></div>
+ <div class="card accent"><strong>Readium+ reader</strong><p>Reddit integration preview. API approval pending.</p></div>
+ <input placeholder="Search communities...">
+ <div class="scroll stack">
+  <div class="item"><strong>r/pixelart</strong><p>Art, designs and community creations.</p><button class="small" onclick="redditFeed('r/pixelart')">Open community</button></div>
+  <div class="item"><strong>r/gaming</strong><p>Gaming discussions.</p><button class="small" onclick="redditFeed('r/gaming')">Open community</button></div>
+  <div class="item"><strong>r/Kindle</strong><p>E-reader conversations.</p><button class="small" onclick="redditFeed('r/Kindle')">Open community</button></div>
+ </div>
+</section>
+<section class="screen" id="redditfeed">
+ <div class="screen-title"><h1 id="redditTitle">Community</h1><button onclick="go('reddit')">Back</button></div>
+ <div class="scroll stack">
+  <div class="item"><strong>Today's community discussion</strong><p>What have you been creating lately?</p><small>Sample post · 24 comments</small></div>
+  <div class="item"><strong>Share your latest project</strong><p>Show the community what you're working on.</p><small>Sample post · 12 comments</small></div>
+ </div>
+</section>
+
+<!-- PINTEREST -->
+<section class="screen" id="pinterest">
+ <div class="screen-title"><h1>Pinterest</h1><button onclick="go('home')">Home</button></div>
+ <div class="card accent">
+  <h2>Coming soon</h2>
+  <p>Pinterest connection is planned for Readium.</p>
+  <p class="muted">Connecting-soon screen · No external account connected.</p>
+ </div>
+ <button onclick="go('apps')">Back to apps</button>
+</section>
+
+<!-- MAIL -->
+<section class="screen" id="mail">
+ <div class="screen-title"><h1>Mail</h1><button onclick="go('home')">Home</button></div>
+ <div class="card accent"><strong>Read-only beta</strong><p>Mail reader interface preview.</p></div>
+ <div class="scroll stack">
+  <div class="item" onclick="mailRead('Welcome to Readium')"><strong>Welcome to Readium</strong><p class="muted">Readium team · Today</p></div>
+  <div class="item" onclick="mailRead('Your event update')"><strong>Your event update</strong><p class="muted">Readium events · Yesterday</p></div>
+  <div class="item" onclick="mailRead('Community news')"><strong>Community news</strong><p class="muted">Readium team · Monday</p></div>
+ </div>
+</section>
+<section class="screen" id="mailread">
+ <div class="screen-title"><h1 id="mailTitle">Mail</h1><button onclick="go('mail')">Back</button></div>
+ <div class="card grow"><p class="muted">From: Readium team</p><hr><p>Thanks for being part of Readium! We are glad you are here.</p></div>
+</section>
+
+<!-- CHANGELOG -->
+<section class="screen" id="changelog">
+ <div class="screen-title"><h1>What's new</h1><button onclick="go('home')">Home</button></div>
+ <div class="card accent">
+  <h2>Readium redesign demo</h2>
+  <p>Stage 3 · December 31, 2026</p>
+  <p>A new pastel-inspired interface, separate app screens and improved navigation.</p>
+ </div>
+ <div class="scroll stack">
+  <div class="item"><strong>New app navigation</strong><p>Social, games, lifestyle, tools and Readium categories.</p></div>
+  <div class="item"><strong>New profile experience</strong><p>Profiles, pets, badges and XP.</p></div>
+  <div class="item"><strong>Community tools</strong><p>Neighborhood, suggestions, blog and messages.</p></div>
+ </div>
+</section>
+
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="dock">
+ <button onclick="go('home')" data-screen="home"><span class="symbol">H</span>Home</button>
+ <button onclick="go('chat')" data-screen="chat"><span class="symbol">C</span>Chat</button>
+ <button onclick="go('apps')" data-screen="apps"><span class="symbol">A</span>Apps</button>
+ <button onclick="go('games')" data-screen="games"><span class="symbol">G</span>Games</button>
+ <button onclick="go('profile')" data-screen="profile"><span class="symbol">P</span>Profile</button>
+</nav>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let currentScreen='home';
+let currentGame='Tic-tac-toe';
+let selectedMessage=null;
+let currentDM='';
+let currentBlogPage=1;
+let currentNote='';
+let currentPixelColor='#974b66';
+let pixelDimension=8;
+let xp=245;
+
+function go(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ if($(id)) $(id).classList.add('active');
+ currentScreen=id;
+ $('shell').classList.toggle('no-dock',['chat','rooms','games','game','dmthread'].includes(id));
+ document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
+}
+function toggle(id){$(id).classList.toggle('hidden')}
+function filterItems(input,id){
+ const q=input.value.toLowerCase();
+ $(id).querySelectorAll('.item').forEach(el=>el.style.display=el.innerText.toLowerCase().includes(q)?'':'none');
+}
+function filterTiles(input){
+ const q=input.value.toLowerCase();
+ document.querySelectorAll('#appGrid .tile,.screen.active .tile').forEach(el=>{
+  el.style.display=el.innerText.toLowerCase().includes(q)?'':'none';
+ });
+}
+function appCategory(cat,btn){
+ document.querySelectorAll('#appTabs button').forEach(b=>b.classList.remove('selected'));
+ btn.classList.add('selected');
+ document.querySelectorAll('#appGrid .tile').forEach(el=>{
+  el.style.display=cat==='all'||el.dataset.cat===cat?'':'none';
+ });
+}
+function selectRoom(name){
+ $('chatRoomName').textContent=name;
+ go('chat');
+}
+function sendMessage(){
+ const input=$('chatInput'),value=input.value.trim();
+ if(!value)return;
+ if(/badword|explicitword/i.test(value)){alert('Your message was blocked by the word filter.');return}
+ const div=document.createElement('div');
+ div.className='message';
+ const strong=document.createElement('strong');strong.textContent='Mia';
+ const small=document.createElement('small');small.textContent='Now';
+ const p=document.createElement('p');p.textContent=value;
+ div.append(strong,small,p);
+ div.onclick=()=>{selectedMessage=div;$('messageActions').classList.remove('hidden')};
+ $('chatMessages').appendChild(div);
+ input.value='';
+ $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+}
+document.querySelectorAll('#chatMessages .message').forEach(el=>el.onclick=()=>{
+ selectedMessage=el;$('messageActions').classList.remove('hidden');
+});
+function replyMessage(){
+ if(selectedMessage)$('chatInput').value='Replying to '+selectedMessage.querySelector('strong').innerText+': ';
+ $('messageActions').classList.add('hidden');$('chatInput').focus();
+}
+function reactMessage(reaction){
+ if(selectedMessage){
+  let r=selectedMessage.querySelector('.reaction');
+  if(!r){r=document.createElement('span');r.className='reaction';selectedMessage.appendChild(r)}
+  r.textContent+=' '+reaction;
+ }
+ $('messageActions').classList.add('hidden');
+}
+function reportMessage(){
+ alert('Demo report recorded for review.');
+ $('messageActions').classList.add('hidden');
+}
+function openGame(name){
+ currentGame=name;
+ $('gameTitle').textContent=name;
+ $('gameSubtitle').textContent=name+' demo';
+ $('gameDescription').textContent='Explore '+name+'. This screen provides a playable sample interface.';
+ $('gameResult').textContent='Ready to play.';
+ $('gameArea').innerHTML='<h2>'+name+'</h2><div id="dynamicGame" class="stack"></div><button class="primary" onclick="gameAction()">Play demo round</button><div id="gameResult" class="muted">Your progress will appear here.</div>';
+ const area=$('dynamicGame');
+ if(name==='Tic-tac-toe'){
+  area.innerHTML='<div class="grid three">'+Array.from({length:9},(_,i)=>'<button onclick="this.textContent=this.textContent?this.textContent:\'X\'">'+(i+1)+'</button>').join('')+'</div>';
+ }else if(name==='Would You Rather'){
+  area.innerHTML='<h3>Would you rather...</h3><button onclick="gameVote(this)">Explore a new planet</button><button onclick="gameVote(this)">Explore the deep ocean</button>';
+ }else if(name==='Spin wheel'){
+  area.innerHTML='<div class="card accent" style="text-align:center"><div class="stat">Spin</div><p>Daily reward wheel</p><button onclick="gameAction()">Spin wheel</button></div>';
+ }else if(name==='Quiz'){
+  area.innerHTML='<h3>Which bird is known for problem-solving?</h3><button onclick="quizAnswer(this,false)">Sparrow</button><button onclick="quizAnswer(this,true)">Raven</button><button onclick="quizAnswer(this,false)">Pigeon</button>';
+ }else if(name==='2048'){
+  area.innerHTML='<div class="grid three">'+[2,4,0,0,8,0,0,0,2].map(n=>'<div class="item" style="text-align:center;font-size:20px">'+(n||'·')+'</div>').join('')+'</div>';
+ }else if(name==='Chess'){
+  area.innerHTML='<div class="grid three">'+['R','N','B','Q','K','B','N','R','P','P','P','P','P','P','P','P'].map((x,i)=>'<div class="item" style="text-align:center">'+x+'</div>').join('')+'</div><p>Full chess board preview.</p>';
+ }else if(name==='Fishing'){
+  area.innerHTML='<p>Pond · River · Ocean</p><button onclick="gameAction()">Cast your line</button><p>Gear upgrades and order board.</p>';
+ }else if(name==='Critter Catch'){
+  area.innerHTML='<p>Collected: 3 creatures</p><button onclick="gameAction()">Find a creature</button><button onclick="gameAction()">Practice battle</button>';
+ }else{
+  area.innerHTML='<p>Sample progress and game controls.</p><button onclick="gameAction()">Start</button>';
+ }
+ go('game');
+}
+function gameAction(){
+ const result=$('gameResult');
+ if(result)result.textContent='You completed a demo round! Progress: +10 XP.';
+ xp+=10;
+}
+function gameVote(btn){btn.textContent+=' · Your vote';}
+function quizAnswer(btn,correct){btn.textContent+=correct?' · Correct!':' · Try again';}
+function buyItem(cost,name){
+ if(xp<cost){alert('Not enough XP.');return}
+ xp-=cost;alert('Purchased '+name+' in the demo. XP remaining: '+xp);
+}
+function petAction(action){
+ const messages={fed:'Sprout enjoyed the food!',played:'Sprout had fun playing!',trick:'Sprout performed a little trick!',rested:'Sprout is resting.'};
+ $('petResult').textContent=messages[action];
+}
+function leaderTab(period,btn){
+ document.querySelectorAll('#leaderboard .tabs button').forEach(b=>b.classList.remove('selected'));
+ btn.classList.add('selected');
+ const names=['chickn','Raven','Pixel','Mia','Luna','Starfish','River'];
+ $('leaderRows').innerHTML=names.map((n,i)=>{
+  const points=[1250,980,875,245,210,180,155][i];
+  return '<div class="item row between" style="'+(n==='Mia'?'background:var(--accent)':'')+'"><strong>'+(i+1)+'. '+n+'</strong><strong>'+Math.round(points*(period==='today'?.3:period==='week'?.6:period==='month'?.8:1))+' XP</strong></div>';
+ }).join('');
+}
+function storeTab(tab,btn){
+ document.querySelectorAll('#store .tabs button').forEach(b=>b.classList.remove('selected'));
+ btn.classList.add('selected');
+ const data={
+ themes:[['Rose theme',100],['Lavender theme',120],['Midnight theme',150]],
+ boosts:[['2× XP boost · 24 hours',200],['Daily XP boost',100]],
+ boxes:[['Mystery box',75],['Rare mystery box',150]],
+ plus:[['Readium+ · 30 days',0],['Beta-site access',0]]
+ };
+ $('storeItems').innerHTML=data[tab].map(x=>'<div class="item"><strong>'+x[0]+'</strong><p>'+ (x[1]?x[1]+' XP':'Payment claim required')+'</p><button class="small" onclick="'+(x[1]?'buyItem('+x[1]+',\\''+x[0]+'\\')':'go(\\'plus\\')')+'">View</button></div>').join('');
+}
+function modTab(tab,btn){
+ document.querySelectorAll('#mod .tabs button').forEach(b=>b.classList.remove('selected'));
+ btn.classList.add('selected');
+ const content={
+ reports:'<div class="item"><strong>Report queue</strong><p>2 pending reports</p><button onclick="alert(\\'Demo report reviewed\\')">Review next</button></div>',
+ bans:'<div class="item"><strong>Ban management</strong><p>Temporary bans: 10 minutes to forever.</p><button onclick="alert(\\'Demo manual ban form\\')">Create manual ban</button><button onclick="alert(\\'Demo banned users list\\')">Banned list / unban</button><button onclick="alert(\\'Demo device ban form\\')">Device ban</button></div>',
+ staff:'<div class="item"><strong>Moderator management</strong><p>Pixel · Raven</p><button onclick="alert(\\'Demo moderator management\\')">Manage moderators</button></div>',
+ founder:'<div class="item"><strong>Founder-only controls</strong><p>XP, badges, tagline and payment approvals.</p><button onclick="alert(\\'Demo XP give / take\\')">Give or take XP</button><button onclick="alert(\\'Demo badge award\\')">Award badge</button><button onclick="alert(\\'Demo tagline editor\\')">Edit tagline</button><button onclick="alert(\\'Demo payment claims\\')">Payment claims</button><button onclick="alert(\\'Demo command panel\\')">Command panel</button></div>'
+ };
+ $('modContent').innerHTML=content[tab];
+}
+function chooseTeam(team){$('teamResult').textContent='Your selected team: '+team}
+function makeTransferCode(){
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ let code='';
+ for(let i=0;i<10;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+ $('transferCode').textContent=code+' · Valid for 15 minutes (demo)';
+}
+function openDM(name){
+ currentDM=name;$('dmTitle').textContent=name;
+ go('dmthread');
+}
+function sendDM(){
+ const input=$('dmInput'),v=input.value.trim();if(!v)return;
+ const div=document.createElement('div');div.className='message';
+ div.innerHTML='<strong>Mia</strong><p></p>';
+ div.querySelector('p').textContent=v;
+ $('dmMessages').appendChild(div);input.value='';
+}
+function postNeighborhood(){
+ const v=$('neighborInput').value.trim();if(!v)return;
+ const el=document.createElement('div');el.className='item';
+ const title=document.createElement('strong');title.textContent='Mia';
+ const p=document.createElement('p');p.textContent=v;
+ const b=document.createElement('button');b.className='small';b.textContent='Comment';b.onclick=()=>commentPost(b);
+ el.append(title,p,b);$('neighborPosts').prepend(el);$('neighborInput').value='';
+}
+function commentPost(btn){const v=prompt('Write a comment:');if(v){const p=document.createElement('p');p.textContent='Comment: '+v;btn.parentElement.appendChild(p)}}
+function vote(btn,n){btn.textContent=n>0?'Upvoted':'Downvoted'}
+function suggestTab(tab,btn){
+ document.querySelectorAll('#suggestions .tabs button').forEach(b=>b.classList.remove('selected'));
+ btn.classList.add('selected');
+ $('suggestList').innerHTML='<div class="item"><strong>'+({open:'More profile themes',completed:'Improved room search',rejected:'Custom profile music'}[tab])+'</strong><p>Status: '+tab+'</p><p>Community suggestion sample.</p></div>';
+}
+function submitSuggestion(){
+ const title=$('suggestTitle').value.trim(),text=$('suggestText').value.trim();
+ if(!title)return;
+ const el=document.createElement('div');el.className='item';
+ const strong=document.createElement('strong');strong.textContent=title;
+ const p=document.createElement('p');p.textContent=text;
+ el.append(strong,p);$('suggestList').prepend(el);
+ $('suggestTitle').value='';$('suggestText').value='';
+}
+function openBlog(title){
+ $('blogTitle').textContent=title;
+ $('blogPageTitle').textContent=title;
+ currentBlogPage=1;go('blogread');
+}
+function blogPage(n){
+ currentBlogPage=Math.max(1,Math.min(3,currentBlogPage+n));
+ $('blogPageNumber').textContent='Page '+currentBlogPage+' of 3';
+ $('blogPageText').textContent=[
+ 'Readium is a place for people to connect, create and play.',
+ 'Our community grows through conversations, ideas and creative projects.',
+ 'Thank you for making Readium a welcoming place.'
+ ][currentBlogPage-1];
+}
+function newDoc(){editDoc('Untitled document')}
+function editDoc(name){
+ $('docName').value=name;$('docTitle').textContent=name;go('docedit');
+}
+function downloadText(name,text){
+ const blob=new Blob([text],{type:'text/plain'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+function newNote(){
+ currentNote='New note';$('noteEditor').classList.remove('hidden');
+ $('noteSave').classList.remove('hidden');$('noteEditor').value='';
+}
+function editNote(name){
+ currentNote=name;$('noteEditor').classList.remove('hidden');
+ $('noteSave').classList.remove('hidden');
+ $('noteEditor').value=name==='Ideas'?'Things to do this week...':'Remember to check the event.';
+}
+function saveNote(){
+ const el=document.createElement('div');el.className='item';
+ const title=document.createElement('strong');title.textContent=currentNote;
+ const p=document.createElement('p');p.textContent=$('noteEditor').value;
+ el.append(title,p);$('noteList').prepend(el);
+ $('noteEditor').classList.add('hidden');$('noteSave').classList.add('hidden');
+}
+function readStory(title){$('storyTitle').textContent=title;go('storyread')}
+function pixelSize(size){
+ pixelDimension=size;$('pixelSizeLabel').textContent=size+' × '+size;
+ renderPixels();
+}
+function renderPixels(){
+ const c=$('pixelCanvas');c.innerHTML='';
+ c.style.gridTemplateColumns='repeat('+pixelDimension+',1fr)';
+ for(let i=0;i<pixelDimension*pixelDimension;i++){
+  const b=document.createElement('button');b.style.padding='0';
+  b.style.border='1px solid #ddd';b.style.borderRadius='0';
+  b.style.background='white';b.style.minWidth='0';b.style.minHeight='0';
+  b.onclick=()=>b.style.background=currentPixelColor;c.appendChild(b);
+ }
+}
+function setPixelColor(c){currentPixelColor=c}
+function clearPixels(){renderPixels()}
+function askAI(){
+ const v=$('aiInput').value.trim();if(!v)return;
+ const el=document.createElement('div');el.className='message';
+ const s=document.createElement('strong');s.textContent='You';
+ const p=document.createElement('p');p.textContent=v;el.append(s,p);
+ $('aiMessages').appendChild(el);
+ const reply=document.createElement('div');reply.className='message';
+ reply.innerHTML='<strong>Assistant</strong><p></p>';
+ reply.querySelector('p').textContent='This is a sample assistant response. In the final version, the assistant connects to its configured AI provider.';
+ $('aiMessages').appendChild(reply);$('aiInput').value='';
+}
+function wikiSearch(){
+ const q=$('wikiSearch').value.trim()||'Featured article';
+ wikiArticle(q);
+}
+function wikiArticle(title){$('wikiTitle').textContent=title;$('wikiHeading').textContent=title;go('wikiarticle')}
+function weatherSearch(){$('weatherPlace').textContent=$('weatherCity').value+' · Sample forecast'}
+function readNews(title){$('newsTitle').textContent=title;go('newsarticle')}
+function getDirections(){
+ const from=$('mapFrom').value,to=$('mapTo').value;
+ $('directions').innerHTML='<h2>Directions</h2><p>'+from+' to '+to+'</p><hr><p>1. Start at '+from+'.</p><p>2. Follow the main road toward your destination.</p><p>3. Continue until you reach '+to+'.</p><p class="muted">Sample directions. Live directions require the final Readium+ integration.</p>';
+}
+function redditFeed(name){$('redditTitle').textContent=name;go('redditfeed')}
+function mailRead(name){$('mailTitle').textContent=name;go('mailread')}
+</script>
+</body>
+</html>
