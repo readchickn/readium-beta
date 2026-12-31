@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Readium · try new UI</title>
+<!--
+  Try-new-UI beta demo. Translated by hand from the values in Mia's Figma Make
+  design (https://www.figma.com/make/LNjsE0HMoAlMyFuUZtFwp2/Readium-all-pages):
+  same colors, sizes, screens and sample data, rebuilt in plain HTML/CSS/JS for
+  the Kindle browser. Figma's generated React code is not running here.
+  Design demo only: sample data, no Firebase, no real accounts.
+-->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { background:#eae9e3; color:#23231f; font-family:'DM Sans', Arial, sans-serif; font-size:16px; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  button:disabled { cursor:default; }
+  input, select, textarea { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+
+  .device {
+    --ink:#22221e; --muted:#54534a; --paper:#fbfaf5; --panel:#efeee6; --line:#a8a69a;
+    position:relative; display:grid; grid-template-rows:44px minmax(0,1fr) auto;
+    width:100%; max-width:536px; height:720px; max-height:100dvh; margin:0 auto;
+    background:var(--paper); color:var(--ink);
+  }
+  .device[data-theme="dark"] { --ink:#fcfaf2; --muted:#d1cfc1; --paper:#242420; --panel:#35352e; --line:#8d8c80; }
+  .device[data-theme="pastel"] { --ink:#974b66; --muted:#763951; --paper:#fff0f5; --panel:#f8dbe5; --line:#b8758c; }
+  @media (min-width:536px) { .device { border:1px solid var(--ink); } }
+  @media (min-width:760px) { body { padding:28px 20px; } }
+  .device.pc { max-width:620px; }
+  .device.large .small { font-size:16px; }
+
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--line); padding:0 12px; }
+  @media (min-width:480px) { .topbar { padding:0 24px; } }
+  .topbar .left { display:flex; align-items:center; gap:8px; min-width:0; }
+  .topbar .brand, .topbar .back { display:flex; align-items:center; gap:8px; height:44px; min-width:44px; font-weight:600; padding-right:4px; }
+  .topbar .where { border-left:1px solid var(--line); padding-left:8px; font-size:14px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar .right { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); }
+  .topbar .clock { font-family:'DM Mono', monospace; }
+  .iconbtn { display:grid; place-items:center; height:44px; min-width:44px; }
+
+  main { display:flex; flex-direction:column; gap:8px; min-height:0; min-width:0; overflow:hidden; padding:12px; outline:none; }
+  @media (min-width:480px) { main { padding:12px 24px; } }
+
+  .dock { display:grid; grid-template-columns:repeat(5,1fr); height:60px; border-top:1px solid var(--ink); background:var(--panel); padding:0 8px; }
+  @media (min-width:480px) { .dock { padding:0 16px; } }
+  .dock button { margin:4px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:1px solid transparent; font-size:14px; font-weight:600; min-width:0; }
+  .dock button.on { border-color:var(--line); background:var(--paper); }
+
+  .notice { position:absolute; left:8px; right:8px; top:49px; z-index:10; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; border:1px solid var(--ink); background:var(--panel); padding-left:12px; font-size:14px; }
+  .notice button { min-height:44px; min-width:44px; font-size:18px; }
+
+  .heading { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; margin-bottom:4px; }
+  .kicker { margin:0 0 4px; font-family:'DM Mono', monospace; font-size:14px; letter-spacing:-.02em; color:var(--muted); }
+  h1.title { margin:0; font-family:'Fraunces', Georgia, serif; font-size:36px; line-height:1; font-weight:600; letter-spacing:-.02em; }
+  @media (max-width:480px) { h1.title { font-size:28px; } }
+  .desc { margin:8px 0 0; font-size:14px; line-height:1.35; color:var(--muted); }
+  h2.serif { font-family:'Fraunces', Georgia, serif; font-size:25px; line-height:1; font-weight:600; letter-spacing:-.02em; margin:0; }
+  h2.card-title { font-family:'Fraunces', Georgia, serif; font-size:20px; font-weight:600; margin:0; }
+  .small { font-size:14px; }
+  .muted { color:var(--muted); }
+  .mono { font-family:'DM Mono', monospace; }
+  .serif { font-family:'Fraunces', Georgia, serif; }
+  .italic { font-style:italic; }
+  .truncate { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .clamp2, .clamp3 { display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; }
+  .clamp2 { -webkit-line-clamp:2; } .clamp3 { -webkit-line-clamp:3; }
+  .prewrap { white-space:pre-wrap; word-break:break-word; }
+  .breakall { word-break:break-all; }
+  .center { text-align:center; }
+
+  .btn { display:inline-flex; min-height:44px; align-items:center; justify-content:center; gap:8px; border:1px solid var(--ink); background:var(--paper); padding:6px 12px; font-size:14px; font-weight:600; text-align:center; }
+  .btn.primary, .btn.pressed { background:var(--ink); color:var(--paper); }
+  .btn:disabled { border-color:var(--line); color:var(--muted); }
+  .btn.wide { width:100%; }
+  .field { min-height:44px; min-width:0; width:100%; border:1px solid var(--ink); background:var(--paper); padding:8px 12px; border-radius:0; }
+  textarea.field { resize:none; }
+  .card { border:1px solid var(--line); background:var(--paper); padding:12px; }
+  .card.panel { background:var(--panel); }
+  .row { display:flex; min-height:48px; width:100%; min-width:0; align-items:center; gap:12px; border:1px solid var(--line); background:var(--paper); padding:8px 12px; text-align:left; }
+  .row .grow { min-width:0; flex:1; }
+  .row strong { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .meta { display:block; font-size:14px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .badge-num { display:grid; place-items:center; width:32px; height:32px; flex:none; border:1px solid var(--line); background:var(--panel); font-family:'DM Mono', monospace; font-size:14px; }
+  .badge-init { display:grid; place-items:center; width:36px; height:36px; flex:none; border:1px solid var(--line); background:var(--panel); font-family:'DM Mono', monospace; font-size:14px; }
+
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; }
+  .tabs .btn { flex:1; min-width:0; padding-left:8px; padding-right:8px; }
+  .pager { margin-top:auto; display:flex; min-height:44px; flex:none; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--line); padding-top:4px; }
+  .pager .count { font-family:'DM Mono', monospace; font-size:14px; color:var(--muted); }
+  .paged { display:flex; min-height:0; flex:1; flex-direction:column; gap:10px; }
+  .paged .items { display:grid; align-content:start; gap:8px; }
+  .grid2 { grid-template-columns:repeat(2,1fr); }
+  .grid3 { grid-template-columns:repeat(3,1fr); }
+  .grid5 { grid-template-columns:repeat(5,1fr); }
+  .stack { display:grid; gap:8px; }
+  .flexrow { display:flex; gap:8px; align-items:center; }
+  .flexrow .field { flex:1; }
+  .form { display:grid; gap:10px; }
+  .form label, label.lab { display:grid; gap:4px; font-size:14px; font-weight:600; }
+  .form label .field, label.lab .field { font-weight:400; }
+  .linkish { min-height:44px; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:4px; text-align:left; padding:0; }
+
+  .art { position:relative; display:inline-grid; place-items:center; overflow:hidden; flex:none; }
+  .art img { width:100%; height:100%; object-fit:contain; filter:grayscale(1); }
+  .art .missing { display:grid; place-items:center; width:100%; height:100%; border:1px dashed var(--line); padding:0 4px; text-align:center; font-size:12px; color:var(--muted); }
+  .art a { display:grid; place-items:center; min-height:44px; width:100%; text-align:center; font-size:14px; text-decoration:underline; color:inherit; }
+
+  .hero { display:flex; min-height:159px; flex-direction:column; align-items:center; justify-content:center; border-bottom:1px solid var(--line); padding-bottom:12px; text-align:center; }
+  .hero .made { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); margin-bottom:12px; }
+  .dot { width:6px; height:6px; border-radius:50%; background:var(--ink); display:inline-block; }
+  .hero .tag { margin:12px 0 0; font-family:'Fraunces', Georgia, serif; font-style:italic; }
+  .shortcuts { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .shortcut { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:8px; min-height:81px; border:1px solid var(--line); background:var(--paper); padding:0 8px; text-align:left; }
+  .shortcut .ic { display:grid; place-items:center; width:32px; height:32px; border:1px solid var(--line); background:var(--panel); }
+  @media (min-width:480px) { .shortcut { gap:12px; padding:0 12px; } .shortcut .ic { width:40px; height:40px; } }
+  .shortcut strong { display:block; font-size:14px; line-height:1.25; }
+  @media (min-width:480px) { .shortcut strong { font-size:16px; } }
+  .shortcut .sub { display:block; margin-top:4px; font-size:14px; line-height:1.25; color:var(--muted); }
+  .apptile { display:flex; min-height:83px; min-width:0; flex-direction:column; align-items:center; justify-content:center; gap:8px; border:1px solid var(--line); background:var(--paper); padding:0 4px; text-align:center; font-size:14px; font-weight:600; line-height:1.25; }
+  .gametile { display:flex; min-height:122px; min-width:0; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1px solid var(--line); background:var(--paper); padding:6px; text-align:center; font-size:14px; line-height:1.25; font-weight:600; }
+  .gametile .art { height:70px; width:100%; background:var(--panel); }
+
+  .thread { min-height:0; flex:1; overflow-y:auto; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .msg { border-bottom:1px solid var(--line); }
+  .msg:last-child { border-bottom:0; }
+  .msg > button { min-height:44px; width:100%; padding:10px 8px; text-align:left; }
+  .msg .who { display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:14px; }
+  .msg .at { font-family:'DM Mono', monospace; color:var(--muted); }
+  .msg .replyto { display:block; font-size:14px; color:var(--muted); }
+  .msg .text { display:block; margin-top:4px; font-size:14px; word-break:break-word; }
+  .msg .react { display:block; margin-top:4px; font-size:14px; }
+  .msg .actions { display:flex; flex-wrap:wrap; gap:8px; padding:0 8px 8px; }
+  .receipt { display:flex; align-items:center; justify-content:flex-end; gap:4px; padding:4px 8px; font-size:14px; color:var(--muted); }
+
+  .meter { display:grid; gap:4px; }
+  .meter p { display:flex; justify-content:space-between; margin:0; font-size:14px; font-weight:600; }
+  .meter .track { height:12px; border:1px solid var(--line); background:var(--paper); padding:2px; }
+  .meter .fill { height:100%; background:var(--ink); }
+
+  .ttt { margin:0 auto; display:grid; width:min(100%,242px); grid-template-columns:repeat(3,1fr); border-left:1px solid var(--ink); border-top:1px solid var(--ink); }
+  .ttt button { aspect-ratio:1; border-bottom:1px solid var(--ink); border-right:1px solid var(--ink); background:var(--panel); font-family:'Fraunces', Georgia, serif; font-size:30px; font-weight:600; }
+  .chess { margin:0 auto; display:grid; width:min(100%,384px); grid-template-columns:repeat(8,1fr); border:1px solid var(--ink); }
+  .chess button { position:relative; display:grid; place-items:center; aspect-ratio:1; font-size:32px; line-height:1; color:#20201d; padding:0; }
+  @media (max-width:480px) { .chess button { font-size:24px; } }
+  .chess .light { background:#f8f6ed; } .chess .dark { background:#c9c6b8; }
+  .chess .sel { background:#b9b7aa; outline:2px solid #242422; outline-offset:-2px; }
+  .chess .coord { position:absolute; bottom:0; left:2px; font-size:12px; line-height:1; pointer-events:none; }
+
+  .pixels { margin:0 auto; display:grid; width:min(100%,244px); aspect-ratio:1; border:1px solid var(--ink); background:#fffdf5; }
+  .pixels button { padding:0; border-right:1px solid #d8d6ca; border-bottom:1px solid #d8d6ca; min-height:0; }
+  .pixels button.cur { outline:2px solid #757168; outline-offset:-2px; }
+  .pixprev { margin:0 auto; display:grid; width:100%; max-width:80px; aspect-ratio:1; border:1px solid var(--line); background:#fffdf5; }
+  .pixprev span { display:block; }
+  .swatch { width:20px; height:20px; border:1px solid var(--line); display:block; }
+
+  .wheel { margin:0 auto; display:grid; width:184px; height:184px; grid-template-columns:repeat(2,1fr); overflow:hidden; border-radius:50%; border:2px solid var(--ink); background:var(--panel); text-align:center; font-family:'DM Mono', monospace; }
+  .wheel span { display:grid; place-items:center; border:1px solid var(--line); }
+  .wheel span.inv { background:var(--ink); color:var(--paper); }
+
+  .leaf { min-height:208px; border:1px solid var(--ink); background:var(--panel); padding:20px; }
+  .leaf p { margin:12px 0 0; font-family:'Fraunces', Georgia, serif; font-size:20px; line-height:1.6; }
+  .bigbox { display:grid; place-content:center; min-height:224px; border:1px solid var(--ink); background:var(--panel); text-align:center; }
+  .bigbox strong { font-family:'Fraunces', Georgia, serif; font-size:60px; line-height:1; }
+  .petstage { display:grid; place-items:center; min-height:128px; border:1px solid var(--line); background:var(--panel); padding:8px 0; text-align:center; }
+  .mapsvg { width:100%; height:160px; border:1px solid var(--line); background:var(--panel); color:var(--ink); }
+  .checkrow { display:flex; align-items:flex-start; gap:8px; border-bottom:1px solid var(--line); padding:4px 0; }
+  .checkrow .num { display:grid; place-items:center; min-height:44px; min-width:32px; font-family:'DM Mono', monospace; font-size:14px; color:var(--muted); }
+  .checkrow .links { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
+  .weatherbox { display:flex; min-height:128px; align-items:center; justify-content:space-between; gap:8px; border:1px solid var(--line); background:var(--panel); padding:16px; }
+  .weatherbox .temp { font-family:'Fraunces', Georgia, serif; font-size:48px; font-weight:600; line-height:1.1; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ---------- data (sample content from the Figma design) ---------- */
+var ORIGIN = 'https://readium.ink/';
+function artFile(id) { return 'split/art-' + id + '.png'; }
+
+var SECTIONS = [
+  [['Log in','login'],['Sign up','signup'],['Forgot password','forgot']],
+  [['Home','home']], [['Rooms','rooms']], [['Chat room','chat']],
+  [['Direct messages','dms'],['DM thread','dm']],
+  [['Group chats','groups'],['Group thread','group']],
+  [['Mentions','mentions']],
+  [['Neighborhood','feed'],['New post','post'],['Post comments','comments']],
+  [['All apps','apps'],['Socials','socials']],
+  [['Games','games']],
+  [['Game template','game'],['Chess','chess']],
+  [['Leaderboard','leaderboard']], [['Store','store']],
+  [['Pets','pets'],['Pet room','petroom']],
+  [['Profile','profile']], [['Settings','settings']],
+  [['Docs','docs'],['Doc editor','doc']],
+  [['Notes','notes']],
+  [['Poems & stories','poems'],['Poem reader','poem'],['Publish','publish']],
+  [['Poxel studio','poxel'],['Poxel gallery','gallery']],
+  [['AI assistant','assistant']], [['Wikipedia','wiki']],
+  [['Weather','weather']], [['News','news']],
+  [['Maps','maps'],['Text directions','directions']],
+  [['Reddit','reddit']],
+  [['Pinterest','pinterest'],['Connect Pinterest','connect'],['Saved pins','pins']],
+  [['Mail','mail']],
+  [['Suggestions','suggestions'],['Post suggestion','suggest']],
+  [['Blogs','blogs'],['Flipbook reader','blog'],['Blog comments','blogcomments']],
+  [['Invite friends','invite']], [['Changelog','changelog']],
+  [['Readium+','plus'],['Shop claim','claim']],
+  [['Mod dashboard','mod']], [['Founder tools','founder']],
+  [['Monthly event','event'],['Event countdown','countdown']],
+  [['Daily rewards','rewards'],['Quests','quests'],['Spin wheel','spin']],
+  [['Pixel profile studio','pixel']]
+];
+var SCREENS = {};
+SECTIONS.forEach(function(g){ g.forEach(function(s){ SCREENS[s[1]] = s[0]; }); });
+SCREENS.checklist = 'Screen checklist'; SCREENS.art = 'Founder art';
+var DOCK_PAGES = ['home','apps','socials','profile','store','pets','petroom','leaderboard','settings','mod','event','countdown'];
+var PARENT = {chat:'rooms',dm:'dms',group:'groups',comments:'feed',post:'feed',game:'games',chess:'games',doc:'docs',poem:'poems',publish:'poems',gallery:'poxel',directions:'maps',connect:'pinterest',pins:'pinterest',suggest:'suggestions',blog:'blogs',blogcomments:'blog',claim:'plus',countdown:'event',petroom:'pets',quests:'rewards',spin:'rewards',art:'checklist',signup:'login',forgot:'login'};
+
+var GAMES = [
+  ['Chess','chess.png'],['Tic-tac-toe','tic-tac-toe.png'],['Connect four','connect-four.png'],
+  ['Pictionary','pictionary.png'],['Life sim','life-sim.png'],['Zaya’s game of life','zaya-s-game-of-life.png'],
+  ['Solitaire','solitaire.png'],['Critter catch','critter-catch.png'],['Alchemy','alchemy.png'],
+  ['Play your luck','play-your-luck.png'],['Snake','snake.png'],['Cookie clicker','cookie-clicker.png'],
+  ['Starfall','starfall.png'],['Oregon trail','oregon-trail.jpg'],['2048','2048.png'],
+  ['Outbreak','outbreak.png'],['Fishing','img.png'],['Would you rather?','would-you-rather.jpg']
+];
+var GAME_EXTRAS = {'Cookie clicker':'cookie.png','Oregon trail':'covered-wagons-crossing-the-plains.jpg','Fishing':artFile('28998e7482'),'Outbreak':'outbreak-logo.png','Critter catch':artFile('67eaee5057')};
+var TILES = { rooms:artFile('c7d84a863c'), dms:artFile('7b85299402'), games:artFile('e6da782937'), settings:artFile('3d976f2664'),
+  leaderboard:artFile('5c6fefd902'), rewards:artFile('4862859d39'), store:artFile('f0b83452d2'),
+  quests:artFile('78140684f4'), pets:artFile('18c4bb1fb0'), event:artFile('e8e9f04064'), dm:artFile('8d7abf6f4b') };
+var APPS = {
+  Socials:['rooms','dms','groups','mentions','feed','blogs','invite'],
+  Games:['games','chess','rewards','quests','spin'],
+  Lifestyle:['pets','poems','weather','news','pinterest','reddit','maps'],
+  Tools:['docs','notes','poxel','assistant','wiki','mail','pixel'],
+  Readium:['profile','store','leaderboard','settings','suggestions','changelog','plus','event','countdown','mod','founder','checklist','art']
+};
+var ROOMS = [
+  ['The reading nook','Currently reading, cozy chatter, and book recs.','18'],
+  ['General','Say hello to everyone.','26'],
+  ['Kindle corner','Devices, tips, and e-ink setups.','9'],
+  ['Late night letters','Quiet company after hours.','5'],
+  ['Writers’ desk','Drafts, prompts, and feedback.','7'],
+  ['Game table','Find someone to play with.','11'],
+  ['The garden','Pets, plants, and little victories.','4']
+];
+var PET_ART = [
+  ['Cat','18c4bb1fb0','3a021358a6','37b092d4f3'],
+  ['Dog','a1552d6fab','571dc769c4','7ccf0e1e57'],
+  ['Frog','c2be117e82','de54a34348','af7cf2ec0d'],
+  ['Penguin','95cf28ad83','9b813acb12','bd8c05d2d8'],
+  ['Dragon','18bce0586b','a52da280a5','c07ad0ab63']
+];
+var BADGES = [
+  ['Founder','split/art-0a13b12a64.svg'],['Mod',artFile('eba20eee3f')],['Loyalty',artFile('7a747e0f1a')],['Official moderator',artFile('7a31e7a219')],
+  ['Event champion',artFile('6106217cbb')],['Runner-up',artFile('1a931200cf')],['Third place',artFile('5733368b9b')],['Winning team',artFile('88795131b1')]
+];
+var EVENT_ART = [
+  ['Pumpkins','f36c5f7825'],['Black cats','f1a70248e6'],['Ghosts','a12fd0ff54'],['Bats','e38824e599'],
+  ['Acorns','ec7c908f94'],['Leaves','2f5076cd66'],['Pilgrims','a3e48db8ae'],['Turkeys','f7cea016e0'],
+  ['Corn','9ee051aab8'],['Mashed potatoes','ddf391a03e'],['Stuffing','5763d77a9d'],['Cranberry sauce','c7b845c069'],
+  ['Pumpkin pie','cdfb746d1a'],['Cutter','fc553abace'],['Mixer','9de389e45e'],['Blender','2e2badc17a'],['Cooker','a982412bc0']
+];
+var LOGO_ART = [
+  ['Home logo','logo.png'],['Animated home logo','logo.gif'],['January logo','jan-logo.gif'],['January tab icon','jan-favicon.png'],
+  ['Post-January logo','logo-2027.png'],['Post-January tab icon','favicon-2027.png'],['Christmas logo','christmas-logo.gif'],['Current tab icon','favicon.png']
+];
+var OMITTED_ART = ('d881b7fa76 83b531b053 8e544567f0 907a94ac1d a293aa335a 67f45e044b 7e19b1a72b 4a32750fe0 0c277657a4 b25eee3e41 ee3c0e20a6 298d4df239 771a135526 e78e35bed4 8cbe08416e 0ac90a5cb9 e878ad3e84 0341dcbe3f 60ba7c6eb4 4b6ef48a3c 7df0abbe6a 88ada2fb42 1468adfe45 bec898a75b a5615cdd5e 5f52e9c508 8ae45e40e1 3ed844de18 e05fc24252 39a7d733bf 5cc43651a6 4397cc4008 a400b6f9bc 121fe41ff1 4f3d50c5d6 bdb5d64480 76cfec8442 b4345865d9 1f0833639a 11d939c4ae')
+  .split(' ').map(function(id){ return [artFile(id),'Reaction art; text-only reactions requested.']; });
+
+var M = {
+  theme:'Light', large:false, pc:false, clock:true, pins:[], user:'paperfern', xp:2480,
+  room:'The reading nook', person:'mossbyte', group:'Paperback club', game:'Tic-tac-toe',
+  starred:['The reading nook','Kindle corner'], messages:{},
+  reports:['R-104 · Unkind reply in General','R-103 · Repeated posts in The reading nook'],
+  selectedPost:0, wikiSaved:[], suggestionVotes:[], mentionsRead:false, claims:[],
+  post:[
+    {title:'What are you reading this week?',body:'I just started Piranesi, and I already want to live in a library with a tide table. What’s on your nightstand?',by:'mossbyte'},
+    {title:'A tiny shelf for short books',body:'Can we make a list of novels we loved under 200 pages? I’ll start with A Psalm for the Wild-Built.',by:'inkling'},
+    {title:'Kindle case swap',body:'Anyone have tips for keeping a fabric case fresh?',by:'willowtype'}
+  ],
+  comments:{}, selectedDoc:0,
+  docs:[{title:'Paperback club agenda',body:'Sunday · 7 pm\n\n1. Pick our next short novel.\n2. Share a favorite passage.\n3. Bring a question for the group.',by:'paperfern'},
+        {title:'A guide to the reading nook',body:'Welcome! Spoiler tags are appreciated. Please keep the room cozy.',by:'chickn'}],
+  notes:'Books to find\n• The Summer Book\n• A Psalm for the Wild-Built\n\nAsk willowtype about the postcard exchange.',
+  selectedPoem:0,
+  poems:[{title:'Between the pages',body:'The house goes quiet at half past nine.\nA moth folds itself in the porch light.\nI turn a page just to hear\nsomething small move in the room.',by:'inkling'},
+         {title:'The lending library',body:'The rain arrived first. Mara was early enough to hear it ticking on the roof. By dusk, the box held a book she hadn’t seen in years.',by:'mossbyte'}],
+  suggestions:[{title:'Add a spoiler tag in chat',body:'Hide the next sentence behind a tap.',by:'inkling',status:'Open',votes:28},
+               {title:'Add a clock toggle',body:'Some readers prefer a clean header.',by:'paperfern',status:'Completed',votes:19},
+               {title:'Animated chat backgrounds',body:'Would add texture to the chat.',by:'mossbyte',status:'Rejected',votes:4}],
+  hunger:38, happiness:72, pet:0, mood:0, reward:false, spins:0, team:'', solves:[],
+  drawing:{}, avatar:{}, gallery:[], boosts:0
+};
+var L = {};            /* per-screen local state, reset on navigation */
+var notice = '';
+var failedArt = ['logo.gif'];
+var currentId = 'home';
+
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function xpFmt(){ return M.xp.toLocaleString('en-US'); }
+function timeNow(){ return new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
+function store(k,v){ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v); }catch(e){ return null; } }
+function copyText(text, okMsg){
+  function done(ok){ notice = ok ? okMsg : 'Copy it from the card instead.'; render(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});
+  else done(false);
+}
+function download(title, text){
+  var url = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  var a = document.createElement('a'); a.href = url;
+  a.download = (title.replace(/[^\w -]/g,'') || 'Readium') + '.txt'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+}
+
+var ICONS = {
+  home:'M3 11 12 3l9 8v9H3z M9 20v-6h6v6',
+  apps:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  rooms:'M21 4H3v13h4v4l5-4h9z M7 9h10 M7 12h7',
+  dms:'M3 5h18v14H3z M3 6l9 7 9-7',
+  games:'M7 7h10c2 0 3 2 4 5l1 4c0 2-2 3-4 1l-3-3H9l-3 3c-2 2-4 1-4-1l1-4c1-3 2-5 4-5z M7 9v5 M4.5 11.5h5 M16 10h.1 M19 12h.1',
+  socials:'M7 14h10 M5 18h14 M9 10h6 M12 2l9 5v14H3V7z',
+  profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a8 5 0 0 1 16 0v2z',
+  settings:'M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M10 15v6',
+  book:'M12 6C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2z M12 6v15',
+  arrow:'M4 12h15m-6-6 6 6-6 6',
+  back:'M20 12H5m6-6-6 6 6 6',
+  check:'m4 12 5 5L20 6',
+  list:'M8 5h13 M8 12h13 M8 19h13 M3 5h1 M3 12h1 M3 19h1',
+  sun:'M16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',
+  moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',
+  pet:'M4 6l4 3h8l4-3v9a8 6 0 0 1-16 0z M8 13h.1 M16 13h.1 M11 16h2',
+  gift:'M3 8h18v4H3z M5 12v9h14v-9 M12 8v13 M12 8C6 8 5 3 8 3c2 0 4 5 4 5z M12 8c6 0 7-5 4-5-2 0-4 5-4 5z',
+  spark:'M12 2v20 M2 12h20 M5 5l14 14 M5 19 19 5'
+};
+function icon(name, size){
+  size = size || 20;
+  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="'+(ICONS[name]||ICONS.book)+'"/></svg>';
+}
+function art(file, label, style){
+  style = style || '';
+  if (failedArt.indexOf(file) >= 0)
+    return '<span class="art" style="'+style+'"><span class="missing" title="'+esc(file)+'">Art unavailable</span></span>';
+  if (/\.gif$/.test(file))
+    return '<span class="art" style="'+style+'"><a href="'+ORIGIN+esc(file)+'" target="_blank" rel="noreferrer">Open '+esc(label.toLowerCase())+'</a></span>';
+  return '<span class="art" style="'+style+'"><img src="'+ORIGIN+esc(file)+'" alt="'+esc(label)+'" data-art="'+esc(file)+'"></span>';
+}
+function btn(label, act, arg, opts){
+  opts = opts || {};
+  return '<button type="button" class="btn'+(opts.primary?' primary':'')+(opts.pressed?' pressed':'')+(opts.wide?' wide':'')+'"'
+    + (opts.pressed!==undefined ? ' aria-pressed="'+!!opts.pressed+'"' : '')
+    + (opts.disabled ? ' disabled' : '')
+    + (opts.label ? ' aria-label="'+esc(opts.label)+'"' : '')
+    + (opts.style ? ' style="'+opts.style+'"' : '')
+    + ' data-act="'+act+'" data-arg="'+esc(arg==null?'':arg)+'">'+label+'</button>';
+}
+function goBtn(id, label, primary){
+  return btn((label||esc(SCREENS[id])) + ' ' + icon('arrow',16), 'go', id, {primary:primary});
+}
+function heading(kicker, title, desc, action){
+  return '<div class="heading"><div style="min-width:0"><p class="kicker">'+esc(kicker)+'</p>'
+    + '<h1 class="title">'+esc(title)+'</h1>'
+    + (desc ? '<p class="desc">'+esc(desc)+'</p>' : '') + '</div>'
+    + (action ? '<div style="flex:none">'+action+'</div>' : '') + '</div>';
+}
+function rowHtml(title, meta, opts){
+  opts = opts || {};
+  var inner = (opts.icon||'') + '<span class="grow"><strong>'+esc(title)+'</strong>'
+    + (meta ? '<span class="meta">'+esc(meta)+'</span>' : '') + '</span>'
+    + (opts.trailing || (opts.act ? icon('arrow',16) : ''));
+  if (opts.act) return '<button type="button" class="row" data-act="'+opts.act+'" data-arg="'+esc(opts.arg==null?'':opts.arg)+'">'+inner+'</button>';
+  return '<div class="row">'+inner+'</div>';
+}
+function tabs(items, value, act){
+  return '<div class="tabs" aria-label="Filter">' + items.map(function(it){
+    return btn(esc(it), act, it, {pressed: it===value});
+  }).join('') + '</div>';
+}
+function searchBox(label, bind, value){
+  return '<input class="field" type="search" aria-label="'+esc(label)+'" placeholder="'+esc(label)+'" value="'+esc(value||'')+'" data-bind="'+bind+'">';
+}
+function pager(key, page, total){
+  return '<nav class="pager" aria-label="Page navigation">'
+    + btn('‹ Prev','page',key+':-1',{disabled:page===0})
+    + '<span class="count" aria-live="polite">Page '+(page+1)+' / '+total+'</span>'
+    + btn('Next ›','page',key+':1',{disabled:page>=total-1}) + '</nav>';
+}
+function fixedPager(){ return pager('fixed',0,1); }
+function paged(key, items, size, gridClass, empty){
+  size = size || 4;
+  var total = Math.max(1, Math.ceil(items.length/size));
+  var page = Math.min(L.pages && L.pages[key] || 0, total-1);
+  var slice = items.slice(page*size,(page+1)*size);
+  return '<div class="paged">'
+    + (items.length ? '<div class="items '+(gridClass||'')+'">'+slice.join('')+'</div>'
+                    : '<div class="card muted">'+esc(empty||'Nothing on this page yet.')+'</div>')
+    + pager(key,page,total) + '</div>';
+}
+function entryForm(formName, fields, label){
+  return '<form class="form" data-form="'+formName+'">' + fields.map(function(f){
+    var input = f.type==='textarea'
+      ? '<textarea name="'+f.key+'" rows="3" class="field"'+(f.optional?'':' required')+'>'+esc(f.initial||'')+'</textarea>'
+      : '<input name="'+f.key+'" type="'+(f.type||'text')+'" class="field" value="'+esc(f.initial||'')+'"'+(f.optional?'':' required')+'>';
+    return '<label>'+esc(f.label)+input+'</label>';
+  }).join('') + '<button type="submit" class="btn primary">'+esc(label)+'</button></form>';
+}
+function meter(label, value){
+  return '<div class="meter"><p><span>'+esc(label)+'</span><span>'+value+'%</span></p>'
+    + '<div class="track" role="progressbar" aria-label="'+esc(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+value+'">'
+    + '<div class="fill" style="width:'+value+'%"></div></div></div>';
+}
+
+/* ---------- home / apps / auth / checklist ---------- */
+function screenHome(){
+  var page = L.homePage || 0;
+  var first = [['rooms','Chat rooms','Find your people'],['dms','Direct messages','Catch up with friends'],['games','Games','Play between pages'],['apps','All apps','Explore the library']];
+  var second = [['pets','Pets','Visit your companion'],['store','Store','Spend your XP'],['leaderboard','Leaderboard','See who’s reading'],['event','Monthly event','Solve with your team']];
+  var pinned = M.pins.slice(0,4).map(function(id){ return [id,SCREENS[id],'Pinned app']; });
+  var items = page===0 ? first : page===1 ? second : pinned;
+  var total = pinned.length ? 3 : 2;
+  var date = new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  return '<div class="hero"><div class="made"><span class="dot"></span><span>Made for the quiet web</span></div>'
+    + art('logo.png','Readium!','height:67px;width:min(72%,268px)')
+    + '<h1 class="sr">Readium home</h1><p class="tag">welcome to readium! -chickn (the founder)</p></div>'
+    + '<div class="flexrow" style="justify-content:space-between;min-height:36px;margin-top:4px"><h2 class="serif">Your shortcuts</h2>'
+    + '<span class="mono small muted">'+esc(date)+'</span></div>'
+    + '<div class="shortcuts">' + items.map(function(it){
+        var ic = TILES[it[0]] ? art(TILES[it[0]],'','width:24px;height:24px') : icon(it[0],19);
+        return '<button type="button" class="shortcut" data-act="go" data-arg="'+it[0]+'"><span class="ic">'+ic+'</span>'
+          + '<span style="min-width:0"><strong>'+esc(it[1])+'</strong><span class="sub">'+esc(it[2])+'</span></span></button>';
+      }).join('') + '</div>'
+    + '<div style="margin-top:8px"><div class="flexrow" style="justify-content:space-between;margin-bottom:8px"><h2 class="serif">Around Readium</h2>'
+    + '<span class="small muted"><span class="dot"></span> 42 online</span></div>'
+    + '<button type="button" data-act="go" data-arg="feed" style="display:flex;min-height:64px;width:100%;align-items:center;gap:12px;border:1px solid var(--line);background:var(--panel);padding:0 12px;text-align:left">'
+    + '<span style="display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid var(--line);background:var(--paper)">'+icon('socials',18)+'</span>'
+    + '<span style="min-width:0;flex:1"><strong class="small" style="display:block">In the neighborhood</strong>'
+    + '<span class="small muted truncate" style="display:block">'+esc(M.post[0].title)+'</span></span>'+icon('arrow',17)+'</button></div>'
+    + '<nav class="pager" aria-label="Page navigation">'
+    + btn('‹ Prev','homePage',-1,{disabled:page===0})
+    + '<span class="count">Page '+(page+1)+' / '+total+'</span>'
+    + btn('Next ›','homePage',1,{disabled:page>=total-1}) + '</nav>';
+}
+function screenApps(){
+  var group = L.appGroup || 'Socials', q = L.appQ || '';
+  var ids;
+  if (q) {
+    ids = [];
+    Object.keys(APPS).forEach(function(k){ APPS[k].forEach(function(id){ if (ids.indexOf(id)<0) ids.push(id); }); });
+  } else ids = APPS[group].slice();
+  ids = ids.filter(function(id){ return SCREENS[id].toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+  return heading('Library','All apps','Small tools and good company for your Kindle.')
+    + searchBox('Search apps','appQ',q)
+    + tabs(Object.keys(APPS), q ? '' : group, 'appGroup')
+    + paged('apps', ids.map(function(id){
+        var ic = TILES[id] ? art(TILES[id],'','width:28px;height:28px') : icon(id,23);
+        return '<button type="button" class="apptile" data-act="go" data-arg="'+id+'">'+ic+'<span>'+esc(SCREENS[id])+'</span></button>';
+      }), 9, 'grid3');
+}
+function screenAuth(id){
+  var fields = [];
+  if (id==='signup') fields.push({key:'user',label:'Username'});
+  fields.push({key:'email',label:'Email',type:'email'});
+  if (id!=='forgot') fields.push({key:'password',label:'Password',type:'password'});
+  var links = '';
+  if (id!=='login') links += goBtn('login');
+  if (id!=='signup') links += goBtn('signup');
+  if (id!=='forgot') links += goBtn('forgot');
+  links += goBtn('home','Use demo');
+  return art('logo.png','Readium!','margin:16px auto;height:64px;width:65%')
+    + heading('Account · Prototype', SCREENS[id],
+        id==='forgot' ? 'Preview requesting a reset link. No email will be sent.'
+                      : 'Use sample details only. This prototype does not create or verify accounts.')
+    + entryForm('auth:'+id, fields, id==='forgot' ? 'Preview reset' : SCREENS[id])
+    + '<div class="items grid2" style="display:grid;gap:8px">'+links+'</div>'
+    + fixedPager();
+}
+function screenChecklist(){
+  var view = L.checkView || 'Screens';
+  var head = heading('Prototype handoff','Screen checklist', SECTIONS.length + ' of 38 requested groups mapped. No screens omitted.')
+    + tabs(['Screens','Art audit'], view, 'checkView');
+  if (view === 'Screens') {
+    return head + paged('check', SECTIONS.map(function(group,i){
+      return '<div class="checkrow"><span class="num">'+('0'+(i+1)).slice(-2)+'</span><div class="links">'
+        + group.map(function(s){ return btn(esc(s[0]),'go',s[1]); }).join('') + '</div></div>';
+    }), 4);
+  }
+  var extras = [[artFile('431336351e'),'Live site background; omitted for the flat e-ink layout.'],
+                [artFile('9c9d14343b'),'Live site background; omitted for the flat e-ink layout.']];
+  var items = failedArt.map(function(f){ return [f,'Could not load; layout slot reserved.']; })
+    .concat(OMITTED_ART).concat(extras);
+  return head + goBtn('art','View founder art & seasonal logos')
+    + paged('audit', items.map(function(it){
+        return '<div class="card" style="padding-top:8px;padding-bottom:8px"><p class="mono small breakall" style="margin:0;font-weight:600">'+esc(it[0])+'</p>'
+          + '<p class="small muted" style="margin:0">'+esc(it[1])+'</p></div>';
+      }), 5);
+}
+function screenArt(){
+  return heading('Prototype handoff','Founder art','Live seasonal artwork. Animated files open separately to keep these pages still.')
+    + paged('art', LOGO_ART.map(function(it){
+        return '<div class="card flexrow" style="justify-content:space-between"><span class="small" style="font-weight:600">'+esc(it[0])+'</span>'
+          + art(it[1], it[0], 'height:68px;width:55%') + '</div>';
+      }), 3)
+    + goBtn('checklist','Back to checklist');
+}
+
+/* ---------- social ---------- */
+var DEMO_CHAT = [
+  {person:'chickn',text:'Welcome, everyone. Tonight’s question: what book feels like home?',at:'7:32 pm'},
+  {person:'mossbyte',text:'The Summer Book. It reminds me of quiet mornings at my grandmother’s.',at:'7:34 pm'},
+  {person:'inkling',text:'For me, anything by Ursula K. Le Guin. I always come back to Earthsea.',at:'7:36 pm'},
+  {person:'willowtype',text:'@paperfern you were looking for a short read, right? Try The Summer Book!',at:'7:41 pm'}
+];
+var DM_NAMES = [['mossbyte','Do you still have that reading list?'],['willowtype','I loved your note about Earthsea.'],['inkling','The new issue is up!'],['chickn','Welcome to the nook.'],['juniper','Thanks for the tip!']];
+var GROUP_NAMES = [['Paperback club','6 members · Next discussion Sunday'],['Late night readers','8 members · Quiet reading at 9 pm'],['Kindle tinkerers','12 members · Tips and troubleshooting']];
+var BLOGS = [
+  {title:'Field notes from a quiet web',by:'chickn',pages:[
+    'The best part of a slow website is the time you have to look around. There’s no feed tugging you forward, only a page to read and a room to step into.',
+    'On a Kindle, even the delay before a page turns feels useful. I have time to decide whether I want to read one more. Most nights I do.',
+    'If you’ve been here a while, thank you. If you’re new, make yourself at home. The reading nook is usually where you’ll find us.']},
+  {title:'My tiny traveling library',by:'willowtype',pages:[
+    'I used to pack three hardbacks whenever I left home. Now I bring a single reader and a notebook.',
+    'What I miss about paper is finding an old train ticket in a novel. What I love about e-ink is finishing the novel on the train.']},
+  {title:'Notes on keeping a reading log',by:'inkling',pages:[
+    'I write down the title, one sentence, and how it felt to close the book. That’s usually enough.',
+    'The trick is to leave space for books you didn’t finish. They belong in the record too.']}
+];
+
+function discussion(title, body, by, thread, starter){
+  var comments = M.comments[thread] || starter;
+  return heading('Discussion · Comments', title, 'Posted by @'+by)
+    + '<p class="card clamp3 small" style="margin:0">'+esc(body)+'</p>'
+    + '<form class="flexrow" data-form="comment:'+esc(thread)+'">'
+    + '<input class="field" aria-label="Write a comment" placeholder="Write a comment" value="'+esc(L.draft||'')+'" data-bind="draft">'
+    + '<button type="submit" class="btn primary"'+((L.draft||'').trim()?'':' disabled')+'>Send</button></form>'
+    + paged('comments', comments.map(function(t){ return '<p class="card clamp2 small" style="margin:0">'+esc(t)+'</p>'; }), 4);
+}
+function threadScreen(kind){
+  var isRoom = kind==='chat', isDM = kind==='dm';
+  var name = isRoom ? M.room : isDM ? M.person : M.group;
+  var key = kind+':'+name;
+  var base;
+  if (isRoom) base = name===ROOMS[0][0] ? DEMO_CHAT : [{person:'chickn',text:'Welcome to '+name+'. Make yourself at home.',at:'7:32 pm'}];
+  else if (isDM) {
+    var found = DM_NAMES.filter(function(d){ return d[0]===name; })[0];
+    base = [{person:name,text:found?found[1]:'Hello!',at:'7:21 pm'},{person:M.user,text:'Yes! I’ll send it over after dinner.',at:'7:24 pm'}];
+  } else base = [{person:'willowtype',text:'Welcome to '+name+'. What should we read next?',at:'7:11 pm'},
+                 {person:'inkling',text:'Something short, maybe a novella?',at:'7:12 pm'}];
+  var list = M.messages[key] || base;
+  var panel = L.panel || '', active = L.activeMsg==null ? -1 : L.activeMsg;
+  var reacts = L.reacts || [], voted = L.voted || '';
+  var roomOnline = (ROOMS.filter(function(r){ return r[0]===name; })[0] || [])[2] || 18;
+  var html = heading(isRoom?'Live room · Chat':isDM?'Inbox · Private thread':'Groups · Thread',
+      isDM ? '@'+name : name,
+      isRoom ? roomOnline+' online now · Tap a message for actions'
+             : isDM ? 'Message receipts appear beneath your last reply.' : 'Group conversation · Kindle-friendly chat');
+  if (isRoom) {
+    html += '<div class="items grid3" style="display:grid;gap:8px">'
+      + ['Pinned','Polls','Online now'].map(function(x){ return btn(esc(x),'panel',x,{pressed:panel===x}); }).join('') + '</div>';
+  }
+  if (panel) {
+    html += '<div class="card small"><strong>'+esc(panel)+'</strong>';
+    if (panel==='Pinned') html += '<p style="margin:4px 0 0">chickn: Please keep book spoilers out of open chat. Friday reading club starts at 7 pm.</p>';
+    else if (panel==='Online now') html += '<p style="margin:4px 0 0">chickn, mossbyte, inkling, willowtype, '+esc(M.user)+'</p>';
+    else html += '<p style="margin:4px 0 0">What should we read next?</p><div class="flexrow" style="margin-top:4px">'
+      + ['Piranesi','Earthsea'].map(function(v,i){
+          return btn(esc(v)+' · '+((i===0?9:6)+(voted===v?1:0)),'vote',v,{pressed:voted===v});
+        }).join('') + '</div>';
+    html += '</div>';
+  }
+  html += '<div class="thread" id="thread-log" role="log" aria-label="Conversation">';
+  html += list.map(function(m,i){
+    var h = '<div class="msg"><button type="button" aria-expanded="'+(active===i)+'" data-act="msgTap" data-arg="'+i+'">'
+      + '<span class="who"><strong>@'+esc(m.person)+'</strong><span class="at">'+esc(m.at)+'</span></span>'
+      + (m.reply ? '<span class="replyto">↳ Reply to @'+esc(m.reply)+'</span>' : '')
+      + '<span class="text">'+esc(m.text)+'</span>'
+      + (reacts.indexOf(i)>=0 ? '<span class="react">♡ 1</span>' : '')
+      + '</button>';
+    if (active===i) {
+      h += '<div class="actions">'
+        + btn('Reply','msgReply',m.person)
+        + btn('React ♡','msgReact',i,{pressed:reacts.indexOf(i)>=0})
+        + btn('Report','msgReport',i) + '</div>';
+    }
+    return h + '</div>';
+  }).join('');
+  if (isDM) html += '<p class="receipt">'+art(artFile('8d7abf6f4b'),'','width:16px;height:16px')
+    + ' '+(M.messages[key] ? 'Delivered just now' : 'Seen at 7:25 pm')+'</p>';
+  html += '</div>';
+  if (L.reply) html += btn('Replying to @'+esc(L.reply)+' · Cancel','msgReply','');
+  html += '<form class="flexrow" data-form="send:'+esc(key)+'">'
+    + '<input id="chat-draft" class="field" aria-label="Message" placeholder="Write a message" value="'+esc(L.chatDraft||'')+'" data-bind="chatDraft">'
+    + '<button type="submit" class="btn primary"'+((L.chatDraft||'').trim()?'':' disabled')+'>Send</button></form>';
+  return html;
+}
+function screenSocial(id){
+  var q = L.q || '';
+  if (id==='rooms') {
+    var filter = L.roomFilter || 'All rooms';
+    var items = ROOMS.filter(function(r){
+      return (r[0]+' '+r[1]).toLowerCase().indexOf(q.toLowerCase())>=0
+        && (filter!=='Starred' || M.starred.indexOf(r[0])>=0);
+    });
+    return heading('Socials · Room picker','Chat rooms','Find a place to settle in. Star rooms to keep them close.')
+      + searchBox('Search rooms','q',q)
+      + tabs(['All rooms','Starred'], filter, 'roomFilter')
+      + paged('rooms', items.map(function(r){
+          var starred = M.starred.indexOf(r[0])>=0;
+          return '<div class="flexrow" style="gap:6px;align-items:stretch"><div style="min-width:0;flex:1">'
+            + rowHtml(r[0], r[1], {act:'openRoom', arg:r[0],
+                trailing:'<span class="small muted" style="flex:none">'+r[2]+' online</span>'})
+            + '</div>' + btn(starred?'★':'☆','starRoom',r[0],
+                {pressed:starred, label:(starred?'Unstar ':'Star ')+r[0]}) + '</div>';
+        }), 5);
+  }
+  if (id==='chat' || id==='dm' || id==='group') return threadScreen(id);
+  if (id==='dms' || id==='groups') {
+    var dm = id==='dms';
+    var list = (dm?DM_NAMES:GROUP_NAMES).filter(function(n){
+      return (n[0]+' '+n[1]).toLowerCase().indexOf(q.toLowerCase())>=0;
+    });
+    return heading('Socials · Inbox', SCREENS[id], dm?'Private conversations on Readium.':'Small rooms for the people you know.')
+      + searchBox(dm?'Search messages':'Search groups','q',q)
+      + paged('inbox', list.map(function(n){
+          return rowHtml(n[0], n[1], {act: dm?'openDM':'openGroup', arg:n[0],
+            icon:'<span class="badge-init">'+esc(n[0].slice(0,2))+'</span>'});
+        }), 4);
+  }
+  if (id==='mentions') {
+    var mentions = [['willowtype in The reading nook','@'+M.user+' you were looking for a short read, right?','The reading nook'],
+                    ['inkling in General','@'+M.user+' the weekend poll is up!','General']];
+    return heading('Socials · Inbox','@mention inbox',
+        M.mentionsRead ? 'You’re all caught up.' : 'Two mentions are waiting for you.',
+        btn('Mark read','mentionsRead',''))
+      + paged('mentions', mentions.map(function(m){
+          return rowHtml(m[0], m[1], {act:'openRoom', arg:m[2]});
+        }), 4);
+  }
+  if (id==='socials') {
+    return heading('Community','Socials','Quiet conversations and good company.')
+      + paged('socials', ['rooms','dms','groups','mentions','feed','blogs','invite'].map(function(to){
+          return rowHtml(SCREENS[to], '', {act:'go', arg:to,
+            icon: TILES[to] ? art(TILES[to],'','width:24px;height:24px') : ''});
+        }), 6);
+  }
+  if (id==='feed') {
+    return heading('Socials · Community board','Neighborhood','A slow feed for small updates.', goBtn('post','New post'))
+      + paged('feed', M.post.map(function(item,i){
+          var count = (M.comments['post'+i] || (i===0?['1','2']:[])).length;
+          return '<article class="card"><p class="small muted" style="margin:0">@'+esc(item.by)+' · '+(i===0?'Latest':'Earlier')+'</p>'
+            + '<h2 class="card-title truncate" style="margin-top:2px">'+esc(item.title)+'</h2>'
+            + '<p class="clamp2 small" style="margin:4px 0 0">'+esc(item.body)+'</p>'
+            + '<button type="button" class="linkish" data-act="openPost" data-arg="'+i+'">Comments ('+count+') →</button></article>';
+        }), 3);
+  }
+  if (id==='post') {
+    return heading('Neighborhood','New post','Share a thought, a question, or a recommendation.')
+      + entryForm('newPost',[{key:'title',label:'Title'},{key:'body',label:'Post',type:'textarea'}],'Publish post')
+      + fixedPager();
+  }
+  if (id==='comments') {
+    var entry = M.post[M.selectedPost] || M.post[0];
+    return discussion(entry.title, entry.body, entry.by, 'post'+M.selectedPost,
+      M.selectedPost===0 ? ['inkling: Piranesi is a perfect rainy-day read.','willowtype: I’m halfway through The Summer Book.'] : []);
+  }
+  if (id==='blogs') {
+    return heading('Socials · Journals','Blogs','Little publications from people on Readium.')
+      + paged('blogs', BLOGS.map(function(b,i){
+          return rowHtml(b.title, 'By '+b.by+' · '+b.pages.length+' pages', {act:'openBlog', arg:i});
+        }), 4);
+  }
+  var index = Number(store('readium.demo.blog') || L.blog || 0);
+  var issue = BLOGS[index] || BLOGS[0];
+  if (id==='blogcomments') {
+    return discussion(issue.title, 'Discussion for this issue.', issue.by, 'blog'+index,
+      ['paperfern: This was a good reminder to slow down.']);
+  }
+  return heading('Blogs · Flipbook', issue.title, 'Written by '+issue.by)
+    + goBtn('blogcomments','Open comments')
+    + paged('blog', issue.pages.map(function(p,i){
+        return '<article class="leaf"><span class="mono small muted">Leaf '+(i+1)+'</span><p>'+esc(p)+'</p></article>';
+      }), 1);
+}
+
+/* ---------- community ---------- */
+var RANKS = [['mossbyte',12460],['willowtype',11325],['inkling',9740],['juniper',8255],['chickn',7360],['slowturn',2010]];
+function pixelPreview(drawing){
+  var n = Number(drawing.size) || 8, cells = '';
+  for (var i=0;i<n*n;i++) cells += '<span style="background:'+(drawing[i]||'transparent')+'"></span>';
+  return '<span class="pixprev" style="grid-template-columns:repeat('+n+',1fr)" aria-hidden="true">'+cells+'</span>';
+}
+function screenCommunity(id){
+  var tab = L.tab || '';
+  if (id==='leaderboard') {
+    var period = tab || 'Today';
+    var factor = {Today:.07,Week:.27,Month:.63,'All-time':1}[period] || 1;
+    var items = RANKS.concat([[M.user,M.xp]]).sort(function(a,b){ return b[1]-a[1]; });
+    return heading('Readium · Rankings','Leaderboard','Your balance: '+xpFmt()+' XP')
+      + tabs(['Today','Week','Month','All-time'], period, 'tab')
+      + paged('ranks', items.map(function(it,i){
+          return rowHtml('@'+it[0]+(it[0]===M.user?' (you)':''), '', {
+            icon:'<span class="badge-num">'+(i+1)+'</span>',
+            trailing:'<span class="mono small">'+Math.round(it[1]*factor).toLocaleString('en-US')+' XP</span>'});
+        }), 5);
+  }
+  if (id==='store') {
+    var cat = tab || 'Themes';
+    var html = heading('Readium · Spend XP','Store', xpFmt()+' XP available · Demo purchases only')
+      + tabs(['Themes','Boosts','Mystery boxes'], cat, 'tab');
+    if (cat==='Themes') {
+      html += '<div class="stack">' + ['Light','Dark','Pastel'].map(function(t,i){
+        return rowHtml(t+' theme', i===2?'Blush paper and berry ink':'Classic e-ink contrast', {
+          trailing: btn(M.theme===t?'Active':'Use theme','theme',t,{pressed:M.theme===t})});
+      }).join('') + '</div>';
+    } else {
+      var boost = cat==='Boosts';
+      html += '<div class="card">' + art(boost?artFile('78140684f4'):TILES.store,'','width:48px;height:48px')
+        + '<h2 class="card-title">'+(boost?'2× XP boost':'Mystery box')+'</h2>'
+        + '<p class="small" style="margin:8px 0">'+(boost
+            ? 'Double your next quest reward. '+M.boosts+' in inventory.'
+            : 'Open a little surprise. Each sample box contains a bonus 50 XP.')+'</p>'
+        + btn(boost?'Buy for 300 XP':'Open for 250 XP','buy',cat,{primary:true}) + '</div>';
+    }
+    return html + goBtn('plus','Readium+ shop') + fixedPager();
+  }
+  if (id==='pets' || id==='petroom') {
+    var pet = PET_ART[M.pet];
+    var html2 = heading('Readium · Companion', id==='pets'?'Pets':'Pet room',
+      id==='pets' ? 'A little company between chapters.' : 'Choose a companion and spend time together.');
+    if (id==='petroom') html2 += tabs(PET_ART.map(function(p){return p[0];}), pet[0], 'petKind');
+    html2 += '<div class="petstage">' + art(artFile(pet[M.mood+1]), pet[0]+' companion','width:80px;height:80px')
+      + '<h2 class="card-title">'+['Miso','Scout','Pip','Pebble','Ember'][M.pet]+'</h2>'
+      + '<p class="small muted" style="margin:0">'+pet[0]+' · '+['Resting','Happy','Asleep'][M.mood]+'</p></div>'
+      + '<div class="card stack">' + meter('Hunger',M.hunger) + meter('Happiness',M.happiness) + '</div>'
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + ['Feed','Play',M.mood===2?'Wake':'Nap'].map(function(k){ return btn(k,'petAction',k); }).join('') + '</div>';
+    if (id==='pets') html2 += goBtn('petroom');
+    return html2 + fixedPager();
+  }
+  if (id==='profile') {
+    var person = tab || 'You';
+    var badgeList = person==='chickn' ? [BADGES[0]].concat(BADGES.slice(4))
+                  : person==='willowtype' ? [BADGES[1],BADGES[3]] : [BADGES[2],BADGES[7]];
+    var avatar = (person==='You' && Object.keys(M.avatar).length>1)
+      ? pixelPreview(M.avatar) : esc((person==='You'?M.user:person).slice(0,2));
+    return heading('Readium · Member card','Profile')
+      + tabs(['You','chickn','willowtype'], person, 'tab')
+      + '<div class="card flexrow" style="gap:12px"><span style="display:grid;place-items:center;width:48px;height:48px;flex:none;border:1px solid var(--line);background:var(--panel);font-family:\'Fraunces\',Georgia,serif;font-size:20px">'+avatar+'</span>'
+      + '<div style="min-width:0"><h2 class="card-title truncate">@'+esc(person==='You'?M.user:person)+'</h2>'
+      + '<p class="small muted" style="margin:0">'+(person==='chickn'?'Founder · 7,360 XP'
+          : person==='willowtype'?'Moderator · 11,325 XP'
+          : xpFmt()+' XP · Level '+Math.max(1,Math.floor(M.xp/300)))+'</p>'
+      + '<p class="clamp2 small" style="margin:0">'+(person==='chickn'?'Making little things for the quiet web.'
+          : person==='willowtype'?'Here for the quiet company and the short novels.'
+          : 'Used bookstores, marginal notes, and slow mornings.')+'</p></div></div>'
+      + paged('badges', badgeList.map(function(b){
+          return rowHtml(b[0],'',{icon:art(b[1],'','width:28px;height:28px')});
+        }), 3)
+      + '<div class="items grid2" style="display:grid;gap:8px">'
+      + btn(art(artFile(PET_ART[M.pet][1]),'','width:24px;height:24px')+' Pet','go','pets')
+      + goBtn('pixel','Edit pixel picture') + '</div>';
+  }
+  if (id==='settings') return screenSettings();
+  if (id==='suggest') {
+    return heading('Community feedback','Post suggestion','Describe one change you’d like to see on Readium.')
+      + entryForm('newSuggestion',[{key:'title',label:'Title'},{key:'body',label:'Suggestion',type:'textarea'}],'Post suggestion')
+      + fixedPager();
+  }
+  if (id==='suggestions') {
+    var status = tab || 'Open';
+    return heading('Readium · Feedback','Suggestions','',goBtn('suggest','Post'))
+      + tabs(['Open','Completed','Rejected'], status, 'tab')
+      + paged('sugg', M.suggestions.filter(function(s){ return s.status===status; }).map(function(s){
+          var voted = M.suggestionVotes.indexOf(s.title)>=0;
+          return rowHtml(s.title, s.body+' · @'+s.by, {
+            trailing: btn('↑ '+s.votes,'suggVote',s.title,{pressed:voted,disabled:status!=='Open',label:'Vote on '+s.title})});
+        }), 4);
+  }
+  if (id==='invite') {
+    return heading('Readium · Community','Invite friends','Make room for one more reader.')
+      + '<div class="card"><p class="small" style="margin:0;font-weight:600">Your demo invitation link</p>'
+      + '<p class="mono small breakall" style="margin:8px 0">https://readium.ink/?invite='+esc(M.user)+'</p>'
+      + btn('Copy link','copyInvite','',{primary:true}) + '</div>'
+      + '<p class="small muted" style="margin:0">This sample link does not grant access or send a message.</p>'
+      + fixedPager();
+  }
+  if (id==='changelog') {
+    var notes = [['1.17 · Room stars','Keep your favorite rooms a tap away.'],
+      ['1.16 · Poxel studio','Draw at 8, 16, or 32 pixels.'],
+      ['1.15 · A little more quiet','Added a clock toggle and larger text.'],
+      ['1.14 · The neighborhood','Posts now have their own comments page.'],
+      ['1.13 · Paperback edition','Meet the new Kindle dock.']];
+    return heading('Readium · Release notes','Changelog','Sample updates from the Readium notebook.')
+      + paged('changelog', notes.map(function(n){ return rowHtml(n[0],n[1]); }), 4);
+  }
+  if (id==='plus' || id==='claim') {
+    var html3 = heading('Readium · Support', id==='plus'?'Readium+':'Shop claim','Prototype checkout. No real payment or verification.');
+    if (id==='plus') {
+      html3 += '<div class="card"><h2 class="card-title">Support the quiet web</h2>'
+        + '<p class="small" style="margin:4px 0 0">A supporter badge, extra theme slots, and a thank-you from the founder.</p>'
+        + '<p class="mono small" style="margin:8px 0 0">Sample price: $3.00</p></div>'
+        + goBtn('claim','Preview Venmo claim',true);
+    } else {
+      html3 += entryForm('claim',[{key:'user',label:'Readium username',initial:M.user},
+        {key:'reference',label:'Venmo payment reference (demo)'}],'Submit sample claim');
+    }
+    return html3 + fixedPager();
+  }
+  if (id==='mod' || id==='founder') {
+    var mod = id==='mod';
+    var options = mod ? ['Reports','Bans','Device ban','Mods'] : ['XP','Badges','Claims'];
+    var active = options.indexOf(tab)>=0 ? tab : options[0];
+    var html4 = heading('Readium · Staff preview', SCREENS[id],'Sample queues and actions. No live accounts are affected.')
+      + tabs(options, active, 'tab');
+    if (active==='Reports') {
+      html4 += paged('reports', M.reports.map(function(r,i){
+        return rowHtml(r,'',{trailing:btn('Resolve','resolveReport',i)});
+      }), 4);
+    } else if (active==='Bans' || active==='Device ban' || active==='Mods') {
+      html4 += entryForm('modAction:'+active,[
+          {key:'target',label:active==='Device ban'?'Sample device ID':'Username'},
+          {key:'reason',label:'Reason',optional:true}],
+        active==='Mods'?'Assign demo mod':active==='Bans'?'Ban demo user':'Ban demo device');
+      if (L.selection) html4 += rowHtml(L.selection,'',{trailing:btn('Undo','undoSelection','')});
+      html4 += fixedPager();
+    } else if (active==='XP') {
+      var amount = L.xpAmount || '';
+      html4 += '<p class="small" style="margin:0">Demo balance: '+xpFmt()+' XP.</p>'
+        + '<label class="lab">XP amount<input class="field" type="number" min="1" value="'+esc(amount)+'" data-bind="xpAmount"></label>'
+        + '<div class="flexrow">' + btn('Give XP','giveXp','',{disabled:!(Number(amount)>0)})
+        + btn('Take XP','takeXp','',{disabled:!(Number(amount)>0)}) + '</div>' + fixedPager();
+    } else if (active==='Badges') {
+      html4 += paged('fbadges', BADGES.map(function(b){
+        var on = (L.joined||[]).indexOf(b[0])>=0;
+        return rowHtml(b[0],'',{icon:art(b[1],'','width:28px;height:28px'),
+          trailing:btn(on?'Assigned':'Assign','toggleJoined',b[0],{pressed:on})});
+      }), 4);
+    } else {
+      html4 += paged('claims', M.claims.concat(['Claim #R-028 · @juniper']).map(function(t){
+        var on = (L.joined||[]).indexOf(t)>=0;
+        return rowHtml(t,'Sample Venmo claim · $3.00',
+          {trailing:btn(on?'Approved':'Approve','toggleJoined',t,{pressed:on})});
+      }), 4);
+    }
+    return html4;
+  }
+  if (id==='event' || id==='countdown') return screenEvent(id==='countdown');
+  if (id==='rewards' || id==='quests' || id==='spin') {
+    var html5 = heading('Readium · Rewards', SCREENS[id], xpFmt()+' XP · Rewards are simulated.');
+    if (id==='rewards') {
+      html5 += '<div class="card panel">' + art(TILES.rewards,'','width:40px;height:40px')
+        + '<h2 class="card-title">Today’s check-in</h2>'
+        + '<p class="small" style="margin:8px 0">Add 80 XP to your balance for stopping by.</p>'
+        + btn(M.reward?'Claimed today':'Claim 80 XP','claimReward','',{primary:true,disabled:M.reward}) + '</div>'
+        + goBtn('quests') + goBtn('spin') + fixedPager();
+    } else if (id==='quests') {
+      var quests = [['Open Readium','25'],['Visit a room','40'],['Share a recommendation','60']];
+      html5 += paged('quests', quests.map(function(q){
+        var done = M.solves.indexOf(q[0])>=0;
+        return rowHtml(q[0],'Demo quest · '+q[1]+' XP',
+          {trailing:btn(done?'Claimed':'Claim','claimQuest',q[0]+':'+q[1],{disabled:done})});
+      }), 4);
+    } else {
+      html5 += '<div class="wheel" aria-label="Wheel prizes: 20, 40, 60, or 100 XP">'
+        + [20,40,60,100].map(function(n,i){
+            return '<span class="'+(i===0||i===3?'inv':'')+'">'+n+' XP</span>';
+          }).join('') + '</div>'
+        + '<p class="small center" style="margin:0">'+(M.spins?'You won '+M.spins+' XP.':'One spin available. Results appear without animation.')+'</p>'
+        + btn(M.spins?'Spin used':'Spin once','spin','',{primary:true,disabled:!!M.spins})
+        + fixedPager();
+    }
+    return html5;
+  }
+  return '';
+}
+function screenSettings(){
+  var controls = [
+    '<div class="card"><h2 style="margin:0 0 4px;font-weight:600;font-size:16px">Appearance</h2>'
+      + tabs(['Light','Dark','Pastel'], M.theme, 'theme') + '</div>',
+    rowHtml('Clock','Show the device time in the header.',
+      {trailing:btn(M.clock?'On':'Off','toggleClock','',{pressed:M.clock})}),
+    rowHtml('Large text','Use larger supporting text.',
+      {trailing:btn(M.large?'On':'Off','toggleLarge','',{pressed:M.large})}),
+    rowHtml('PC mode','Widen the preview on desktop.',
+      {trailing:btn(M.pc?'On':'Off','togglePc','',{pressed:M.pc})}),
+    '<div class="card"><h2 style="margin:0 0 8px;font-weight:600;font-size:16px">Pinned apps</h2>'
+      + '<div class="flexrow" style="flex-wrap:wrap">'
+      + ['weather','notes','wiki','rewards','poxel'].map(function(to){
+          return btn(esc(SCREENS[to]),'pinApp',to,{pressed:M.pins.indexOf(to)>=0});
+        }).join('') + '</div></div>',
+    '<div class="card"><h2 style="margin:0;font-weight:600;font-size:16px">Device transfer code</h2>'
+      + '<p class="small muted" style="margin:0 0 8px">'+esc(L.transferCode || 'Preview a one-time code. No data is moved.')+'</p>'
+      + btn('Generate demo code','transferCode','') + '</div>',
+    '<div class="card"><h2 style="margin:0 0 8px;font-weight:600;font-size:16px">Password</h2>' + goBtn('forgot','Reset password') + '</div>',
+    '<div class="card">' + goBtn('login','Account screens') + '</div>'
+  ];
+  return heading('Readium · Preferences','Settings','Changes apply to this preview session.')
+    + paged('settings', controls, 4);
+}
+function screenEvent(countdown){
+  var now = new Date();
+  var next = new Date(now.getFullYear(), now.getMonth()+1, 1);
+  var days = Math.ceil((next.getTime()-now.getTime())/86400000);
+  if (countdown) {
+    return heading('Monthly event · No spoilers','Event countdown','The next chapter opens soon. No plot, clues, or team reveals here.')
+      + '<div class="bigbox"><strong>'+days+'</strong><p style="margin:0">'+(days===1?'Day':'Days')+' to the next chapter</p>'
+      + '<p class="mono small muted" style="margin:8px 0 0">'
+      + next.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) + '</p></div>'
+      + fixedPager();
+  }
+  var tab = L.eventTab || 'Story';
+  var cleared = M.solves.filter(function(x){ return x.indexOf('event:')===0; }).length;
+  var html = heading('Readium · Monthly event','The lantern archive','A sample event in five parts.')
+    + tabs(['Story','Puzzles','Teams','Codes','Progress'], tab, 'eventTab');
+  if (tab==='Story') {
+    html += art(TILES.event,'Founder’s monthly event banner','height:104px;width:100%;border:1px solid var(--line);background:var(--panel)')
+      + '<p class="card small" style="margin:0">A lamp is still lit in the archive, though the librarian has gone home. On the desk is a note: “Find the five lost leaves before the clock strikes twelve.”</p>'
+      + goBtn('countdown','Spoiler-free countdown') + fixedPager();
+  } else if (tab==='Teams') {
+    html += paged('teams', EVENT_ART.map(function(it,i){
+      return btn(art(artFile(it[1]),'','width:32px;height:32px')+'<span>'+esc(it[0])+'</span>',
+        'team', it[0]+':'+i, {pressed:M.team===it[0], style:'min-height:72px;flex-direction:column;padding-left:4px;padding-right:4px'});
+    }), 6, 'grid3');
+  } else if (tab==='Puzzles') {
+    html += '<div class="card"><h2 style="margin:0;font-weight:600;font-size:16px">Clue 1 · A light in the stacks</h2>'
+      + '<p class="small" style="margin:0">I hang from a hook and keep a flame behind glass. What am I?</p></div>'
+      + '<div class="card"><h2 style="margin:0;font-weight:600;font-size:16px">Clue 2 · Room at the edge</h2>'
+      + '<p class="small" style="margin:0">What is the blank space beside the words on a page?</p></div>'
+      + btn('Enter answer →','eventTab','Codes') + fixedPager();
+  } else if (tab==='Codes') {
+    html += '<form class="form" data-form="eventCode"><label>Event code'
+      + '<input class="field" value="'+esc(L.eventCode||'')+'" data-bind="eventCode" required></label>'
+      + '<button type="submit" class="btn primary">Submit code</button></form>' + fixedPager();
+  } else {
+    html += '<div class="card stack">' + meter('Leaves found: '+cleared+' / 5', cleared*20)
+      + '<p class="small" style="margin:0">Team: '+esc(M.team || 'Not chosen yet')+'</p></div>' + fixedPager();
+  }
+  return html;
+}
+
+/* ---------- library ---------- */
+var ARTICLES = [
+  ['E Ink','Electronic paper reflects ambient light instead of emitting its own. In many displays, charged particles move through a fluid to form an image.',
+   'The picture can remain visible without a steady supply of power. This is why a page on an e-reader can stay on the screen even while the device sleeps.'],
+  ['Little Free Library','A Little Free Library is a small, publicly accessible book exchange. A familiar model is a box on a post where neighbors can take a book or leave one.',
+   'The first box was built in Wisconsin in 2009. Today, volunteer stewards take care of exchanges in neighborhoods around the world.'],
+  ['Bookplate','A bookplate is a printed label pasted inside a book to indicate its owner. The Latin phrase ex libris means “from the books of.”',
+   'Bookplates often include a coat of arms, a name or initials, or an image chosen by the book’s owner.'],
+  ['Gregorian calendar','The Gregorian calendar uses leap years to keep calendar dates aligned with the seasons. It was introduced as a reform of the Julian calendar.',
+   'Most years divisible by four are leap years, except century years not divisible by 400.']
+];
+var HEADLINES = [
+  ['Community','Neighborhood libraries plan a spring book swap','Local volunteers are collecting books for a weekend swap. Organizers are setting aside a table for short reads.'],
+  ['Technology','A new generation of reflective displays','Researchers are testing ways to improve contrast while retaining the low-power benefits of reflective displays.'],
+  ['Culture','Readers return to the novella','A roundup of short fiction finds that compact stories are drawing new readers to independent publishers.'],
+  ['Community','The case for a slower reading group','One club is experimenting with a single chapter a week. Participants say it leaves room for better discussion.']
+];
+var REDDIT = [
+  ['r/kindle','Best lightweight Kindle case?','I’m looking for a cover without a bulky hand strap. What works for you?'],
+  ['r/books','What’s your shortest five-star read?','I finished The Summer Book in a weekend and need another short, wonderful read.'],
+  ['r/ereader','Warm light at night','Does anyone else turn their front light down to one bar at bedtime?']
+];
+var MAP_STOPS = ['Readium Library','Juniper Coffee','Maple Books','Riverside Park'];
+var MAIL_DEMO = [['Paperback Club','Sunday agenda','We’re discussing the first three chapters. Bring one favorite line.'],
+                 ['Readium','Welcome to the nook','Start in Chat rooms or browse the library of apps.']];
+var PINS = [['A quiet reading corner','Reading spaces'],['Minimal book tracker','Reading journal'],
+            ['Pocket-sized library','Reading spaces'],['A handbound notebook','Paper craft']];
+
+function screenLibrary(id){
+  var q = L.q || '', tab = L.tab || '';
+  if (id==='docs') {
+    var docs = M.docs.map(function(d,i){ return {d:d,i:i}; })
+      .filter(function(x){ return x.d.title.toLowerCase().indexOf(q.toLowerCase())>=0; });
+    return heading('Tools · Files','Docs','Plain-text documents in this prototype.', btn('New doc','newDoc',''))
+      + searchBox('Find a document','q',q)
+      + paged('docs', docs.map(function(x){
+          return rowHtml(x.d.title,'Text document · '+x.d.by,{act:'openDoc',arg:x.i});
+        }), 5);
+  }
+  if (id==='doc') {
+    var doc = M.docs[M.selectedDoc] || M.docs[0];
+    return heading('Docs · Editor','Doc editor','Edits are kept in this preview session.')
+      + '<label class="lab">Document title<input class="field" value="'+esc(doc.title)+'" data-bind="docTitle"></label>'
+      + '<label class="lab">Text<textarea class="field mono" style="height:170px" data-bind="docBody">'+esc(doc.body)+'</textarea></label>'
+      + '<div class="items grid2" style="display:grid;gap:8px">'
+      + btn('Share text','shareDoc','') + btn('Download .txt','downloadDoc','') + '</div>'
+      + fixedPager();
+  }
+  if (id==='notes') {
+    return heading('Tools · Notebook','Notes','A private scratchpad for this prototype session.')
+      + '<label class="lab">My notes<textarea class="field mono" style="height:235px" data-bind="notes">'+esc(M.notes)+'</textarea></label>'
+      + '<div class="flexrow" style="justify-content:space-between">'
+      + btn('Download .txt','downloadNotes','') + btn('Save notes','saveNotes','') + '</div>'
+      + fixedPager();
+  }
+  if (id==='poems') {
+    var poems = M.poems.map(function(p,i){ return {p:p,i:i}; })
+      .filter(function(x){ return x.p.title.toLowerCase().indexOf(q.toLowerCase())>=0; });
+    return heading('Library · Creative writing','Poems & stories','Short reads from the Readium community.', goBtn('publish'))
+      + searchBox('Search writing','q',q)
+      + paged('poems', poems.map(function(x){
+          return rowHtml(x.p.title,(x.i===0?'Poem':'Creative writing')+' · By '+x.p.by,{act:'openPoem',arg:x.i});
+        }), 4);
+  }
+  if (id==='publish') {
+    return heading('Poems & stories','Publish writing','Share a poem or story with this sample community.')
+      + entryForm('publish',[{key:'title',label:'Title'},{key:'body',label:'Poem or story',type:'textarea'}],'Publish writing')
+      + fixedPager();
+  }
+  if (id==='poem') {
+    var p = M.poems[M.selectedPoem] || M.poems[0];
+    var pages = p.body.match(/[\s\S]{1,320}/g) || [''];
+    return heading('Poems & stories · Reader', p.title, 'Written by '+p.by)
+      + paged('poem', pages.map(function(text){
+          return '<article class="serif prewrap" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;font-size:18px;line-height:1.6">'+esc(text)+'</article>';
+        }), 1);
+  }
+  if (id==='assistant') {
+    var list = M.messages.assistant || [{person:'Readium assistant',
+      text:'I can help you find an app, choose a short read, or get comfortable on Readium. This is a scripted preview.'}];
+    return heading('Tools · Scripted preview','AI assistant','Try asking where to find a room, a game, or a short book.')
+      + '<div class="thread" id="assistant-log" role="log" aria-label="Assistant conversation">'
+      + list.map(function(m){
+          return '<div style="border-bottom:1px solid var(--line);padding:8px"><strong class="small">'+esc(m.person)+'</strong>'
+            + '<p class="small" style="margin:0">'+esc(m.text)+'</p></div>';
+        }).join('') + '</div>'
+      + '<form class="flexrow" data-form="assistant">'
+      + '<input class="field" aria-label="Ask the assistant" placeholder="Ask the assistant…" value="'+esc(L.draft||'')+'" data-bind="draft">'
+      + '<button type="submit" class="btn primary"'+((L.draft||'').trim()?'':' disabled')+'>Send</button></form>';
+  }
+  if (id==='wiki') {
+    var mode = tab || 'Featured';
+    var hit = ARTICLES.filter(function(a){ return a[0]===L.reader; })[0];
+    if (hit) {
+      var saved = M.wikiSaved.indexOf(hit[0])>=0;
+      return heading('Tools · Sample articles', hit[0], 'Wikipedia reader · Sample summary')
+        + '<div class="flexrow">' + btn('‹ Articles','reader','')
+        + btn(saved?'Saved':'Save article','wikiSave',hit[0],{pressed:saved}) + '</div>'
+        + paged('wiki', hit.slice(1).map(function(s){
+            return '<p class="card serif" style="margin:0;font-size:18px;line-height:1.6">'+esc(s)+'</p>';
+          }), 1);
+    }
+    var list2 = q ? ARTICLES.filter(function(a){ return a[0].toLowerCase().indexOf(q.toLowerCase())>=0; })
+      : mode==='Saved' ? ARTICLES.filter(function(a){ return M.wikiSaved.indexOf(a[0])>=0; })
+      : mode==='On this day' ? [ARTICLES[3]] : ARTICLES;
+    return heading('Tools · Sample articles','Wikipedia','Browse a small offline set of sample summaries.')
+      + searchBox('Search Wikipedia sample','q',q)
+      + tabs(['Featured','On this day','Random','Saved'], q?'':mode, 'wikiTab')
+      + (mode==='On this day' && !q
+          ? '<p class="small muted" style="margin:0">'+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})+' · Calendar spotlight</p>' : '')
+      + paged('wikiList', list2.map(function(a){
+          return rowHtml(a[0], a[1], {act:'reader', arg:a[0]});
+        }), 4);
+  }
+  if (id==='weather') {
+    var places = {Portland:[49,'Light rain',52,41],Seattle:[47,'Overcast',50,39],Brooklyn:[53,'Partly cloudy',58,44]};
+    var city = places[tab] ? tab : 'Portland';
+    var w = places[city], metric = L.unit==='C';
+    function deg(f){ return (metric ? Math.round((f-32)*5/9) : f) + '°' + (metric?'C':'F'); }
+    var days = [1,2,3,4,5].map(function(d,i){
+      var n = new Date(); n.setDate(n.getDate()+d);
+      return [n.toLocaleDateString('en-US',{weekday:'long'}), deg(w[2]+i%3)+' / '+deg(w[3]+i%2)];
+    });
+    return heading('Lifestyle · Sample forecast','Weather','Illustrative conditions, not a live forecast.')
+      + tabs(Object.keys(places), city, 'tab')
+      + '<div class="weatherbox"><div><p class="mono small" style="margin:0">'+city+'</p>'
+      + '<p class="temp" style="margin:0">'+deg(w[0])+'</p><p class="small" style="margin:0">'+w[1]+'</p></div>'
+      + '<div style="display:grid;justify-items:end;gap:8px" class="small">'+icon('sun',27)
+      + '<span>High '+deg(w[2])+' / Low '+deg(w[3])+'</span>'
+      + btn('Show °'+(metric?'F':'C'),'unit',metric?'F':'C') + '</div></div>'
+      + paged('weather', days.map(function(d){
+          return rowHtml(d[0],'',{trailing:'<span class="small">'+d[1]+'</span>'});
+        }), 3);
+  }
+  if (id==='news' || id==='reddit') {
+    var isNews = id==='news';
+    var data = isNews ? HEADLINES : REDDIT;
+    var hit2 = data.filter(function(r){ return r[1]===L.reader; })[0];
+    if (hit2) {
+      var up = (L.saved||[]).indexOf(hit2[1])>=0;
+      return heading(isNews?'Lifestyle · Sample headlines':'Lifestyle · Sample communities', hit2[1], hit2[0])
+        + '<p class="card" style="margin:0">'+esc(hit2[2])+'</p>'
+        + btn('‹ Back to headlines','reader','')
+        + (isNews ? '' : btn('↑ '+(up?25:24)+' votes','redditVote',hit2[1],{pressed:up}))
+        + fixedPager();
+    }
+    var labels = ['All'];
+    data.forEach(function(a){ if (labels.indexOf(a[0])<0) labels.push(a[0]); });
+    var items = data.filter(function(r){
+      return (tab===''||tab==='All'||tab===r[0])
+        && (r[1]+' '+r[0]).toLowerCase().indexOf(q.toLowerCase())>=0;
+    });
+    return heading(isNews?'Lifestyle · Sample headlines':'Lifestyle · Sample communities', SCREENS[id],'Offline samples for the reader layout.')
+      + searchBox(isNews?'Search headlines':'Search Reddit sample','q',q)
+      + tabs(labels, tab||'All', 'tab')
+      + paged('news', items.map(function(r){
+          return rowHtml(r[1], r[0]+' · '+r[2], {act:'reader', arg:r[1]});
+        }), 4);
+  }
+  if (id==='maps' || id==='directions') return screenMaps(id==='directions');
+  if (id==='pinterest' || id==='connect' || id==='pins') return screenPinterest(id);
+  if (id==='mail') {
+    var folder = ['Inbox','Sent','Compose'].indexOf(tab)>=0 ? tab : 'Inbox';
+    var html = heading('Tools · Mail shell','Mail','A sample mailbox; no email is sent or fetched.')
+      + tabs(['Inbox','Sent','Compose'], folder, 'mailTab');
+    if (folder==='Compose') {
+      html += entryForm('compose',[{key:'to',label:'To',type:'email'},{key:'subject',label:'Subject'},
+        {key:'body',label:'Message',type:'textarea'}],'Save to demo sent mail') + fixedPager();
+    } else if (L.mail) {
+      html += '<article class="card"><p class="small muted" style="margin:0">'+esc(L.mail[0])+'</p>'
+        + '<h2 class="card-title">'+esc(L.mail[1])+'</h2><p class="small" style="margin:0">'+esc(L.mail[2])+'</p></article>'
+        + btn('‹ Back to '+folder.toLowerCase(),'closeMail','') + fixedPager();
+    } else {
+      var mails = folder==='Inbox' ? MAIL_DEMO : (L.sent||[]);
+      html += paged('mail', mails.map(function(x,i){
+        return rowHtml(x[1], x[0], {act:'openMail', arg:folder+':'+i});
+      }), 4, '', 'No demo messages sent yet.');
+    }
+    return html;
+  }
+  return '';
+}
+function screenMaps(directions){
+  var from = store('readium.map.from') || MAP_STOPS[0];
+  var to = store('readium.map.to') || MAP_STOPS[2];
+  if (L.mapFrom) from = L.mapFrom;
+  if (L.mapTo) to = L.mapTo;
+  if (directions) {
+    var dist = Math.abs(MAP_STOPS.indexOf(from)-MAP_STOPS.indexOf(to));
+    var steps = dist===0 ? ['You’re already at your destination.']
+      : ['Leave '+from+' and follow Juniper Street.',
+         'Walk '+dist+' block'+(dist===1?'':'s')+' toward the marked crossing.',
+         'Cross at the corner of Maple Avenue.',
+         'Continue to '+to+'.'];
+    return heading('Maps · Walking directions','Text directions', from+' → '+to+' · '+(dist*4)+' min walk (sample)')
+      + paged('steps', steps.map(function(s,i){ return rowHtml((i+1)+'. '+s,''); }), 4);
+  }
+  var labels = ['Library','Coffee','Books','Park'];
+  var svg = '<svg class="mapsvg" viewBox="0 0 460 150" role="img" aria-label="Neighborhood map with Juniper Street and Maple Avenue">'
+    + '<path d="M0 32h460M0 98h460M90 0v150M230 0v150M378 0v150" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>'
+    + '<path d="M'+(55+MAP_STOPS.indexOf(from)*114)+' 64H'+(55+MAP_STOPS.indexOf(to)*114)+'" stroke="currentColor" stroke-width="3" fill="none"/>'
+    + '<g fill="currentColor">' + labels.map(function(l,i){
+        return '<circle cx="'+(55+i*114)+'" cy="64" r="5"/><text x="'+(55+i*114)+'" y="84" text-anchor="middle" font-size="15">'+l+'</text>';
+      }).join('') + '</g>'
+    + '<text x="12" y="23" fill="currentColor" font-size="14">Juniper Street</text>'
+    + '<text x="275" y="128" fill="currentColor" font-size="14">Maple Avenue</text></svg>';
+  function select(label, bind, value){
+    return '<label class="lab">'+label+'<select class="field" data-bind="'+bind+'">'
+      + MAP_STOPS.map(function(s){
+          return '<option'+(s===value?' selected':'')+'>'+esc(s)+'</option>';
+        }).join('') + '</select></label>';
+  }
+  return heading('Lifestyle · Sample map','Maps','Find a simple walking route in the demo neighborhood.')
+    + svg
+    + '<div class="items grid2" style="display:grid;gap:8px">'
+    + select('From','mapFrom',from) + select('To','mapTo',to) + '</div>'
+    + btn('Get text directions →','directions','',{primary:true})
+    + fixedPager();
+}
+function screenPinterest(id){
+  var account = store('readium.pinterest.account');
+  if (id==='connect') {
+    return heading('Pinterest · Account preview','Connect Pinterest','Preview the connection without signing in or granting access.')
+      + entryForm('connectPin',[{key:'name',label:'Sample Pinterest username'}],'Connect demo account')
+      + fixedPager();
+  }
+  var q = L.q || '';
+  var pinned;
+  try { pinned = JSON.parse(store('readium.demo.pins') || '["A quiet reading corner"]'); }
+  catch(e){ pinned = ['A quiet reading corner']; }
+  if (L.pinned) pinned = L.pinned;
+  var action = id==='pins' ? goBtn('pinterest','Search')
+             : account ? goBtn('pins','Saved pins') : goBtn('connect','Connect');
+  var html = heading('Lifestyle · Offline demo', SCREENS[id],
+      account ? 'Demo account: @'+account : 'Sample pins only; no live account is connected.', action);
+  if (id!=='pins') {
+    html += searchBox('Search sample pins','q',q);
+    if (!account) html += goBtn('pins','Saved pins');
+  }
+  html += '<form class="flexrow" data-form="boardLink">'
+    + '<input class="field" type="url" aria-label="Pinterest board link" placeholder="Paste a public board link" value="'+esc(L.board||'')+'" data-bind="board" required>'
+    + '<button type="submit" class="btn">Open</button></form>';
+  html += paged('pins', PINS.filter(function(p){
+      return (id!=='pins' || pinned.indexOf(p[0])>=0)
+        && (p[0]+' '+p[1]).toLowerCase().indexOf(q.toLowerCase())>=0;
+    }).map(function(p){
+      var saved = pinned.indexOf(p[0])>=0;
+      return rowHtml(p[0], p[1], {trailing:btn(saved?'Saved':'Save','pinToggle',p[0],{pressed:saved})});
+    }), 4);
+  return html;
+}
+
+/* ---------- activities ---------- */
+function screenActivities(id){
+  if (id==='games') {
+    return heading('Readium arcade','Games','E-ink-friendly games for a pause between chapters.')
+      + paged('games', GAMES.map(function(g){
+          return '<button type="button" class="gametile" data-act="openGame" data-arg="'+esc(g[0])+'">'
+            + art('split/'+g[1],'') + '<span>'+esc(g[0])+'</span></button>';
+        }), 9, 'grid3');
+  }
+  if (id==='game') return screenGame();
+  if (id==='chess') return screenChess();
+  if (id==='gallery') {
+    return heading('Poxel · Saved work','Poxel gallery','Drawings saved in this preview session.', goBtn('poxel','Studio'))
+      + paged('gallery', M.gallery.map(function(d,i){
+          return '<button type="button" data-act="openDrawing" data-arg="'+i+'" style="display:grid;gap:8px;min-height:96px;border:1px solid var(--line);padding:8px;font-size:14px;font-weight:600">'
+            + pixelPreview(d) + '<span>Drawing '+(i+1)+'</span></button>';
+        }), 6, 'grid3', 'Nothing saved yet. Make a drawing in the Poxel studio.');
+  }
+  return screenStudio(id==='pixel');
+}
+function screenGame(){
+  var cells = L.cells || ['','','','','','','','',''];
+  var turn = L.turn || '×', round = L.round || 1;
+  var demo = M.game !== 'Tic-tac-toe';
+  var tile = GAMES.filter(function(g){ return g[0]===M.game; })[0];
+  var lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var won = '';
+  lines.forEach(function(l){
+    if (cells[l[0]] && cells[l[0]]===cells[l[1]] && cells[l[0]]===cells[l[2]]) won = cells[l[0]];
+  });
+  var tie = !won && cells.every(function(c){ return c; });
+  var html = heading('Games · Table for two', M.game,
+    demo ? 'This tile opens the shared game template. The practice board below demonstrates its controls.'
+         : 'Take turns on the same Kindle. Three in a row wins.');
+  if (demo && tile) html += art(GAME_EXTRAS[M.game] || 'split/'+tile[1], M.game,
+    'height:90px;width:100%;border:1px solid var(--line);background:var(--panel)');
+  html += '<div class="flexrow" style="justify-content:space-between">'
+    + '<p class="small" role="status" style="margin:0">Round '+round+' · '+(won?won+' wins':tie?'Draw':turn+' to play')+'</p>'
+    + btn('New round','tttNew','') + '</div>'
+    + '<div class="ttt">' + cells.map(function(x,i){
+        return '<button type="button" data-act="ttt" data-arg="'+i+'" aria-label="Square '+(i+1)+': '+(x||'empty')+'"'
+          + ((x||won)?' disabled':'') + '>'+esc(x)+'</button>';
+      }).join('') + '</div>'
+    + fixedPager();
+  return html;
+}
+/* chess: pass-and-play, no castling/en passant (as designed) */
+var CHESS_START = 'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
+var CHESS_GLYPH = {K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+var CHESS_NAME = {k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
+function chessWhite(p){ return p === p.toUpperCase(); }
+function chessSquare(i){ return 'abcdefgh'[i%8] + (8-Math.floor(i/8)); }
+function chessLegal(a,b,board,attack){
+  var p = board[a], t = board[b];
+  if (a===b || p==='.') return false;
+  if (!attack && t!=='.' && (chessWhite(p)===chessWhite(t) || t.toLowerCase()==='k')) return false;
+  var ax=a%8, ay=Math.floor(a/8), x=b%8-ax, y=Math.floor(b/8)-ay;
+  var dx=Math.abs(x), dy=Math.abs(y), kind=p.toLowerCase();
+  if (kind==='p') {
+    var fwd = chessWhite(p) ? -1 : 1;
+    if (attack) return dx===1 && y===fwd;
+    return (dx===1 && y===fwd && t!=='.')
+      || (dx===0 && t==='.' && (y===fwd || (y===2*fwd && ay===(fwd===-1?6:1) && board[a+fwd*8]==='.')));
+  }
+  if (kind==='n') return dx*dy===2;
+  if (kind==='k') return Math.max(dx,dy)===1;
+  if (kind==='b' && dx!==dy) return false;
+  if (kind==='r' && dx && dy) return false;
+  if (kind==='q' && dx && dy && dx!==dy) return false;
+  var steps = Math.max(dx,dy);
+  for (var s=1;s<steps;s++) {
+    if (board[(ay+Math.sign(y)*s)*8 + ax+Math.sign(x)*s] !== '.') return false;
+  }
+  return true;
+}
+function chessChecked(board, white){
+  var target = board.indexOf(white?'K':'k');
+  return board.some(function(p,i){
+    return p!=='.' && chessWhite(p)!==white && chessLegal(i,target,board,true);
+  });
+}
+function chessMove(board,a,b){
+  if (!chessLegal(a,b,board)) return null;
+  var p = board[a], next = board.slice();
+  next[a] = '.';
+  next[b] = p==='P' && b<8 ? 'Q' : p==='p' && b>=56 ? 'q' : p;
+  return chessChecked(next, chessWhite(p)) ? null : next;
+}
+function screenChess(){
+  var board = L.board || CHESS_START.split('');
+  var from = L.chessFrom==null ? -1 : L.chessFrom;
+  var white = L.chessWhite !== false;
+  var log = L.chessLog || 'Select a piece, then its destination.';
+  var check = chessChecked(board, white);
+  var over = !board.some(function(p,a){
+    return p!=='.' && chessWhite(p)===white && board.some(function(_,b){ return chessMove(board,a,b); });
+  });
+  return heading('Games · Local match','Chess','Pass and play. This sample omits castling and en passant.',
+      art('split/chess.png','Founder’s chess tile','height:44px;width:56px'))
+    + '<div class="flexrow" style="justify-content:space-between">'
+    + '<p class="small" role="status" style="margin:0;font-weight:600">'
+    + (over ? (check?'Checkmate':'Stalemate') : (white?'White':'Black')+' to move'+(check?' · Check':'')) + '</p>'
+    + btn('Reset','chessReset','') + '</div>'
+    + '<div class="chess" aria-label="Chess board">' + board.map(function(p,i){
+        var dark = (Math.floor(i/8)+i%8)%2===1;
+        var label = chessSquare(i) + (p==='.' ? ' empty'
+          : ' '+(chessWhite(p)?'white':'black')+' '+CHESS_NAME[p.toLowerCase()]);
+        return '<button type="button" id="chess-'+i+'" class="'+(dark?'dark':'light')+(from===i?' sel':'')+'"'
+          + ' aria-label="'+label+'" aria-pressed="'+(from===i)+'" data-act="chessTap" data-arg="'+i+'">'
+          + '<span aria-hidden="true">'+(CHESS_GLYPH[p]||'')+'</span>'
+          + ((i>=56||i%8===0) ? '<span class="coord" aria-hidden="true">'+(i>=56?'abcdefgh'[i%8]:8-Math.floor(i/8))+'</span>' : '')
+          + '</button>';
+      }).join('') + '</div>'
+    + '<p class="small muted center" aria-live="polite" style="margin:0">'+esc(log)+'</p>'
+    + fixedPager();
+}
+var PALETTE = ['#262622','#77766d','#bcbab0','#faf8ef','erase'];
+function screenStudio(profile){
+  var key = profile ? 'avatar' : 'drawing';
+  var pixels = M[key];
+  var n = profile ? 8 : (Number(pixels.size) || 8);
+  var color = L.color || PALETTE[0];
+  var cursor = L.cursor || 0;
+  var cells = '';
+  for (var i=0;i<n*n;i++) {
+    cells += '<button type="button" data-act="paint" data-arg="'+i+'" aria-label="Pixel '+(i+1)+'"'
+      + (L.activate && cursor===i ? ' class="cur"' : '')
+      + ' style="background:'+(pixels[i]||'transparent')+'"></button>';
+  }
+  var html = heading(profile?'Profile · Editor':'Tools · Pixel art',
+      profile?'Pixel profile studio':'Poxel studio',
+      profile?'Make an 8 × 8 profile picture.':'Tap a pixel to paint, or move the cursor and use Paint.');
+  if (!profile) html += tabs(['8 × 8','16 × 16','32 × 32'], n+' × '+n, 'poxelSize');
+  html += '<div class="items grid5" style="display:grid;gap:6px" aria-label="Palette">'
+    + PALETTE.map(function(c,i){
+        return btn(c==='erase'?'Erase':'<span class="swatch" style="background:'+c+'"></span>',
+          'palette', c, {pressed:color===c, label:['Ink','Gray','Light gray','Paper','Eraser'][i],
+            style:'padding-left:4px;padding-right:4px'});
+      }).join('') + '</div>'
+    + '<div class="pixels" style="grid-template-columns:repeat('+n+',1fr)" role="group" aria-label="Pixel canvas. Row '
+    + (Math.floor(cursor/n)+1)+', column '+(cursor%n+1)+'">' + cells + '</div>'
+    + '<div class="items grid5" style="display:grid;gap:4px">'
+    + [['←',-1,'Move left'],['↑',-n,'Move up'],['↓',n,'Move down'],['→',1,'Move right']].map(function(a){
+        return btn(a[0],'cursorMove',a[1],{label:a[2]});
+      }).join('')
+    + btn('Paint','paint',cursor) + '</div>'
+    + '<div class="items '+(profile?'grid2':'grid3')+'" style="display:grid;gap:6px">'
+    + btn('Clear','poxelClear',n)
+    + btn(profile?'Save picture':'Save drawing','poxelSave',profile?'profile':'drawing',{primary:true})
+    + (profile ? '' : goBtn('gallery')) + '</div>'
+    + fixedPager();
+  return html;
+}
+
+/* ---------- shell + routing ---------- */
+var SOCIAL_IDS = 'rooms chat dms dm groups group mentions feed post comments socials blogs blog blogcomments'.split(' ');
+var COMMUNITY_IDS = 'leaderboard store pets petroom profile settings suggestions suggest invite changelog plus claim mod founder event countdown rewards quests spin'.split(' ');
+var LIBRARY_IDS = 'docs doc notes poems poem publish assistant wiki weather news maps directions reddit pinterest connect pins mail'.split(' ');
+var ACTIVITY_IDS = 'games game chess poxel gallery pixel'.split(' ');
+
+function screenHtml(id){
+  if (id==='home') return screenHome();
+  if (id==='apps') return screenApps();
+  if (id==='checklist') return screenChecklist();
+  if (id==='art') return screenArt();
+  if (id==='login' || id==='signup' || id==='forgot') return screenAuth(id);
+  if (SOCIAL_IDS.indexOf(id)>=0) return screenSocial(id);
+  if (COMMUNITY_IDS.indexOf(id)>=0) return screenCommunity(id);
+  if (LIBRARY_IDS.indexOf(id)>=0) return screenLibrary(id);
+  if (ACTIVITY_IDS.indexOf(id)>=0) return screenActivities(id);
+  return screenHome();
+}
+function render(){
+  var id = currentId;
+  var activeBind = null, caret = null;
+  if (typeof document !== 'undefined' && document.activeElement && document.activeElement.getAttribute) {
+    activeBind = document.activeElement.getAttribute('data-bind');
+    try { caret = document.activeElement.selectionStart; } catch(e) {}
+  }
+  var dock = '';
+  if (DOCK_PAGES.indexOf(id) >= 0) {
+    dock = '<nav class="dock" aria-label="Bottom dock">'
+      + [['home','Home'],['apps','Apps'],['socials','Socials'],['profile','Profile'],['settings','Settings']]
+        .map(function(d){
+          return '<button type="button" class="'+(id===d[0]?'on':'')+'"'
+            + (id===d[0]?' aria-current="page"':'')
+            + ' data-act="go" data-arg="'+d[0]+'">'+icon(d[0],18)+d[1]+'</button>';
+        }).join('') + '</nav>';
+  }
+  var left = id==='home'
+    ? '<button type="button" class="brand" aria-label="Readium home" data-act="go" data-arg="home">'+icon('book',18)+'Readium</button>'
+    : '<button type="button" class="back" data-act="go" data-arg="'+(PARENT[id]||'home')+'">'+icon('back',18)+'<span>Back</span></button>'
+      + '<span class="where">'+esc(SCREENS[id])+'</span>';
+  var html = '<div class="device'+(M.pc?' pc':'')+(M.large?' large':'')+'" data-theme="'+M.theme.toLowerCase()+'">'
+    + '<div class="topbar"><div class="left">'+left+'</div>'
+    + '<div class="right">' + (M.clock ? '<span class="clock" id="clock">'+esc(timeNow())+'</span>' : '')
+    + '<button type="button" class="iconbtn" aria-label="Open screen checklist" title="Screen checklist" data-act="go" data-arg="checklist">'
+    + icon('list',17) + '</button></div></div>'
+    + '<main id="main" tabindex="-1">' + screenHtml(id) + '</main>'
+    + (notice ? '<div class="notice"><p role="status" class="clamp2" style="margin:0">'+esc(notice)+'</p>'
+        + '<button type="button" aria-label="Dismiss notice" data-act="dismissNotice">×</button></div>' : '')
+    + dock + '</div>';
+  document.getElementById('app').innerHTML = html;
+  if (typeof document !== 'undefined') document.title = SCREENS[id] + ' · Readium';
+  if (activeBind && document.querySelector) {
+    var el = document.querySelector('[data-bind="'+activeBind+'"]');
+    if (el && el.focus) {
+      el.focus();
+      try { if (caret!=null && el.setSelectionRange) el.setSelectionRange(caret,caret); } catch(e) {}
+    }
+  }
+}
+function go(id){
+  if (!SCREENS[id]) id = 'home';
+  if (location.hash.slice(1) === id) { navigate(id); }
+  else location.hash = id;
+}
+function navigate(id){
+  currentId = SCREENS[id] ? id : 'home';
+  L = { pages:{} };
+  notice = '';
+  render();
+  var main = document.getElementById('main');
+  if (main && main.focus) { try { main.focus({preventScroll:true}); } catch(e){ main.focus(); } }
+}
+function note(text){ notice = text; render(); }
+function doXp(delta){ M.xp = Math.max(0, M.xp + delta); }
+
+/* ---------- actions ---------- */
+var ACTIONS = {
+  go: function(arg){ go(arg); },
+  dismissNotice: function(){ notice=''; render(); },
+  page: function(arg){
+    var parts = arg.split(':'), key = parts[0], delta = Number(parts[1]);
+    L.pages = L.pages || {};
+    L.pages[key] = Math.max(0, (L.pages[key]||0) + delta);
+    render();
+  },
+  homePage: function(arg){ L.homePage = Math.max(0,(L.homePage||0)+Number(arg)); render(); },
+  appGroup: function(arg){ L.appGroup = arg; L.appQ=''; L.pages={}; render(); },
+  checkView: function(arg){ L.checkView = arg; L.pages={}; render(); },
+  roomFilter: function(arg){ L.roomFilter = arg; L.pages={}; render(); },
+  tab: function(arg){ L.tab = arg; L.pages={}; render(); },
+  eventTab: function(arg){ L.eventTab = arg; L.pages={}; render(); },
+  mailTab: function(arg){ L.tab = arg; L.mail = null; L.pages={}; render(); },
+  wikiTab: function(arg){
+    L.q = '';
+    if (arg==='Random') { L.reader = ARTICLES[Math.floor(Math.random()*ARTICLES.length)][0]; }
+    else { L.tab = arg; L.reader=''; }
+    L.pages={}; render();
+  },
+  reader: function(arg){ L.reader = arg; L.pages={}; render(); },
+  unit: function(arg){ L.unit = arg; render(); },
+  theme: function(arg){ M.theme = arg; render(); },
+  openRoom: function(arg){ M.room = arg; go('chat'); },
+  openDM: function(arg){ M.person = arg; go('dm'); },
+  openGroup: function(arg){ M.group = arg; go('group'); },
+  starRoom: function(arg){
+    var i = M.starred.indexOf(arg);
+    if (i>=0) M.starred.splice(i,1); else M.starred.push(arg);
+    render();
+  },
+  mentionsRead: function(){ M.mentionsRead = true; render(); },
+  openPost: function(arg){ M.selectedPost = Number(arg); go('comments'); },
+  openBlog: function(arg){ L.blog = Number(arg); store('readium.demo.blog', String(arg)); go('blog'); },
+  panel: function(arg){ L.panel = L.panel===arg ? '' : arg; render(); },
+  vote: function(arg){ L.voted = arg; render(); },
+  msgTap: function(arg){
+    var i = Number(arg);
+    L.activeMsg = L.activeMsg===i ? -1 : i;
+    render();
+  },
+  msgReply: function(arg){
+    L.reply = arg; L.activeMsg = -1; render();
+    var el = document.getElementById('chat-draft');
+    if (el && el.focus) el.focus();
+  },
+  msgReact: function(arg){
+    var i = Number(arg);
+    L.reacts = L.reacts || [];
+    var j = L.reacts.indexOf(i);
+    if (j>=0) L.reacts.splice(j,1); else L.reacts.push(i);
+    render();
+  },
+  msgReport: function(arg){
+    var kind = currentId;
+    var name = kind==='chat' ? M.room : kind==='dm' ? M.person : M.group;
+    var list = M.messages[kind+':'+name] || DEMO_CHAT;
+    var m = list[Number(arg)];
+    if (m) M.reports.unshift('@'+m.person+' in '+name+' · '+m.text.slice(0,46));
+    L.activeMsg = -1;
+    note('Report added to the demo mod queue.');
+  },
+  buy: function(arg){
+    if (arg==='Boosts') {
+      if (M.xp < 300) { note('Not enough XP for that item.'); return; }
+      M.boosts++; doXp(-300); note('2× XP boost redeemed in this session.');
+    } else {
+      if (M.xp < 250) { note('Not enough XP.'); return; }
+      doXp(-200); note('Mystery box opened: +50 XP (250 XP spent).');
+    }
+  },
+  petKind: function(arg){
+    M.pet = PET_ART.map(function(p){return p[0];}).indexOf(arg);
+    M.mood = 0; render();
+  },
+  petAction: function(arg){
+    if (arg==='Feed') { M.hunger = Math.max(0,M.hunger-18); M.mood = 1; }
+    else if (arg==='Play') { M.happiness = Math.min(100,M.happiness+12); M.hunger = Math.min(100,M.hunger+5); M.mood = 1; }
+    else M.mood = M.mood===2 ? 0 : 2;
+    render();
+  },
+  suggVote: function(arg){
+    var i = M.suggestionVotes.indexOf(arg), voted = i>=0;
+    if (voted) M.suggestionVotes.splice(i,1); else M.suggestionVotes.push(arg);
+    M.suggestions.forEach(function(s){ if (s.title===arg) s.votes += voted ? -1 : 1; });
+    render();
+  },
+  copyInvite: function(){ copyText('https://readium.ink/?invite='+M.user, 'Invitation copied.'); },
+  resolveReport: function(arg){ M.reports.splice(Number(arg),1); render(); },
+  undoSelection: function(){ L.selection=''; render(); },
+  giveXp: function(){ doXp(Math.floor(Number(L.xpAmount)||0)); render(); },
+  takeXp: function(){ doXp(-Math.floor(Number(L.xpAmount)||0)); render(); },
+  toggleJoined: function(arg){
+    L.joined = L.joined || [];
+    var i = L.joined.indexOf(arg);
+    if (i>=0) L.joined.splice(i,1); else L.joined.push(arg);
+    render();
+  },
+  claimReward: function(){ M.reward = true; doXp(80); render(); },
+  claimQuest: function(arg){
+    var parts = arg.split(':'), name = parts[0], amount = Number(parts[1]);
+    if (M.solves.indexOf(name)>=0) return;
+    M.solves.push(name);
+    doXp(amount * (M.boosts ? 2 : 1));
+    if (M.boosts) M.boosts--;
+    render();
+  },
+  spin: function(){
+    var prizes = [20,40,60,100];
+    M.spins = prizes[Math.floor(Math.random()*4)];
+    doXp(M.spins); render();
+  },
+  toggleClock: function(){ M.clock = !M.clock; render(); },
+  toggleLarge: function(){ M.large = !M.large; render(); },
+  togglePc: function(){ M.pc = !M.pc; render(); },
+  pinApp: function(arg){
+    var i = M.pins.indexOf(arg);
+    if (i>=0) M.pins.splice(i,1);
+    else if (M.pins.length < 4) M.pins.push(arg);
+    else { note('Unpin an app before adding another.'); return; }
+    render();
+  },
+  transferCode: function(){
+    L.transferCode = 'RD-' + Math.floor(100000 + Math.random()*900000);
+    render();
+  },
+  team: function(arg){
+    var parts = arg.split(':'), label = parts[0], i = Number(parts[1]);
+    if (i < 8) { M.team = label; render(); }
+    else note(label + ' · Feast archive collectible');
+  },
+  newDoc: function(){
+    M.selectedDoc = M.docs.length;
+    M.docs.push({title:'Untitled document',body:'',by:M.user});
+    go('doc');
+  },
+  openDoc: function(arg){ M.selectedDoc = Number(arg); go('doc'); },
+  shareDoc: function(){
+    var doc = M.docs[M.selectedDoc] || M.docs[0];
+    copyText(doc.title+'\n\n'+doc.body, 'Document text copied for sharing.');
+  },
+  downloadDoc: function(){
+    var doc = M.docs[M.selectedDoc] || M.docs[0];
+    download(doc.title, doc.body);
+  },
+  downloadNotes: function(){ download('Readium notes', M.notes); },
+  saveNotes: function(){ note('Notes saved in this session.'); },
+  openPoem: function(arg){ M.selectedPoem = Number(arg); go('poem'); },
+  wikiSave: function(arg){
+    var i = M.wikiSaved.indexOf(arg);
+    if (i>=0) M.wikiSaved.splice(i,1); else M.wikiSaved.push(arg);
+    render();
+  },
+  redditVote: function(arg){
+    L.saved = L.saved || [];
+    var i = L.saved.indexOf(arg);
+    if (i>=0) L.saved.splice(i,1); else L.saved.push(arg);
+    render();
+  },
+  directions: function(){
+    store('readium.map.from', L.mapFrom || store('readium.map.from') || MAP_STOPS[0]);
+    store('readium.map.to', L.mapTo || store('readium.map.to') || MAP_STOPS[2]);
+    go('directions');
+  },
+  pinToggle: function(arg){
+    var pinned;
+    try { pinned = JSON.parse(store('readium.demo.pins') || '["A quiet reading corner"]'); }
+    catch(e){ pinned = ['A quiet reading corner']; }
+    if (L.pinned) pinned = L.pinned;
+    var i = pinned.indexOf(arg);
+    if (i>=0) pinned.splice(i,1); else pinned.push(arg);
+    L.pinned = pinned;
+    store('readium.demo.pins', JSON.stringify(pinned));
+    render();
+  },
+  openMail: function(arg){
+    var parts = arg.split(':'), folder = parts[0], i = Number(parts[1]);
+    L.mail = (folder==='Inbox' ? MAIL_DEMO : (L.sent||[]))[i];
+    render();
+  },
+  closeMail: function(){ L.mail = null; render(); },
+  openGame: function(arg){ M.game = arg; go(arg==='Chess' ? 'chess' : 'game'); },
+  ttt: function(arg){
+    var i = Number(arg);
+    L.cells = L.cells || ['','','','','','','','',''];
+    L.turn = L.turn || '×';
+    if (L.cells[i]) return;
+    L.cells[i] = L.turn;
+    L.turn = L.turn==='×' ? '○' : '×';
+    render();
+  },
+  tttNew: function(){
+    L.cells = ['','','','','','','','',''];
+    L.turn = '×';
+    L.round = (L.round||1) + 1;
+    render();
+  },
+  chessReset: function(){
+    L.board = CHESS_START.split(''); L.chessWhite = true;
+    L.chessFrom = -1; L.chessLog = 'New game started.';
+    render();
+  },
+  chessTap: function(arg){
+    var i = Number(arg);
+    var board = L.board || CHESS_START.split('');
+    var white = L.chessWhite !== false;
+    var from = L.chessFrom==null ? -1 : L.chessFrom;
+    var over = !board.some(function(p,a){
+      return p!=='.' && chessWhite(p)===white && board.some(function(_,b){ return chessMove(board,a,b); });
+    });
+    if (over) return;
+    if (board[i]!=='.' && chessWhite(board[i])===white) {
+      L.chessFrom = from===i ? -1 : i;
+      L.chessLog = 'Selected ' + chessSquare(i) + '.';
+    } else if (from < 0) {
+      L.chessLog = 'Select one of your pieces first.';
+    } else {
+      var next = chessMove(board, from, i);
+      if (!next) L.chessLog = 'That move is not available.';
+      else {
+        L.board = next; L.chessWhite = !white;
+        L.chessLog = chessSquare(from) + ' → ' + chessSquare(i);
+        L.chessFrom = -1;
+      }
+    }
+    render();
+  },
+  openDrawing: function(arg){
+    M.drawing = M.gallery[Number(arg)];
+    go('poxel');
+  },
+  poxelSize: function(arg){
+    var size = parseInt(arg,10);
+    var key = currentId==='pixel' ? 'avatar' : 'drawing';
+    if (size !== (Number(M[key].size)||8)) M[key] = {size:String(size)};
+    L.cursor = 0; L.activate = false;
+    render();
+  },
+  palette: function(arg){ L.color = arg; render(); },
+  paint: function(arg){
+    var i = Number(arg);
+    var key = currentId==='pixel' ? 'avatar' : 'drawing';
+    var n = currentId==='pixel' ? 8 : (Number(M[key].size)||8);
+    var next = {};
+    Object.keys(M[key]).forEach(function(k){ next[k] = M[key][k]; });
+    next.size = String(n);
+    var color = L.color || PALETTE[0];
+    if (color==='erase') delete next[i]; else next[i] = color;
+    M[key] = next;
+    L.cursor = i; L.activate = true;
+    render();
+  },
+  cursorMove: function(arg){
+    var key = currentId==='pixel' ? 'avatar' : 'drawing';
+    var n = currentId==='pixel' ? 8 : (Number(M[key].size)||8);
+    L.activate = true;
+    L.cursor = Math.max(0, Math.min(n*n-1, (L.cursor||0) + Number(arg)));
+    render();
+  },
+  poxelClear: function(arg){
+    var key = currentId==='pixel' ? 'avatar' : 'drawing';
+    M[key] = {size:String(Number(arg)||8)};
+    L.cursor = 0; L.activate = false;
+    render();
+  },
+  poxelSave: function(arg){
+    if (arg==='profile') { note('Pixel picture saved to this demo profile.'); return; }
+    var copy = {};
+    Object.keys(M.drawing).forEach(function(k){ copy[k] = M.drawing[k]; });
+    copy.size = String(Number(M.drawing.size)||8);
+    M.gallery.push(copy);
+    note('Drawing saved to the Poxel gallery.');
+  }
+};
+
+/* ---------- forms ---------- */
+function formData(form){
+  var data = {};
+  var els = form.querySelectorAll ? form.querySelectorAll('input,textarea,select') : [];
+  for (var i=0;i<els.length;i++) data[els[i].name] = (els[i].value||'').trim();
+  return data;
+}
+var FORMS = {
+  auth: function(id, d){
+    if (id==='forgot') { note('Reset preview complete. No email was sent.'); return; }
+    if (d.user) M.user = d.user;
+    go('home');
+  },
+  newPost: function(_, d){
+    M.post.push({title:d.title, body:d.body, by:M.user});
+    M.selectedPost = M.post.length - 1;
+    go('comments');
+  },
+  comment: function(thread, d){
+    var draft = (L.draft||'').trim();
+    if (!draft) return;
+    var starter = thread==='post0'
+      ? ['inkling: Piranesi is a perfect rainy-day read.','willowtype: I’m halfway through The Summer Book.']
+      : thread.indexOf('blog')===0 ? ['paperfern: This was a good reminder to slow down.'] : [];
+    var comments = M.comments[thread] || starter;
+    M.comments[thread] = [M.user+': '+draft].concat(comments);
+    L.draft = '';
+    render();
+  },
+  send: function(key){
+    var draft = (L.chatDraft||'').trim();
+    if (!draft) return;
+    var kind = key.split(':')[0];
+    var name = kind==='chat' ? M.room : kind==='dm' ? M.person : M.group;
+    var base;
+    if (kind==='chat') base = name===ROOMS[0][0] ? DEMO_CHAT
+      : [{person:'chickn',text:'Welcome to '+name+'. Make yourself at home.',at:'7:32 pm'}];
+    else if (kind==='dm') {
+      var found = DM_NAMES.filter(function(x){ return x[0]===name; })[0];
+      base = [{person:name,text:found?found[1]:'Hello!',at:'7:21 pm'},
+              {person:M.user,text:'Yes! I’ll send it over after dinner.',at:'7:24 pm'}];
+    } else base = [{person:'willowtype',text:'Welcome to '+name+'. What should we read next?',at:'7:11 pm'},
+                   {person:'inkling',text:'Something short, maybe a novella?',at:'7:12 pm'}];
+    var list = (M.messages[key] || base).concat([
+      {person:M.user, text:draft, at:timeNow(), reply:L.reply||undefined}]);
+    M.messages[key] = list;
+    L.chatDraft = ''; L.reply = ''; L.activeMsg = -1;
+    render();
+    var log = document.getElementById('thread-log');
+    if (log) log.scrollTop = log.scrollHeight;
+  },
+  newSuggestion: function(_, d){
+    M.suggestions.unshift({title:d.title, body:d.body, by:M.user, status:'Open', votes:0});
+    go('suggestions');
+  },
+  claim: function(_, d){
+    M.claims.unshift(d.reference + ' · @' + d.user);
+    note('Sample claim recorded: ' + d.reference + '. No payment was processed.');
+  },
+  modAction: function(_, d){
+    L.selection = d.target + ' · ' + (d.reason || 'No reason entered');
+    render();
+  },
+  eventCode: function(){
+    var code = (L.eventCode||'').trim().toLowerCase();
+    var id = 'event:' + code;
+    if (id!=='event:lantern' && id!=='event:margin') {
+      note('That code did not match. Try the puzzle clue.');
+      return;
+    }
+    if (M.solves.indexOf(id)<0) M.solves.push(id);
+    note('Clue unlocked. Progress updated.');
+  },
+  publish: function(_, d){
+    M.poems.push({title:d.title, body:d.body, by:M.user});
+    M.selectedPoem = M.poems.length - 1;
+    go('poem');
+  },
+  assistant: function(){
+    var draft = (L.draft||'').trim();
+    if (!draft) return;
+    var msg = draft.toLowerCase();
+    var answer = msg.indexOf('book')>=0
+        ? 'Try A Psalm for the Wild-Built by Becky Chambers, or ask the reading nook for a recommendation.'
+      : msg.indexOf('game')>=0
+        ? 'Open All apps → Games. Chess and tic-tac-toe are available in this prototype.'
+      : msg.indexOf('room')>=0
+        ? 'From Home, open Chat rooms and tap The reading nook. You can star it to find it again.'
+        : 'Try All apps to search the Readium library. This demo does not contact a live AI service.';
+    var list = (M.messages.assistant || [{person:'Readium assistant',
+      text:'I can help you find an app, choose a short read, or get comfortable on Readium. This is a scripted preview.'}])
+      .concat([{person:M.user,text:draft},{person:'Readium assistant',text:answer}]);
+    M.messages.assistant = list;
+    L.draft = '';
+    render();
+    var log = document.getElementById('assistant-log');
+    if (log) log.scrollTop = log.scrollHeight;
+  },
+  compose: function(_, d){
+    L.sent = [[d.to, d.subject, d.body]].concat(L.sent||[]);
+    L.tab = 'Sent'; L.mail = null;
+    render();
+  },
+  connectPin: function(_, d){
+    store('readium.pinterest.account', d.name);
+    go('pinterest');
+  },
+  boardLink: function(){
+    try {
+      var u = new URL(L.board||'');
+      if (u.protocol!=='https:' || ['pinterest.com','www.pinterest.com'].indexOf(u.hostname)<0) throw new Error();
+      window.open(u.href,'_blank','noopener,noreferrer');
+    } catch(e) {
+      note('Enter a public https://www.pinterest.com board URL.');
+    }
+  }
+};
+
+/* ---------- wiring ---------- */
+document.addEventListener('click', function(e){
+  var el = e.target;
+  while (el && el !== document && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
+  if (!el || el === document || el.disabled) return;
+  var act = el.getAttribute('data-act');
+  if (ACTIONS[act]) ACTIONS[act](el.getAttribute('data-arg') || '');
+});
+document.addEventListener('input', function(e){
+  var bind = e.target.getAttribute && e.target.getAttribute('data-bind');
+  if (!bind) return;
+  var value = e.target.value;
+  if (bind==='notes') { M.notes = value; return; }
+  if (bind==='docTitle' || bind==='docBody') {
+    var doc = M.docs[M.selectedDoc] || M.docs[0];
+    doc[bind==='docTitle'?'title':'body'] = value;
+    return;
+  }
+  L[bind] = value;
+  if (bind==='q' || bind==='appQ') L.pages = {};
+  render();
+});
+document.addEventListener('change', function(e){
+  var bind = e.target.getAttribute && e.target.getAttribute('data-bind');
+  if (bind==='mapFrom' || bind==='mapTo') { L[bind] = e.target.value; render(); }
+});
+document.addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = e.target.getAttribute('data-form') || '';
+  var parts = name.split(':');
+  var handler = FORMS[parts[0]];
+  if (handler) handler(parts.slice(1).join(':'), formData(e.target));
+});
+document.addEventListener('error', function(e){
+  var file = e.target && e.target.getAttribute && e.target.getAttribute('data-art');
+  if (file && failedArt.indexOf(file)<0) { failedArt.push(file); render(); }
+}, true);
+window.addEventListener('hashchange', function(){
+  navigate(location.hash.slice(1));
+});
+setInterval(function(){
+  var el = document.getElementById('clock');
+  if (el) el.textContent = timeNow();
+}, 30000);
+
+navigate(location.hash.slice(1) || 'home');
+</script>
+</body>
+</html>
