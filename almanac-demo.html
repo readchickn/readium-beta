@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Readium — Pocket Almanac Demo</title>
+  <style>
+    :root {
+      --paper: #FFFFFF;
+      --ink: #000000;
+      --muted: #E6E6E6;
+      --accent: #000000;
+      --accent-text: #FFFFFF;
+      --font-size: 15px;
+      --tap-min: 44px;
+      --max-w: 536px;
+    }
+
+    html.theme-dark {
+      --paper: #111111;
+      --ink: #F4F4F4;
+      --muted: #262626;
+      --accent: #F4F4F4;
+      --accent-text: #111111;
+    }
+
+    html.theme-pastel {
+      --paper: #FAF3EE;
+      --ink: #2C2A32;
+      --muted: #FFE5EC;
+      --accent: #D4F0F0;
+      --accent-text: #2C2A32;
+    }
+
+    html.theme-dark.theme-pastel {
+      --paper: #1C1921;
+      --ink: #F5EEF4;
+      --muted: #33293A;
+      --accent: #46394E;
+      --accent-text: #F5EEF4;
+    }
+
+    html.text-large {
+      --font-size: 19px;
+      --tap-min: 52px;
+    }
+
+    html.mode-pc {
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0 auto;
+      max-width: var(--max-w);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Amazon Ember", Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.45;
+      overflow-x: hidden;
+      padding-bottom: 64px;
+    }
+
+    .mono {
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .mod-name {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .pixel-pfp {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--ink);
+      background: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .card {
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 2px 2px 0 var(--ink);
+      padding: 10px 12px;
+      margin: 10px 10px 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: var(--tap-min);
+      padding: 6px 10px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 4px 8px;
+      font-size: 0.9em;
+    }
+
+    .btn.active, .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    input[type="text"], select {
+      min-height: var(--tap-min);
+      padding: 6px 10px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: inherit;
+      width: 100%;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .topbar-title {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Brand header */
+    .brand-box {
+      padding: 12px 12px 10px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--muted);
+    }
+
+    .logo-mark {
+      display: inline-block;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      padding: 4px 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.25em;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .tagline {
+      margin: 8px 0 0;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.9em;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    html.mode-pc .home-main {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      align-items: start;
+      padding-right: 10px;
+    }
+
+    /* Pinned message */
+    .pin-banner {
+      margin: 8px 10px 0;
+      padding: 8px 10px;
+      border: 2px dashed var(--ink);
+      background: var(--muted);
+      font-size: 0.92em;
+    }
+
+    /* Message list */
+    .msg-card {
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      padding: 8px 10px;
+      margin: 8px 10px 0;
+    }
+
+    .msg-card.flagged {
+      border-style: dashed;
+    }
+
+    .msg-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 0.9em;
+    }
+
+    .reply-quote {
+      border-left: 3px solid var(--ink);
+      padding-left: 8px;
+      margin: 4px 0 6px;
+      font-size: 0.88em;
+      opacity: 0.85;
+    }
+
+    .reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .msg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    /* Composer */
+    .composer {
+      border-top: 2px solid var(--ink);
+      background: var(--paper);
+      padding: 8px 10px;
+      margin-top: 10px;
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* Bottom Dock */
+    .dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--max-w);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 2px solid var(--ink);
+      background: var(--paper);
+      z-index: 20;
+    }
+
+    .dock button {
+      min-height: 50px;
+      border: 0;
+      border-right: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dock button:last-child {
+      border-right: 0;
+    }
+
+    .dock button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .notice {
+      margin: 8px 10px 0;
+      padding: 8px 10px;
+      border: 2px solid var(--ink);
+      background: var(--muted);
+      font-size: 0.92em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Utility Bar -->
+  <header class="topbar">
+    <button class="btn btn-sm" id="topBackBtn" onclick="navigate('home')">HOME</button>
+    <div class="topbar-title" id="screenTitle">READIUM // HOME</div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn btn-sm mono" onclick="openInboxSummary()">@INBOX (2)</button>
+      <button class="btn btn-sm mono" onclick="toggleQuickDisplayPanel()">DISPLAY</button>
+    </div>
+  </header>
+
+  <!-- Quick Kindle Display Preview Drawer (tap-only) -->
+  <section class="card hidden" id="displayPanel">
+    <div class="mono" style="font-weight:700;margin-bottom:8px;">KINDLE DISPLAY PREVIEW (DEMO)</div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <button class="btn btn-sm" id="btnLight" onclick="setTheme('light')">LIGHT</button>
+      <button class="btn btn-sm" id="btnDark" onclick="setTheme('dark')">DARK</button>
+      <button class="btn btn-sm" id="btnPastel" onclick="setTheme('pastel')">PASTEL</button>
+      <button class="btn btn-sm" id="btnLargeText" onclick="toggleClass('text-large', 'btnLargeText')">LARGE TEXT</button>
+    </div>
+    <div class="grid-2">
+      <button class="btn btn-sm" id="btnPcMode" onclick="toggleClass('mode-pc', 'btnPcMode')">PC MODE</button>
+      <button class="btn btn-sm" id="btnClock" onclick="toggleClock()">CLOCK: 12H</button>
+    </div>
+  </section>
+
+  <!-- Status / Demo Banner -->
+  <div class="notice hidden" id="statusBanner" role="status"></div>
+
+  <!-- ================= HOME SCREEN ================= -->
+  <main id="screenHome">
+    <div class="brand-box">
+      <div class="logo-mark" id="logoMark">[ READIUM ]</div>
+      <p class="tagline" id="taglineText">welcome to readium! -chickn (the founder)</p>
+    </div>
+
+    <div class="home-main">
+      <div>
+        <!-- Seasonal Event Banner -->
+        <section class="card">
+          <div class="mono" style="font-weight:700;">WINTER &amp; NEW YEAR EVENT</div>
+          <p style="margin:6px 0;">Jan Star Hunt: 93 puzzles, 4 teams, daily tap-to-claim spots, and anti-sharing codes.</p>
+          <button class="btn btn-sm" onclick="showStatus('Event screen is part of the full multi-page app (date-gated).')">EVENT STATUS</button>
+        </section>
+
+        <!-- Pinned Apps -->
+        <section class="card">
+          <div class="mono" style="font-weight:700;margin-bottom:8px;">PINNED APPS</div>
+          <div class="grid-2">
+            <button class="btn" onclick="navigate('chat')">#MAIN CHAT</button>
+            <button class="btn" onclick="showStatus('Games Grid has 20+ screens (Chess, Fishing, Critter Catch, Spin Wheel...)')">GAMES (20+)</button>
+            <button class="btn" onclick="showStatus('Pets Room: Cat/Dog/Frog/Penguin/Dragon, hunger/happiness, tricks.')">PETS ROOM</button>
+            <button class="btn" onclick="showStatus('Neighborhood Feed: rate-limited posts & comments.')">NEIGHBORHOOD</button>
+          </div>
+        </section>
+
+        <!-- Quick Links -->
+        <section class="card">
+          <div class="mono" style="font-weight:700;margin-bottom:8px;">QUICK ACCESS</div>
+          <div class="grid-2">
+            <button class="btn btn-sm" onclick="showStatus('DMs: request-based DMs, group chats, and eye-icon read receipts.')">DMS &amp; GROUPS</button>
+            <button class="btn btn-sm" onclick="showStatus('Leaderboard: Today / Week / Month / All-Time, Top 20 + your row.')">LEADERBOARD</button>
+            <button class="btn btn-sm" onclick="showStatus('Store: Themes, 2x XP Boost, Mystery Boxes, Venmo claims.')">XP STORE</button>
+            <button class="btn btn-sm" onclick="showStatus('All-Apps: Docs, Notes, Poems, Poxel, AI Chat, Wiki, Weather, News.')">ALL APPS</button>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <!-- Online Now Panel -->
+        <section class="card" id="onlineCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="mono" style="font-weight:700;">ONLINE NOW (4)</span>
+            <button class="btn btn-sm" onclick="toggleOnlineList()">HIDE / SHOW</button>
+          </div>
+          <div id="onlineList" style="margin-top:8px;">
+            <div style="padding:4px 0;border-bottom:1px dotted var(--ink);"><span class="pixel-pfp">CH</span> chickn &#10003; <span class="mono">[frog]</span></div>
+            <div style="padding:4px 0;border-bottom:1px dotted var(--ink);"><span class="pixel-pfp">AX</span> <span class="mod-name">alex_mod</span> <span class="mono">[cat]</span></div>
+            <div style="padding:4px 0;border-bottom:1px dotted var(--ink);"><span class="pixel-pfp">MK</span> maya_k <span class="mono">[penguin]</span></div>
+            <div style="padding:4px 0;"><span class="pixel-pfp">LP</span> leo_p <span class="mono">[dog]</span></div>
+          </div>
+        </section>
+
+        <!-- Changelog & Footer Links -->
+        <section class="card">
+          <div class="mono" style="font-weight:700;margin-bottom:6px;">READIUM</div>
+          <div class="grid-2">
+            <button class="btn btn-sm" onclick="showStatus('Changelog v4.2: Kindle e-ink contrast pass + Spin Wheel fix.')">CHANGELOG [!]</button>
+            <button class="btn btn-sm" onclick="showStatus('Invite link copied: readium.ink/join')">INVITE FRIENDS</button>
+            <button class="btn btn-sm" onclick="showStatus('Suggestions: Open / Completed / Rejected tabs.')">SUGGESTIONS</button>
+            <button class="btn btn-sm" onclick="showStatus('Donations & Readium+ ($3/30d) info.')">DONATE</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= CHAT SCREEN ================= -->
+  <main id="screenChat" class="hidden">
+    <!-- Room Switcher & Search -->
+    <section class="card">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="mono" for="roomSelect" style="font-size:0.8em;font-weight:700;">ROOM</label>
+          <select id="roomSelect" onchange="switchRoom(this.value)">
+            <option value="main">&#9733; #main (Public)</option>
+            <option value="study">&#9733; #study-hall (Public)</option>
+            <option value="vip">  #readium-plus (Private)</option>
+          </select>
+        </div>
+        <div>
+          <label class="mono" for="roomSearch" style="font-size:0.8em;font-weight:700;">FILTER ROOMS</label>
+          <input type="text" id="roomSearch" placeholder="Search rooms..." oninput="filterRoomOptions(this.value)" />
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="showStatus('Active Poll: Next weekend tournament game? Chess (64%) vs Fishing (36%)')">ACTIVE POLL (2 VOTES)</button>
+    </section>
+
+    <!-- Mod-Only Pinned Message -->
+    <div class="pin-banner" id="pinnedBanner">
+      <strong>PINNED BY MOD:</strong> Keep chat clean on school Kindles. No spoilers for monthly event puzzles!
+    </div>
+
+    <!-- Messages Container -->
+    <div id="messagesList"></div>
+
+    <!-- Reply Target Indicator -->
+    <div class="notice hidden" id="replyBar">
+      <span>Replying to <strong id="replyTargetName"></strong></span>
+      <button class="btn btn-sm" onclick="cancelReply()">CANCEL</button>
+    </div>
+
+    <!-- Message Composer -->
+    <form class="composer" onsubmit="sendMessage(event)">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm mono" onclick="insertAtMention()">@MENTION</button>
+        <button type="button" class="btn btn-sm mono" onclick="insertTextEmoji('(o_o)')">(o_o)</button>
+        <button type="button" class="btn btn-sm mono" onclick="insertTextEmoji('^w^')">^w^</button>
+      </div>
+      <div class="composer-row">
+        <input type="text" id="msgInput" placeholder="Write a message..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary mono">SEND</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Bottom Persistent Dock -->
+  <nav class="dock" aria-label="Primary navigation">
+    <button id="dockHome" class="active" onclick="navigate('home')">HOME</button>
+    <button id="dockChat" onclick="navigate('chat')">CHAT</button>
+    <button id="dockApps" onclick="showStatus('All-Apps screen opens from the full multi-page build.')">APPS</button>
+    <button id="dockMe" onclick="showStatus('Profile & Settings open from the full multi-page build.')">ME</button>
+  </nav>
+
+  <script>
+    // Sample demo state (replace with Firebase Realtime DB listeners in production)
+    const state = {
+      screen: "home",
+      room: "main",
+      use24h: false,
+      replyTo: null,
+      currentUser: "maya_k",
+      isMod: false,
+      isFounder: false,
+      messagesByRoom: {
+        main: [
+          {
+            id: "m1",
+            user: "chickn",
+            pfp: "CH",
+            pet: "frog",
+            role: "founder",
+            timeMin: 765, // 12:45 PM
+            text: "Welcome to the Kindle demo! Tap REPLY, REACT, or REPORT on any message.",
+            replyTo: null,
+            reactions: { "^w^": 4, "[+1]": 2 },
+            reported: false
+          },
+          {
+            id: "m2",
+            user: "alex_mod",
+            pfp: "AX",
+            pet: "cat",
+            role: "mod",
+            timeMin: 772, // 12:52 PM
+            text: "Reminder @maya_k: leetspeak filter is active in sample mode too (try typing bad words).",
+            replyTo: null,
+            reactions: { "[ok]": 3 },
+            reported: false
+          }
+        ],
+        study: [
+          {
+            id: "m3",
+            user: "leo_p",
+            pfp: "LP",
+            pet: "dog",
+            role: "user",
+            timeMin: 750,
+            text: "Anyone doing the Jan Star Hunt puzzles after lunch?",
+            replyTo: null,
+            reactions: { "^w^": 1 },
+            reported: false
+          }
+        ],
+        vip: [
+          {
+            id: "m4",
+            user: "chickn",
+            pfp: "CH",
+            pet: "frog",
+            role: "founder",
+            timeMin: 720,
+            text: "Readium+ lounge sample thread.",
+            replyTo: null,
+            reactions: {},
+            reported: false
+          }
+        ]
+      }
+    };
+
+    const allRoomOptions = [
+      { value: "main", label: "★ #main (Public)" },
+      { value: "study", label: "★ #study-hall (Public)" },
+      { value: "vip", label: "  #readium-plus (Private)" }
+    ];
+
+    function navigate(screen) {
+      state.screen = screen;
+      document.getElementById("screenHome").classList.toggle("hidden", screen !== "home");
+      document.getElementById("screenChat").classList.toggle("hidden", screen !== "chat");
+      document.getElementById("dockHome").classList.toggle("active", screen === "home");
+      document.getElementById("dockChat").classList.toggle("active", screen === "chat");
+      document.getElementById("screenTitle").textContent =
+        screen === "home" ? "READIUM // HOME" : "READIUM // #" + state.room.toUpperCase();
+      if (screen === "chat") renderMessages();
+      window.scrollTo(0, 0);
+    }
+
+    function showStatus(msg) {
+      const el = document.getElementById("statusBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function toggleQuickDisplayPanel() {
+      document.getElementById("displayPanel").classList.toggle("hidden");
+    }
+
+    function setTheme(mode) {
+      const html = document.documentElement;
+      html.classList.remove("theme-light", "theme-dark", "theme-pastel");
+      if (mode === "light") html.classList.add("theme-light");
+      if (mode === "dark") html.classList.add("theme-dark");
+      if (mode === "pastel") html.classList.add("theme-pastel");
+      document.getElementById("btnLight").classList.toggle("active", mode === "light");
+      document.getElementById("btnDark").classList.toggle("active", mode === "dark");
+      document.getElementById("btnPastel").classList.toggle("active", mode === "pastel");
+    }
+
+    function toggleClass(cls, btnId) {
+      const active = document.documentElement.classList.toggle(cls);
+      document.getElementById(btnId).classList.toggle("active", active);
+    }
+
+    function toggleClock() {
+      state.use24h = !state.use24h;
+      document.getElementById("btnClock").textContent = state.use24h ? "CLOCK: 24H" : "CLOCK: 12H";
+      if (state.screen === "chat") renderMessages();
+    }
+
+    function formatTime(mins) {
+      const h24 = Math.floor(mins / 60) % 24;
+      const m = String(mins % 60).padStart(2, "0");
+      if (state.use24h) return String(h24).padStart(2, "0") + ":" + m;
+      const suffix = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 || 12;
+      return h12 + ":" + m + " " + suffix;
+    }
+
+    function toggleOnlineList() {
+      document.getElementById("onlineList").classList.toggle("hidden");
+    }
+
+    function openInboxSummary() {
+      showStatus("@Mention Inbox (sample): @alex_mod mentioned you in #main at 12:52 PM.");
+    }
+
+    function filterRoomOptions(q) {
+      const query = q.trim().toLowerCase();
+      const sel = document.getElementById("roomSelect");
+      const matches = allRoomOptions.filter((r) => r.label.toLowerCase().includes(query));
+      sel.innerHTML = matches
+        .map((r) => `<option value="${r.value}" ${r.value === state.room ? "selected" : ""}>${r.label}</option>`)
+        .join("");
+    }
+
+    function switchRoom(val) {
+      if (val) state.room = val;
+      document.getElementById("screenTitle").textContent = "READIUM // #" + state.room.toUpperCase();
+      renderMessages();
+    }
+
+    function formatUserBadge(msg) {
+      const nameHtml = msg.role === "mod"
+        ? `<span class="mod-name">${escapeHtml(msg.user)}</span>`
+        : `<strong>${escapeHtml(msg.user)}</strong>`;
+      const founderMark = msg.role === "founder" ? ` <span title="Founder">&#10003;</span>` : "";
+      const petTag = ` <span class="mono">[${escapeHtml(msg.pet)}]</span>`;
+      return `${nameHtml}${founderMark}${petTag}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Simple sample filter catching basic leetspeak / spaced profanity
+    function isBlockedBySampleFilter(text) {
+      const normalized = text.toLowerCase()
+        .replace(/0/g, "o")
+        .replace(/1/g, "i")
+        .replace(/3/g, "e")
+        .replace(/4/g, "a")
+        .replace(/5/g, "s")
+        .replace(/[^a-z]/g, "");
+      const blocked = ["stupid", "idiot", "dumb"];
+      return blocked.some((w) => normalized.includes(w));
+    }
+
+    function renderMessages() {
+      const list = document.getElementById("messagesList");
+      const msgs = state.messagesByRoom[state.room] || [];
+      list.innerHTML = msgs.map((m) => {
+        const replyHtml = m.replyTo
+          ? `<div class="reply-quote">Reply to @${escapeHtml(m.replyTo.user)}: ${escapeHtml(m.replyTo.text)}</div>`
+          : "";
+        const rxEntries = Object.entries(m.reactions || {});
+        const rxHtml = rxEntries.length
+          ? `<div class="reactions-row">${rxEntries.map(([emo, cnt]) =>
+              `<button type="button" class="btn btn-sm mono" onclick="addReaction('${m.id}', '${emo}')">${escapeHtml(emo)} ${cnt}</button>`
+            ).join("")}</div>`
+          : "";
+        const reportNote = m.reported ? `<span class="mono" style="margin-left:6px;">[REPORTED]</span>` : "";
+
+        return `
+          <article class="msg-card ${m.reported ? "flagged" : ""}">
+            <div class="msg-meta">
+              <span class="pixel-pfp">${escapeHtml(m.pfp)}</span>
+              ${formatUserBadge(m)}
+              <span class="mono" style="margin-left:auto;">${formatTime(m.timeMin)}</span>
+            </div>
+            ${replyHtml}
+            <div>${escapeHtml(m.text)}</div>
+            ${rxHtml}
+            <div class="msg-actions">
+              <button type="button" class="btn btn-sm mono" onclick="startReply('${m.id}')">REPLY</button>
+              <button type="button" class="btn btn-sm mono" onclick="addReaction('${m.id}', '^w^')">REACT ^w^</button>
+              <button type="button" class="btn btn-sm mono" onclick="reportMsg('${m.id}')">REPORT</button>
+              ${reportNote}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function startReply(msgId) {
+      const msgs = state.messagesByRoom[state.room] || [];
+      const found = msgs.find((x) => x.id === msgId);
+      if (!found) return;
+      state.replyTo = { user: found.user, text: found.text };
+      document.getElementById("replyTargetName").textContent = "@" + found.user;
+      document.getElementById("replyBar").classList.remove("hidden");
+      document.getElementById("msgInput").focus();
+    }
+
+    function cancelReply() {
+      state.replyTo = null;
+      document.getElementById("replyBar").classList.add("hidden");
+    }
+
+    function addReaction(msgId, emo) {
+      const msgs = state.messagesByRoom[state.room] || [];
+      const found = msgs.find((x) => x.id === msgId);
+      if (!found) return;
+      found.reactions[emo] = (found.reactions[emo] || 0) + 1;
+      renderMessages();
+    }
+
+    function reportMsg(msgId) {
+      const msgs = state.messagesByRoom[state.room] || [];
+      const found = msgs.find((x) => x.id === msgId);
+      if (!found) return;
+      found.reported = true;
+      showStatus("Message reported to mod queue (sample).");
+      renderMessages();
+    }
+
+    function insertAtMention() {
+      const inp = document.getElementById("msgInput");
+      inp.value = (inp.value + " @chickn ").trimStart();
+      inp.focus();
+    }
+
+    function insertTextEmoji(tok) {
+      const inp = document.getElementById("msgInput");
+      inp.value = (inp.value + " " + tok).trimStart();
+      inp.focus();
+    }
+
+    function sendMessage(ev) {
+      ev.preventDefault();
+      const inp = document.getElementById("msgInput");
+      const text = inp.value.trim();
+      if (!text) return;
+
+      if (isBlockedBySampleFilter(text)) {
+        showStatus("Blocked by word filter (sample).");
+        return;
+      }
+
+      const msgs = state.messagesByRoom[state.room];
+      msgs.push({
+        id: "m_" + Date.now(),
+        user: state.currentUser,
+        pfp: "MK",
+        pet: "penguin",
+        role: "user",
+        timeMin: 780,
+        text,
+        replyTo: state.replyTo,
+        reactions: {},
+        reported: false
+      });
+
+      inp.value = "";
+      cancelReply();
+      renderMessages();
+    }
+
+    document.getElementById("btnLight").classList.add("active");
+  </script>
+</body>
+</html>
