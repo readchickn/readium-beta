@@ -1,563 +1,959 @@
-<!doctype html> to </html>:
+<!DOCTYPE html> to </html>:
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Readium — e-ink demo</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readium — Kindle demo</title>
 <style>
-:root{
-  color-scheme:light;
+:root {
+  color-scheme: light;
   --paper:#fff;
   --ink:#111;
   --muted:#555;
-  --line:#777;
+  --line:#888;
   --soft:#eee;
-  --tint:#fff0f5;
-  --tint2:#f8dbe5;
-  --tintink:#974b66;
-  --page-pad:22px;
-  --font:18px;
+  --accent:#111;
+  --accent-text:#fff;
+  --font:19px;
 }
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:var(--font)}
-body{overflow:hidden}
-button,input,textarea,select{font:inherit;color:inherit}
-button{
-  min-height:46px;padding:10px 15px;border:2px solid var(--ink);
-  background:var(--paper);border-radius:0;font-weight:700;cursor:pointer;
+* { box-sizing:border-box; }
+html,body { margin:0; width:100%; height:100%; }
+body {
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:var(--font);
+  line-height:1.35;
+  overflow:hidden;
 }
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
-  outline:3px solid var(--ink);outline-offset:3px
+body.dark {
+  color-scheme:dark;
+  --paper:#111;
+  --ink:#f5f5f5;
+  --muted:#ccc;
+  --line:#888;
+  --soft:#292929;
+  --accent:#f5f5f5;
+  --accent-text:#111;
 }
-button:active,.selected{background:var(--ink);color:var(--paper)}
-button:disabled{opacity:.45}
-input,textarea,select{
-  min-height:44px;border:2px solid var(--ink);background:var(--paper);
-  padding:9px;width:100%;border-radius:0
+body.pastel {
+  --paper:#fff0f5;
+  --ink:#974b66;
+  --muted:#754052;
+  --line:#c28da1;
+  --soft:#f8dbe5;
+  --accent:#974b66;
+  --accent-text:#fff0f5;
 }
-textarea{resize:none}
-a{color:var(--ink);text-decoration:underline}
-img{max-width:100%;object-fit:contain}
-h1{font-size:30px;line-height:1.1;margin:0 0 14px}
-h2{font-size:22px;margin:0 0 10px}
-h3{font-size:18px;margin:0 0 8px}
-p{line-height:1.4;margin:7px 0}
-small,.muted{color:var(--muted)}
-hr{border:0;border-top:1px solid var(--line);margin:12px 0}
-#app{height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:auto}
-header{
-  min-height:54px;padding:7px var(--page-pad);border-bottom:2px solid var(--ink);
-  display:flex;align-items:center;justify-content:space-between;gap:12px
+button,input,textarea,select { font:inherit; color:inherit; }
+button {
+  min-height:46px;
+  padding:9px 13px;
+  border:1px solid var(--ink);
+  background:var(--paper);
+  border-radius:0;
+  cursor:pointer;
 }
-header .brand{font-weight:800;letter-spacing:.03em}
-header button{min-height:40px;padding:6px 12px}
-#main{flex:1;min-height:0;overflow:hidden;padding:18px var(--page-pad)}
-.screen{height:100%;display:none;overflow:hidden}
-.screen.active{display:flex;flex-direction:column}
-.screen-body{flex:1;min-height:0;overflow:hidden}
-.paged{display:flex;flex-direction:column;gap:10px;height:100%}
-.card{border:2px solid var(--ink);padding:12px;background:var(--paper);border-radius:0}
-.card + .card{margin-top:9px}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.between{justify-content:space-between}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tile{
-  border:2px solid var(--ink);min-height:90px;padding:9px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;gap:5px;font-weight:700
+button:focus,input:focus,textarea:focus {
+  outline:3px solid var(--ink);
+  outline-offset:2px;
 }
-.tile img{height:48px;max-width:90%;object-fit:contain}
-.tile span{font-size:15px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-.toolbar button{flex:1}
-.bottom-nav{
-  border-top:2px solid var(--ink);padding:7px 12px;
-  display:grid;grid-template-columns:repeat(5,1fr);gap:7px
+button.primary {
+  background:var(--accent);
+  color:var(--accent-text);
 }
-.bottom-nav button{min-height:44px;padding:5px;font-size:14px}
-.bottom-nav.hidden{display:none}
-.logo{width:min(260px,70%);max-height:105px;object-fit:contain}
-.home-center{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
-.home-actions{width:min(430px,100%);display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.home-actions button{min-height:54px}
-#chat-list{height:100%;display:flex;flex-direction:column;gap:7px;overflow:hidden}
-.chatlog{flex:1;min-height:0;overflow:auto;border:2px solid var(--ink);padding:8px}
-.message{padding:8px 4px;border-bottom:1px solid var(--line)}
-.message:last-child{border-bottom:0}
-.message strong{display:block}
-.message.active{outline:2px solid var(--ink);outline-offset:-2px}
-.chat-compose{display:grid;grid-template-columns:1fr auto;gap:8px}
-.chat-compose input{min-width:0}
-.footer-pager{display:flex;justify-content:space-between;gap:8px}
-.footer-pager button{flex:1}
-.art-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:auto}
-.art-item{border:1px solid var(--line);padding:5px;min-width:0;text-align:center;font-size:12px}
-.art-item img{width:100%;height:85px;object-fit:contain}
-.art-item span{display:block;overflow-wrap:anywhere}
-.badge-art{width:48px;height:48px;border:1px solid var(--line);object-fit:contain}
-.status{display:inline-block;border:1px solid var(--ink);padding:3px 7px;font-size:13px;font-weight:700}
-.status.on{background:var(--ink);color:var(--paper)}
-.large-text{--font:22px}
-.dark{
-  color-scheme:dark;--paper:#111;--ink:#fff;--muted:#ccc;--line:#aaa;--soft:#333;
+button:disabled { opacity:.45; }
+input,textarea,select {
+  width:100%;
+  min-height:44px;
+  padding:9px;
+  border:1px solid var(--line);
+  border-radius:0;
+  background:var(--paper);
 }
-.pastel{--paper:var(--tint);--soft:var(--tint2);--ink:var(--tintink);--line:var(--tintink);--muted:#633344}
-.pc-mode #app{max-width:none}
-.pc-mode .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
-.pc-mode .home-actions{width:650px}
-.hidden{display:none!important}
-.notice{border:2px dashed var(--ink);padding:10px}
-.compact-list{display:flex;flex-direction:column;gap:7px}
-.compact-list button{text-align:left}
-#toast{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 14px;display:none;border:2px solid var(--paper);z-index:10}
-@media(max-width:620px){
-  :root{--page-pad:13px;--font:16px}
-  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .tile{min-height:78px;padding:5px}
-  .tile img{height:39px}
-  .art-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  header{padding-left:13px;padding-right:13px}
-  #main{padding:13px}
+textarea { resize:none; }
+a { color:inherit; }
+h1,h2,h3,p { margin:0; }
+h1 { font-size:1.45em; line-height:1.15; }
+h2 { font-size:1.15em; }
+h3 { font-size:1em; }
+small,.muted { color:var(--muted); }
+#app {
+  height:100dvh;
+  max-width:560px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  border-left:1px solid var(--line);
+  border-right:1px solid var(--line);
+}
+#topbar {
+  min-height:54px;
+  border-bottom:1px solid var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:5px 12px;
+  gap:10px;
+}
+#brand {
+  font-weight:700;
+  letter-spacing:.02em;
+  font-size:1.05em;
+}
+#top-actions { display:flex; gap:6px; }
+#top-actions button { min-height:40px; padding:5px 10px; }
+#main {
+  flex:1;
+  min-height:0;
+  position:relative;
+}
+.screen {
+  display:none;
+  height:100%;
+  min-height:0;
+  flex-direction:column;
+  padding:14px 14px 10px;
+  gap:10px;
+}
+.screen.active { display:flex; }
+.screen-heading {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:8px;
+  flex-shrink:0;
+}
+.screen-content {
+  min-height:0;
+  flex:1;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.paged-list {
+  min-height:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  overflow:hidden;
+}
+.list-row {
+  min-height:49px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:5px 2px;
+  text-align:left;
+}
+.list-row button { flex-shrink:0; }
+.list-row .row-main { min-width:0; flex:1; }
+.list-row .row-title { display:block; font-weight:600; }
+.list-row .row-sub { display:block; color:var(--muted); font-size:.78em; }
+.page-controls {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+  padding-top:5px;
+}
+.page-controls button { min-width:90px; }
+.bottom-nav {
+  min-height:52px;
+  display:flex;
+  border-top:1px solid var(--ink);
+  background:var(--paper);
+}
+.bottom-nav button {
+  flex:1;
+  border:0;
+  border-right:1px solid var(--line);
+  min-width:0;
+  min-height:52px;
+  padding:5px 2px;
+  font-size:.75em;
+}
+.bottom-nav button:last-child { border-right:0; }
+.bottom-nav button.active {
+  background:var(--accent);
+  color:var(--accent-text);
+}
+#app.hide-nav .bottom-nav { display:none; }
+#app.hide-nav #topbar { min-height:48px; }
+#app.hide-nav .screen { padding-top:10px; }
+.logo {
+  display:block;
+  max-width:150px;
+  max-height:85px;
+  object-fit:contain;
+  margin:0 auto 4px;
+}
+.home-intro {
+  text-align:center;
+  padding:6px 0 10px;
+  border-bottom:1px solid var(--line);
+}
+.home-intro p { margin-top:4px; font-size:.85em; }
+.home-links {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.home-links button { text-align:left; }
+.home-note {
+  border-top:1px solid var(--line);
+  padding-top:8px;
+  font-size:.82em;
+}
+.chat-screen { gap:8px; }
+.chat-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:7px;
+}
+.chat-log {
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  border:1px solid var(--line);
+  padding:8px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.message {
+  border-bottom:1px solid var(--soft);
+  padding-bottom:7px;
+  overflow-wrap:anywhere;
+}
+.message strong { font-size:.9em; }
+.message p { font-size:.95em; }
+.message time { color:var(--muted); font-size:.7em; margin-left:5px; }
+.message.selected { outline:2px solid var(--ink); outline-offset:2px; }
+.chat-compose {
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:6px;
+  flex-shrink:0;
+}
+.chat-compose input { min-width:0; }
+.chat-actions {
+  display:none;
+  gap:6px;
+  flex-wrap:wrap;
+  border:1px solid var(--line);
+  padding:6px;
+}
+.chat-actions.visible { display:flex; }
+.chat-actions button { min-height:40px; font-size:.8em; }
+.room-list { display:flex; flex-direction:column; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  align-content:start;
+}
+.grid button {
+  min-width:0;
+  min-height:82px;
+  padding:5px 3px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:4px;
+  font-size:.76em;
+}
+.grid img {
+  width:46px;
+  height:42px;
+  object-fit:contain;
+}
+.tile-art {
+  max-width:100%;
+  max-height:45px;
+  object-fit:contain;
+}
+.profile-head {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+  padding-bottom:10px;
+}
+.avatar {
+  width:68px;
+  height:68px;
+  object-fit:contain;
+  border:1px solid var(--line);
+}
+.stat-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+.stat {
+  border:1px solid var(--line);
+  padding:9px;
+}
+.stat strong { display:block; font-size:1.15em; }
+.form-stack { display:flex; flex-direction:column; gap:8px; }
+.form-stack label { display:flex; flex-direction:column; gap:4px; }
+.inline { display:flex; gap:7px; align-items:center; }
+.inline > * { flex:1; min-width:0; }
+.section-label {
+  font-size:.78em;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--muted);
+  border-bottom:1px solid var(--line);
+  padding-bottom:4px;
+}
+.art-image {
+  max-width:100%;
+  max-height:110px;
+  object-fit:contain;
+  display:block;
+  margin:auto;
+}
+.art-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+  overflow:hidden;
+}
+.art-grid button { min-height:64px; padding:3px; }
+.art-grid img { width:100%; height:48px; object-fit:contain; }
+.tabs {
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+}
+.tabs button { min-height:40px; font-size:.78em; }
+.tabs button.selected { background:var(--accent); color:var(--accent-text); }
+.notice {
+  border:1px solid var(--line);
+  padding:9px;
+  font-size:.85em;
+}
+#toast {
+  display:none;
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:8px;
+  background:var(--accent);
+  color:var(--accent-text);
+  border:1px solid var(--ink);
+  padding:9px;
+  z-index:10;
+  text-align:center;
+}
+@media (min-width:700px) {
+  body.pc #app { max-width:1050px; }
+  body.pc .screen { padding:22px; }
+  body.pc .home-links { grid-template-columns:repeat(3,1fr); }
+}
+@media (max-height:650px) {
+  body { font-size:16px; }
+  #topbar { min-height:44px; }
+  .screen { padding-top:8px; gap:6px; }
+  .grid button { min-height:68px; }
+  .grid img { height:32px; }
+  .bottom-nav { min-height:44px; }
+  .bottom-nav button { min-height:44px; }
 }
 </style>
 </head>
 <body>
 <div id="app">
-<header>
-  <div class="brand">READIUM</div>
-  <div class="row">
-    <span id="user-label">Guest demo</span>
-    <button onclick="go('profile')">Profile</button>
-  </div>
-</header>
+  <header id="topbar">
+    <div id="brand">readium</div>
+    <div id="top-actions">
+      <button onclick="go('home')" aria-label="Home">Home</button>
+      <button onclick="go('profile')" aria-label="Profile">Profile</button>
+    </div>
+  </header>
 
-<main id="main">
+  <main id="main">
+    <section class="screen active" id="home">
+      <div class="home-intro">
+        <img class="logo" src="https://readium.ink/logo.png" alt="Readium logo">
+        <h1>welcome to readium!</h1>
+        <p>-chickn (the founder)</p>
+      </div>
+      <div class="screen-heading"><h2>Your space</h2><span class="muted">Demo account</span></div>
+      <div class="screen-content">
+        <div class="home-links">
+          <button class="primary" onclick="go('chat')">Open chat</button>
+          <button onclick="go('rooms')">Browse rooms</button>
+          <button onclick="go('dms')">Direct messages</button>
+          <button onclick="go('apps')">All apps</button>
+          <button onclick="go('games')">Games</button>
+          <button onclick="go('neighborhood')">Neighborhood</button>
+          <button onclick="go('event')">Current event</button>
+          <button onclick="go('leaderboard')">Leaderboard</button>
+        </div>
+        <div class="home-note">
+          <strong>Today on Readium</strong>
+          <p>Catch up with friends, explore rooms, play games, and see what the community is sharing.</p>
+        </div>
+        <div class="notice">You are viewing a sample demo. No account or messages are being changed.</div>
+      </div>
+    </section>
 
-<section class="screen active" id="home">
- <div class="screen-body home-center">
-  <img class="logo" src="https://readium.ink/logo.png" alt="Readium logo">
-  <h1>Welcome to Readium!</h1>
-  <p>welcome to readium! -chickn (the founder)</p>
-  <div class="card" style="width:min(430px,100%)">
-   <strong>Today on Readium</strong>
-   <p>Find friends, chat, play games, create, and explore.</p>
-   <span class="status">Demo data</span>
-  </div>
-  <div class="home-actions">
-   <button onclick="go('chat')">Chat rooms</button>
-   <button onclick="go('dms')">Messages</button>
-   <button onclick="go('rooms')">Room list</button>
-   <button onclick="go('games')">Games</button>
-   <button onclick="go('apps')">All apps</button>
-   <button onclick="go('event')">Seasonal event</button>
-   <button onclick="go('neighborhood')">Neighborhood</button>
-   <button onclick="go('leaderboard')">Leaderboard</button>
-  </div>
-  <p class="muted">Your community, in one place.</p>
- </div>
-</section>
+    <section class="screen chat-screen" id="chat">
+      <div class="chat-toolbar">
+        <div><strong id="chat-room-name">General chat</strong><div class="muted" style="font-size:.75em">Public room · 18 online</div></div>
+        <button onclick="go('rooms')">Rooms</button>
+      </div>
+      <div class="chat-log" id="chat-log" aria-label="Chat messages"></div>
+      <div class="chat-actions" id="chat-actions">
+        <button onclick="toast('Reply selected')">Reply</button>
+        <button onclick="toast('Reaction picker opened')">React</button>
+        <button onclick="toast('Report form opened')">Report</button>
+        <button onclick="clearMessageSelection()">Close</button>
+      </div>
+      <form class="chat-compose" onsubmit="sendMessage(event)">
+        <input id="chat-input" maxlength="300" placeholder="Write a message..." aria-label="Message">
+        <button class="primary" type="submit">Send</button>
+      </form>
+    </section>
 
-<section class="screen" id="chat">
- <h1>Chat room</h1>
- <div class="row between">
-  <strong id="chat-room-name">The lounge</strong>
-  <button onclick="go('rooms')">Change room</button>
- </div>
- <div class="screen-body" id="chat-list">
-  <div class="chatlog" id="chatlog"></div>
-  <div class="toolbar">
-   <button onclick="messageAction('Reply')">Reply</button>
-   <button onclick="messageAction('React')">React</button>
-   <button onclick="messageAction('Report')">Report</button>
-  </div>
-  <div class="chat-compose">
-   <input id="chat-input" placeholder="Write a message" aria-label="Write a message">
-   <button onclick="sendMessage()">Send</button>
-  </div>
-  <div class="footer-pager">
-   <button onclick="chatPage(-1)">Older messages</button>
-   <button onclick="chatPage(1)">Newer messages</button>
-  </div>
- </div>
-</section>
+    <section class="screen" id="rooms">
+      <div class="screen-heading"><h1>Chat rooms</h1><span class="muted">Choose a room</span></div>
+      <div class="screen-content">
+        <input id="room-search" placeholder="Search rooms..." oninput="renderRooms()" aria-label="Search rooms">
+        <div class="room-list paged-list" id="room-list"></div>
+        <div class="page-controls">
+          <button onclick="roomPage(-1)">Previous</button>
+          <span id="room-page-label" class="muted"></span>
+          <button onclick="roomPage(1)">Next</button>
+        </div>
+      </div>
+    </section>
 
-<section class="screen" id="rooms">
- <h1>Chat rooms</h1>
- <input id="room-search" placeholder="Search rooms" oninput="filterRooms()">
- <div class="screen-body compact-list" id="room-list"></div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="dms">
+      <div class="screen-heading"><h1>Direct messages</h1><button onclick="toast('New message request')">New</button></div>
+      <div class="screen-content">
+        <div class="paged-list" id="dm-list"></div>
+        <div class="page-controls"><button onclick="changePage('dm',-1)">Previous</button><span id="dm-page-label" class="muted"></span><button onclick="changePage('dm',1)">Next</button></div>
+      </div>
+    </section>
 
-<section class="screen" id="dms">
- <h1>Direct messages</h1>
- <div class="screen-body compact-list">
-  <button onclick="go('dmthread')">Alex — unread message</button>
-  <button onclick="go('dmthread')">Jordan — read</button>
-  <button onclick="go('dmthread')">Project group — 3 members</button>
-  <div class="card"><strong>Message requests</strong><p>New conversations appear here for approval.</p></div>
-  <div class="card"><strong>Read receipts</strong><p>Read status is represented by text and a simple eye label.</p></div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="dmthread">
+      <div class="screen-heading"><h1 id="dm-title">Conversation</h1><button onclick="go('dms')">Back</button></div>
+      <div class="screen-content">
+        <div class="chat-log" id="dm-log"></div>
+        <form class="chat-compose" onsubmit="sendDM(event)">
+          <input id="dm-input" placeholder="Write a message..." aria-label="Direct message">
+          <button class="primary">Send</button>
+        </form>
+        <p class="muted">Read receipt: <strong>Seen</strong></p>
+      </div>
+    </section>
 
-<section class="screen" id="dmthread">
- <h1>Conversation with Alex</h1>
- <div class="screen-body">
-  <div class="card"><strong>Alex</strong><p>Hey! Are you joining the game later?</p><small>Read</small></div>
-  <div class="card"><strong>You</strong><p>Yes, I'll be there.</p><small>Sent</small></div>
-  <div class="card"><strong>Alex</strong><p>Great. See you there!</p></div>
-  <div class="chat-compose"><input placeholder="Write a message"><button onclick="toast('Demo message sent')">Send</button></div>
- </div>
- <button onclick="go('dms')">Back to messages</button>
-</section>
+    <section class="screen" id="apps">
+      <div class="screen-heading"><h1>All apps</h1><span class="muted">Page <span id="apps-page-label">1</span></span></div>
+      <div class="screen-content">
+        <input id="app-search" placeholder="Find an app..." oninput="renderApps()" aria-label="Search apps">
+        <div class="grid" id="app-grid"></div>
+        <div class="page-controls"><button onclick="changePage('apps',-1)">Previous</button><span id="apps-count" class="muted"></span><button onclick="changePage('apps',1)">Next</button></div>
+      </div>
+    </section>
 
-<section class="screen" id="apps">
- <h1>All apps</h1>
- <input id="app-search" placeholder="Search apps" oninput="filterApps()">
- <div class="screen-body" style="overflow:auto">
-  <h2>Social</h2><div class="grid" id="social-grid"></div>
-  <h2 style="margin-top:12px">Games</h2><div class="grid" id="game-app-grid"></div>
-  <h2 style="margin-top:12px">Lifestyle and tools</h2><div class="grid" id="tool-grid"></div>
-  <h2 style="margin-top:12px">Readium</h2><div class="grid" id="readium-grid"></div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="app-page">
+      <div class="screen-heading"><h1 id="app-title">App</h1><button onclick="go('apps')">All apps</button></div>
+      <div class="screen-content" id="app-content"></div>
+    </section>
 
-<section class="screen" id="games">
- <h1>Games</h1>
- <p>Choose a game. Game tiles retain their original artwork.</p>
- <div class="screen-body" style="overflow:auto">
-  <div class="grid" id="games-grid"></div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="games">
+      <div class="screen-heading"><h1>Games</h1><span class="muted">3 across</span></div>
+      <div class="screen-content">
+        <div class="grid" id="game-grid"></div>
+        <div class="page-controls"><button onclick="changePage('games',-1)">Previous</button><span id="games-count" class="muted"></span><button onclick="changePage('games',1)">Next</button></div>
+      </div>
+    </section>
 
-<section class="screen" id="game">
- <h1 id="game-title">Game</h1>
- <div class="screen-body">
-  <div class="card" id="game-art-card"></div>
-  <div class="card">
-   <strong>Demo game screen</strong>
-   <p>This page represents the individual game view, save state, controls, and leaderboard entry point.</p>
-   <div class="grid two">
-    <button onclick="toast('Demo action')">Play</button>
-    <button onclick="toast('Demo save')">Save game</button>
-    <button onclick="go('leaderboard')">Leaderboard</button>
-    <button onclick="go('games')">Game list</button>
-   </div>
-  </div>
- </div>
- <button onclick="go('games')">Back to games</button>
-</section>
+    <section class="screen" id="game">
+      <div class="screen-heading"><h1 id="game-title">Game</h1><button onclick="go('games')">Games</button></div>
+      <div class="screen-content" id="game-content"></div>
+    </section>
 
-<section class="screen" id="profile">
- <h1>Profile</h1>
- <div class="screen-body">
-  <div class="card row">
-   <img src="https://readium.ink/split/art-0341dcbe3f.png" class="badge-art" alt="Profile artwork">
-   <div><h2>Mia</h2><p>Community member</p><span class="status">Member</span></div>
-  </div>
-  <div class="card"><strong>Bio</strong><p>Welcome to my Readium profile.</p></div>
-  <div class="card"><strong>Experience</strong><p>XP: 1,250</p><p>Joined: Demo account</p></div>
-  <div class="card"><strong>Badges</strong><div class="row" id="profile-badges"></div></div>
-  <div class="card"><strong>Pet</strong><p>Companion pet displayed beside your profile and name.</p><button onclick="go('pets')">Open pet room</button></div>
-  <div class="card"><strong>Account</strong><button onclick="go('settings')">Settings</button></div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="profile">
+      <div class="screen-heading"><h1>Profile</h1><button onclick="go('settings')">Settings</button></div>
+      <div class="screen-content">
+        <div class="profile-head">
+          <img class="avatar" src="https://readium.ink/split/art-0341dcbe3f.png" alt="Sample profile art">
+          <div><h2>chickn <span aria-label="Founder">✓</span></h2><p class="muted">Founder · Joined 2025</p><p>Making a little corner of the internet.</p></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><strong>2,450</strong><span class="muted">XP</span></div>
+          <div class="stat"><strong>12</strong><span class="muted">Badges</span></div>
+          <div class="stat"><strong>Level 8</strong><span class="muted">Level</span></div>
+          <div class="stat"><strong>Online</strong><span class="muted">Status</span></div>
+        </div>
+        <h3>Badges</h3>
+        <p>Founder · Early member · Event winner · Readium+ supporter</p>
+        <h3>Pet</h3>
+        <div class="inline"><img class="avatar" src="https://readium.ink/split/art-0ac90a5cb9.png" alt="Sample pet artwork"><div><strong>Sprout</strong><p class="muted">Level 4 · Happy</p></div><button onclick="go('pets')">Pet room</button></div>
+        <button onclick="toast('Profile editor opened')">Edit profile</button>
+      </div>
+    </section>
 
-<section class="screen" id="store">
- <h1>Store</h1>
- <div class="screen-body">
-  <div class="card"><strong>Available XP</strong><p>1,250 XP</p></div>
-  <div class="card"><h2>Profile themes</h2><p>Unlock profile appearance options.</p><button onclick="toast('Demo purchase')">Buy with XP</button></div>
-  <div class="card"><h2>2× XP boost</h2><p>24-hour experience boost.</p><button onclick="toast('Demo purchase')">Buy with XP</button></div>
-  <div class="card"><h2>Mystery box</h2><p>Receive a surprise item.</p><button onclick="toast('Demo purchase')">Buy with XP</button></div>
-  <div class="card"><h2>Readium+</h2><p>$3 / 30 days. Payment claim and founder approval flow.</p><button onclick="toast('Demo payment claim')">Start claim</button></div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="store">
+      <div class="screen-heading"><h1>Store</h1><span>2,450 XP</span></div>
+      <div class="screen-content" id="store-content"></div>
+    </section>
 
-<section class="screen" id="pets">
- <h1>Pet room</h1>
- <div class="screen-body">
-  <div class="card row">
-   <img src="https://readium.ink/split/art-0ac90a5cb9.png" class="badge-art" alt="Pet artwork">
-   <div><h2>Sprout</h2><p>Level 3 companion</p></div>
-  </div>
-  <div class="card"><strong>Hunger</strong><p>██████░░░░ 60%</p><strong>Happiness</strong><p>████████░░ 80%</p></div>
-  <div class="grid two">
-   <button onclick="toast('Pet fed')">Feed</button><button onclick="toast('Played with pet')">Play</button>
-   <button onclick="toast('Trick selected')">Tricks</button><button onclick="toast('Pet room opened')">Customize</button>
-  </div>
-  <div class="card"><strong>Pet options</strong><p>Cat · Dog · Frog · Penguin · Dragon</p><p>Name, colors, pose, bio, and background.</p></div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="pets">
+      <div class="screen-heading"><h1>Your pet</h1><button onclick="go('profile')">Profile</button></div>
+      <div class="screen-content">
+        <img class="art-image" src="https://readium.ink/split/art-0ac90a5cb9.png" alt="Pet artwork">
+        <h2 style="text-align:center">Sprout the frog</h2>
+        <div class="stat-grid">
+          <div class="stat"><strong>80%</strong><span>Hunger</span></div>
+          <div class="stat"><strong>95%</strong><span>Happiness</span></div>
+          <div class="stat"><strong>Level 4</strong><span>Growth</span></div>
+          <div class="stat"><strong>3</strong><span>Tricks</span></div>
+        </div>
+        <div class="inline"><button onclick="toast('Sprout was fed')">Feed</button><button onclick="toast('You played with Sprout')">Play</button></div>
+        <button onclick="toast('Pet room editor opened')">Customize pet room</button>
+      </div>
+    </section>
 
-<section class="screen" id="leaderboard">
- <h1>Leaderboard</h1>
- <div class="toolbar">
-  <button onclick="setBoard('Today')">Today</button><button onclick="setBoard('Week')">Week</button>
-  <button onclick="setBoard('Month')">Month</button><button onclick="setBoard('All time')">All time</button>
- </div>
- <p id="board-period"><strong>Today</strong></p>
- <div class="screen-body compact-list" id="board-list"></div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="leaderboard">
+      <div class="screen-heading"><h1>Leaderboard</h1><span>Top 20</span></div>
+      <div class="screen-content">
+        <div class="tabs" id="leader-tabs">
+          <button class="selected" onclick="leaderMode('today',this)">Today</button>
+          <button onclick="leaderMode('week',this)">Week</button>
+          <button onclick="leaderMode('month',this)">Month</button>
+          <button onclick="leaderMode('all',this)">All time</button>
+        </div>
+        <div class="paged-list" id="leader-list"></div>
+        <div class="page-controls"><button onclick="changePage('leader',-1)">Previous</button><span id="leader-page-label"></span><button onclick="changePage('leader',1)">Next</button></div>
+      </div>
+    </section>
 
-<section class="screen" id="settings">
- <h1>Settings</h1>
- <div class="screen-body" style="overflow:auto">
-  <div class="card"><h2>Display</h2>
-   <div class="toolbar">
-    <button onclick="setTheme('light')">Light</button><button onclick="setTheme('dark')">Dark</button><button onclick="setTheme('pastel')">Pastel tint</button>
-   </div>
-   <label><input type="checkbox" style="width:auto" onchange="document.body.classList.toggle('large-text',this.checked)"> Large text</label>
-   <label><input type="checkbox" style="width:auto" onchange="document.body.classList.toggle('pc-mode',this.checked)"> PC mode</label>
-  </div>
-  <div class="card"><h2>Preferences</h2>
-   <label>Clock format <select><option>12-hour</option><option>24-hour</option></select></label>
-   <p><label><input type="checkbox" style="width:auto" checked> Show online-now panel</label></p>
-   <p><label><input type="checkbox" style="width:auto"> Pin favorite apps</label></p>
-  </div>
-  <div class="card"><h2>Account</h2>
-   <button onclick="toast('Password change demo')">Change password</button>
-   <button onclick="toast('Transfer code: A1B2C3D4E5')">Create device transfer code</button>
-   <p>One-time 10-character code, valid for 15 minutes.</p>
-   <button onclick="toast('Signed out in demo')">Log out</button>
-  </div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="settings">
+      <div class="screen-heading"><h1>Settings</h1><button onclick="go('home')">Done</button></div>
+      <div class="screen-content">
+        <div class="paged-list">
+          <div class="list-row"><div class="row-main"><span class="row-title">Dark mode</span><span class="row-sub">High contrast dark theme</span></div><button onclick="document.body.classList.toggle('dark')">Toggle</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Pastel theme</span><span class="row-sub">Optional Readium colors</span></div><button onclick="document.body.classList.toggle('pastel')">Toggle</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Large text</span><span class="row-sub">Increase reading size</span></div><button onclick="document.body.style.setProperty('--font','22px')">Enable</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Default text</span></div><button onclick="document.body.style.setProperty('--font','19px')">Reset</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">PC mode</span><span class="row-sub">Wider layout</span></div><button onclick="document.body.classList.toggle('pc')">Toggle</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">12 / 24-hour clock</span></div><button onclick="toast('Clock preference changed')">Change</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Favorite apps</span></div><button onclick="toast('Favorite apps editor')">Edit</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Online-now panel</span></div><button onclick="toast('Online panel preference changed')">Toggle</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Change password</span></div><button onclick="toast('Password form opened')">Open</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Device transfer</span><span class="row-sub">One-time code · 15 minutes</span></div><button onclick="toast('Transfer code: DEMO-12345')">Create code</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Log out</span></div><button onclick="toast('Log out confirmation')">Log out</button></div>
+        </div>
+      </div>
+    </section>
 
-<section class="screen" id="mod">
- <h1>Moderator dashboard</h1>
- <div class="screen-body">
-  <div class="card"><h2>Reports queue</h2><p>Review reported messages and posts.</p><button onclick="toast('Report opened')">Review report</button></div>
-  <div class="card"><h2>Bans</h2><p>Temporary bans: 10 minutes to permanent.</p><button onclick="toast('Manual ban form')">Create manual ban</button><button onclick="toast('Banned list opened')">Banned list and unban</button></div>
-  <div class="card"><h2>Moderators</h2><button onclick="toast('Moderator management')">Manage moderators</button></div>
-  <div class="card"><h2>Founder tools</h2><p>XP give/take, badge awards, tagline editing, payment approvals, command panel.</p><button onclick="toast('Founder tools are demo-only')">Open founder tools</button></div>
-  <div class="notice">Bans are manual moderator actions. This demo does not automatically ban users.</div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="mod">
+      <div class="screen-heading"><h1>Moderator dashboard</h1><span class="muted">Staff only</span></div>
+      <div class="screen-content">
+        <div class="stat-grid">
+          <div class="stat"><strong>3</strong><span>Open reports</span></div>
+          <div class="stat"><strong>2</strong><span>Active bans</span></div>
+        </div>
+        <div class="paged-list">
+          <div class="list-row"><div class="row-main"><span class="row-title">Report #104</span><span class="row-sub">General chat · Message report</span></div><button onclick="toast('Report opened')">Review</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Banned users</span><span class="row-sub">Review and unban accounts</span></div><button onclick="toast('Banned list opened')">Open</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Moderator management</span></div><button onclick="toast('Moderator list opened')">Open</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Founder tools</span><span class="row-sub">XP, badges, claims, commands</span></div><button onclick="toast('Founder tools opened')">Open</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">Manual ban</span><span class="row-sub">Temporary, permanent, or device ban</span></div><button onclick="toast('Ban form opened')">Open</button></div>
+        </div>
+        <p class="muted">Demo only. No moderation action is performed.</p>
+      </div>
+    </section>
 
-<section class="screen" id="event">
- <h1>Seasonal event</h1>
- <div class="screen-body">
-  <div class="card">
-   <img src="https://readium.ink/split/outbreak-logo.png" alt="Founder event artwork" style="height:100px">
-   <h2>Monthly event</h2>
-   <p>Story beats, puzzles, codes, teams, and progress.</p>
-  </div>
-  <div class="card"><h2>Your progress</h2><p>Team: Star team</p><p>Puzzles completed: 12</p><p>Daily progress: 3 / 5</p></div>
-  <div class="card"><h2>Event features</h2><p>Personalized codes, daily caps, tap-to-claim hiding spots, story days, village display, and winner badges.</p></div>
-  <div class="card"><h2>Between events</h2><p>Spoiler-free countdown screen. Seasonal logo changes revert after the event.</p></div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="event">
+      <div class="screen-heading"><h1>Seasonal event</h1><span class="muted">Featured</span></div>
+      <div class="screen-content">
+        <img class="art-image" src="https://readium.ink/split/outbreak-logo.png" alt="Event artwork">
+        <h2>Outbreak: the event</h2>
+        <p>Follow the story, solve puzzles, find codes, and earn event progress.</p>
+        <div class="stat-grid">
+          <div class="stat"><strong>4 / 10</strong><span>Story days</span></div>
+          <div class="stat"><strong>12 / 93</strong><span>Puzzles</span></div>
+          <div class="stat"><strong>Team 2</strong><span>Your team</span></div>
+          <div class="stat"><strong>3</strong><span>Daily claims</span></div>
+        </div>
+        <button class="primary" onclick="toast('Event page opened')">Continue event</button>
+        <button onclick="toast('Your event badges')">Event badges</button>
+      </div>
+    </section>
 
-<section class="screen" id="neighborhood">
- <h1>Neighborhood</h1>
- <div class="screen-body">
-  <div class="card"><strong>Post to the neighborhood</strong><textarea placeholder="Share something with the community"></textarea><button onclick="toast('Demo post submitted')">Post</button></div>
-  <div class="card"><strong>Alex</strong><p>Anyone playing later?</p><button onclick="toast('Comments opened')">Comments</button></div>
-  <div class="card"><strong>Jordan</strong><p>Working on a new Poxel drawing.</p><button onclick="toast('Comments opened')">Comments</button></div>
- </div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="neighborhood">
+      <div class="screen-heading"><h1>Neighborhood</h1><button onclick="toast('New post form opened')">New post</button></div>
+      <div class="screen-content">
+        <div class="paged-list">
+          <div class="list-row"><div class="row-main"><span class="row-title">chickn</span><span class="row-sub">Anyone playing games today?</span></div><button onclick="toast('Comments opened')">Comments</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">starfallfan</span><span class="row-sub">I finally finished the quest!</span></div><button onclick="toast('Comments opened')">Comments</button></div>
+          <div class="list-row"><div class="row-main"><span class="row-title">pixelpal</span><span class="row-sub">Made a new pixel-art avatar.</span></div><button onclick="toast('Comments opened')">Comments</button></div>
+        </div>
+        <div class="page-controls"><button onclick="toast('Previous posts')">Previous</button><span class="muted">Page 1 of 1</span><button onclick="toast('More posts')">Next</button></div>
+      </div>
+    </section>
 
-<section class="screen" id="art">
- <h1>Founder art gallery</h1>
- <p>All catalogued root and split image assets are shown below.</p>
- <div class="screen-body art-grid" id="art-gallery"></div>
- <button onclick="go('home')">Back home</button>
-</section>
+    <section class="screen" id="art">
+      <div class="screen-heading"><h1>Founder artwork</h1><span class="muted">Original assets</span></div>
+      <div class="screen-content">
+        <div class="art-grid" id="art-grid"></div>
+        <div class="page-controls"><button onclick="changePage('art',-1)">Previous</button><span id="art-count"></span><button onclick="changePage('art',1)">Next</button></div>
+      </div>
+    </section>
 
-<section class="screen" id="app-page">
- <h1 id="app-page-title">App</h1>
- <div class="screen-body" id="app-page-content"></div>
- <button onclick="go('apps')">Back to all apps</button>
-</section>
+    <div id="toast" role="status"></div>
+  </main>
 
-</main>
-<nav class="bottom-nav" id="dock" aria-label="Main navigation">
- <button onclick="go('home')">Home</button>
- <button onclick="go('chat')">Chat</button>
- <button onclick="go('dms')">DMs</button>
- <button onclick="go('apps')">Apps</button>
- <button onclick="go('profile')">Profile</button>
-</nav>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
+    <button onclick="go('home')" data-nav="home" class="active">Home</button>
+    <button onclick="go('chat')" data-nav="chat">Chat</button>
+    <button onclick="go('rooms')" data-nav="rooms">Rooms</button>
+    <button onclick="go('apps')" data-nav="apps">Apps</button>
+    <button onclick="go('games')" data-nav="games">Games</button>
+    <button onclick="go('profile')" data-nav="profile">Profile</button>
+  </nav>
 </div>
-<div id="toast" role="status"></div>
 
 <script>
-const A='https://readium.ink/split/';
-const ROOT='https://readium.ink/';
-const artFiles=[
-'2048.png','alchemy.png','art-0341dcbe3f.png','art-0a13b12a64.svg','art-0ac90a5cb9.png',
-'art-0c277657a4.png','art-11d939c4ae.png','art-121fe41ff1.png','art-1468adfe45.png',
-'art-18bce0586b.png','art-18c4bb1fb0.png','art-1a931200cf.png','art-1f0833639c.png',
-'art-28998e7482.png','art-298d4df239.png','art-2e2badc17a.png','art-2f5076cd66.png',
-'art-37b092d4f3.png','art-39a7d733bf.png','art-3a021358a6.png','art-3d976f2664.png',
-'art-3ed844de18.png','art-4397cc4008.png','art-4862859d39.png','art-4a32750fe0.png',
-'art-4b6ef48a3c.png','art-4f3d50c5d6.png','art-571dc769c4.png','art-5733368b9b.png',
-'art-5763d77a9d.png','art-5c6fefd902.png','art-5cc43651a6.png','art-5f52e9c508.png',
-'art-60ba7c6eb4.png','art-6106217cbb.png','art-67f45e044b.png','art-76cfec8442.png',
-'art-771a135526.png','art-78140684f4.png','art-7a31e7a219.png','art-7a747e0f1a.png',
-'art-7b85299402.png','art-7ccf0e1e57.png','art-7df0abbe6a.png','art-7e19b1a72b.png',
-'art-83b531b053.png','art-88795131b1.png','art-88ada2fb42.png','art-8ae45e40e1.png',
-'art-8cbe08416e.png','art-8d7abf6f4b.png','art-8e544567f0.png','art-907a94ac1d.png',
-'art-95cf28ad83.png','art-9b813acb12.png','art-9de389e45e.png','art-9ee051aab8.png',
-'art-a12fd0ff54.png','art-a1552d6fab.png','art-a293aa335a.png','art-a3e48db8ae.png',
-'art-a400b6f9bc.png','art-a52da280a5.png','art-a5615cdd5e.png','art-a982412bc0.png',
-'art-af7cf2ec0d.png','art-b25eee3e41.png','art-b4345865d9.png','art-bd8c05d2d8.png',
-'art-bdb5d64480.png','art-bec898a75b.png','art-c07ad0ab63.png','art-c2be117e82.png',
-'art-c7b845c069.png','art-c7d84a863c.png','art-cdfb746d1a.png','art-d881b7fa76.png',
-'art-ddf391a03e.png','art-de54a34348.png','art-e05fc24252.png','art-e38824e599.png',
-'art-e6da782937.png','art-e78e35bed4.png','art-e878ad3e84.png','art-e8e9f04064.png',
-'art-eba20eee3f.png','art-ec7c908f94.png','art-ee3c0e20a6.png','art-f0b83452d2.png',
-'art-f1a70248e6.png','art-f36c5f7825.png','art-f7cea016e0.png','art-fc553abace.png',
-'chess.png','connect-four.png','cookie-clicker.png','cookie.png',
-'covered-wagons-crossing-the-plains.jpg','critter-catch.png','img.png','life-sim.png',
-'oregon-trail.jpg','outbreak-logo.png','outbreak.png','pictionary.png','play-your-luck.png',
-'snake.png','solitaire.png','starfall.png','tic-tac-toe.png','would-you-rather.jpg',
-'zaya-s-game-of-life.png'
+const $ = id => document.getElementById(id);
+const pages = {apps:0,games:0,dm:0,leader:0,art:0,room:0};
+const pageSize = 6;
+let selectedMessage = null;
+let currentGame = "";
+let leaderPeriod = "today";
+let activeDM = "Moss";
+
+const rooms = [
+  ["General chat","The main community room"],
+  ["Introductions","Say hello"],
+  ["Games","Talk about games"],
+  ["Art and creativity","Share what you make"],
+  ["School","Study and chat"],
+  ["Music","What are you listening to?"],
+  ["Suggestions","Ideas for Readium"],
+  ["Off topic","Anything else"]
 ];
-const rootFiles=['logo.png','logo.gif','christmas-logo.gif','favicon.png','favicon.ico'];
-const games=[
-['Tic-tac-toe','tic-tac-toe.png'],['Connect Four','connect-four.png'],['Chess','chess.png'],
-['Solitaire','solitaire.png'],['2048','2048.png'],['Life Sim','life-sim.png'],
-['Game of Life','zaya-s-game-of-life.png'],['Alchemy','alchemy.png'],['Pictionary','pictionary.png'],
-['Would You Rather','would-you-rather.jpg'],['Critter Catch','critter-catch.png'],
-['Fishing','art-0341dcbe3f.png'],['Cooking','cookie.png'],['Quiz','starfall.png'],
-['Outbreak','outbreak.png'],['Oregon Trail','oregon-trail.jpg'],['Starfall','starfall.png'],
-['Cookie Clicker','cookie-clicker.png'],['Runner games','snake.png'],['Spin wheel','play-your-luck.png']
+let messages = [
+  ["chickn","welcome to readium!","10:02"],
+  ["Moss","hey everyone","10:03"],
+  ["pixelpal","Does anyone want to play 2048?","10:04"],
+  ["starfallfan","I just unlocked a new area.","10:05"],
+  ["chickn","That is awesome!","10:06"],
+  ["Moss","I will join in a minute","10:07"]
 ];
-const apps={
- 'DMs':'dms','Neighborhood':'neighborhood','Suggestions':'Suggestions','Blog':'Blog',
- 'Docs':'Docs','Notes':'Notes','Poems and stories':'Poems and stories','Poxel':'Poxel',
- 'AI assistant':'AI assistant','Wikipedia':'Wikipedia','Weather':'Weather','News':'News',
- 'Maps':'Maps','Reddit':'Reddit','Pinterest':'Pinterest','Mail':'Mail','Changelog':'Changelog'
-};
-const sampleMessages=[
- ['Alex','Hey everyone!'],['Jordan','Welcome to the lounge.'],['Mia','What should we play today?'],
- ['Sam','I vote for Connect Four.'],['Alex','Sounds good to me.']
+let dmMessages = [
+  ["Moss","Hey! How are you?","Yesterday"],
+  ["You","Doing good, thanks!","Yesterday"],
+  ["Moss","Want to play a game later?","Today"]
 ];
-let selectedMessage=0,chatOffset=0,currentRoom='The lounge',board='Today';
-function go(id){
- document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
- const target=document.getElementById(id);if(target)target.classList.add('active');
- const hide=['chat','rooms','games','game','dmthread'];
- document.getElementById('dock').classList.toggle('hidden',hide.includes(id));
- if(id==='chat')renderChat();
+
+const apps = [
+  ["DMs","Social"],["Neighborhood","Social"],["Suggestions","Social"],
+  ["Blog","Social"],["Docs","Tools"],["Notes","Tools"],
+  ["Poems and stories","Lifestyle"],["Poxel","Tools"],
+  ["AI assistant","Tools"],["Wikipedia","Tools"],["Weather","Lifestyle"],
+  ["News","Lifestyle"],["Maps","Lifestyle"],["Reddit","Social"],
+  ["Pinterest","Lifestyle"],["Mail","Tools"],["Changelog","Readium"]
+];
+const games = [
+  ["Tic-tac-toe","tic-tac-toe.png"],["Connect Four","connect-four.png"],
+  ["Chess","chess.png"],["Solitaire","solitaire.png"],["2048","2048.png"],
+  ["Life Sim","life-sim.png"],["Game of Life","zaya-s-game-of-life.png"],
+  ["Alchemy","alchemy.png"],["Pictionary","pictionary.png"],
+  ["Would You Rather","would-you-rather.jpg"],["Critter Catch","critter-catch.png"],
+  ["Fishing","art-0341dcbe3f.png"],["Cooking","cookie.png"],["Quiz","art-0ac90a5cb9.png"],
+  ["Outbreak","outbreak.png"],["Oregon Trail","oregon-trail.jpg"],
+  ["Starfall","starfall.png"],["Cookie Clicker","cookie-clicker.png"],
+  ["Runner","snake.png"],["Daily rewards","play-your-luck.png"]
+];
+const rootArt = ["logo.png","logo.gif","christmas-logo.gif","favicon.png","favicon.ico"];
+const splitArt = [
+"2048.png","alchemy.png","art-0341dcbe3f.png","art-0a13b12a64.svg",
+"art-0ac90a5cb9.png","art-0c277657a4.png","art-11d939c4ae.png",
+"art-121fe41ff1.png","art-1468adfe45.png","art-18bce0586b.png",
+"art-18c4bb1fb0.png","art-1a931200cf.png","art-1f0833639c.png",
+"art-28998e7482.png","art-298d4df239.png","art-2e2badc17a.png",
+"art-2f5076cd66.png","art-37b092d4f3.png","art-39a7d733bf.png",
+"art-3a021358a6.png","art-3d976f2664.png","art-3ed844de18.png",
+"art-4397cc4008.png","art-4862859d39.png","art-4a32750fe0.png",
+"art-4b6ef48a3c.png","art-4f3d50c5d6.png","art-571dc769c4.png",
+"art-5733368b9b.png","art-5763d77a9d.png","art-5c6fefd902.png",
+"art-5cc43651a6.png","art-5f52e9c508.png","art-60ba7c6eb4.png",
+"art-6106217cbb.png","art-67f45e044b.png","art-76cfec8442.png",
+"art-771a135526.png","art-78140684f4.png","art-7a31e7a219.png",
+"art-7a747e0f1a.png","art-7b85299402.png","art-7ccf0e1e57.png",
+"art-7df0abbe6a.png","art-7e19b1a72b.png","art-83b531b053.png",
+"art-88795131b1.png","art-88ada2fb42.png","art-8ae45e40e1.png",
+"art-8cbe08416e.png","art-8d7abf6f4b.png","art-8e544567f0.png",
+"art-907a94ac1d.png","art-95cf28ad83.png","art-9b813acb12.png",
+"art-9de389e45e.png","art-9ee051aab8.png","art-a12fd0ff54.png",
+"art-a1552d6fab.png","art-a293aa335a.png","art-a3e48db8ae.png",
+"art-a400b6f9bc.png","art-a52da280a5.png","art-a5615cdd5e.png",
+"art-a982412bc0.png","art-af7cf2ec0d.png","art-b25eee3e41.png",
+"art-b4345865d9.png","art-bd8c05d2d8.png","art-bdb5d64480.png",
+"art-bec898a75b.png","art-c07ad0ab63.png","art-c2be117e82.png",
+"art-c7b845c069.png","art-c7d84a863c.png","art-cdfb746d1a.png",
+"art-d881b7fa76.png","art-ddf391a03e.png","art-de54a34348.png",
+"art-e05fc24252.png","art-e38824e599.png","art-e6da782937.png",
+"art-e78e35bed4.png","art-e878ad3e84.png","art-e8e9f04064.png",
+"art-eba20eee3f.png","art-ec7c908f94.png","art-ee3c0e20a6.png",
+"art-f0b83452d2.png","art-f1a70248e6.png","art-f36c5f7825.png",
+"art-f7cea016e0.png","art-fc553abace.png","chess.png",
+"connect-four.png","cookie-clicker.png","cookie.png",
+"covered-wagons-crossing-the-plains.jpg","critter-catch.png",
+"img.png","life-sim.png","oregon-trail.jpg","outbreak-logo.png",
+"outbreak.png","pictionary.png","play-your-luck.png","snake.png",
+"solitaire.png","starfall.png","tic-tac-toe.png","would-you-rather.jpg",
+"zaya-s-game-of-life.png"
+];
+
+function go(id) {
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const target = $(id);
+  if (!target) return;
+  target.classList.add("active");
+  const noDock = ["chat","dmthread","game"];
+  $("app").classList.toggle("hide-nav",noDock.includes(id));
+  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===id));
+  if (id==="chat") { renderChat(); $("chat-log").scrollTop=$("chat-log").scrollHeight; }
+  if (id==="rooms") renderRooms();
+  if (id==="dms") renderDMs();
+  if (id==="apps") renderApps();
+  if (id==="games") renderGames();
+  if (id==="leaderboard") renderLeaderboard();
+  if (id==="art") renderArt();
+  $("main").focus?.();
 }
-function toast(msg){
- const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+function toast(message) {
+  const t=$("toast"); t.textContent=message; t.style.display="block";
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>t.style.display="none",1800);
 }
-function openGame(name,file){
- document.getElementById('game-title').textContent=name;
- document.getElementById('game-art-card').innerHTML='<img src="'+A+file+'" alt="'+name+' artwork" style="height:120px"><p>'+name+'</p>';
- go('game');
+function renderChat() {
+  $("chat-log").innerHTML="";
+  messages.forEach((m,i)=>{
+    const el=document.createElement("div");
+    el.className="message";
+    el.innerHTML=`<strong>${escapeHTML(m[0])}</strong><time>${escapeHTML(m[2])}</time><p>${escapeHTML(m[1])}</p>`;
+    el.onclick=()=>selectMessage(i,el);
+    $("chat-log").appendChild(el);
+  });
 }
-function renderTiles(){
- const g=document.getElementById('games-grid');
- g.innerHTML=games.map(([n,f])=>'<button class="tile" onclick="openGame('+JSON.stringify(n)+','+JSON.stringify(f)+')"><img src="'+A+f+'" alt=""><span>'+n+'</span></button>').join('');
- const groups={
-  'social-grid':['DMs','Neighborhood','Suggestions','Blog'],
-  'game-app-grid':['Games'],
-  'tool-grid':['Docs','Notes','Poems and stories','Poxel','AI assistant','Wikipedia','Weather','News','Maps','Reddit','Pinterest','Mail'],
-  'readium-grid':['Changelog','Store','Pets','Leaderboard','Settings','Founder art']
- };
- Object.entries(groups).forEach(([id,names])=>{
-  document.getElementById(id).innerHTML=names.map(n=>'<button class="tile" onclick="openApp('+JSON.stringify(n)+')"><span>'+n+'</span></button>').join('');
- });
+function selectMessage(i,el) {
+  clearMessageSelection();
+  selectedMessage=i; el.classList.add("selected");
+  $("chat-actions").classList.add("visible");
 }
-function openApp(name){
- if(name==='Games'){go('games');return}
- if(name==='Store'){go('store');return}
- if(name==='Pets'){go('pets');return}
- if(name==='Leaderboard'){go('leaderboard');return}
- if(name==='Settings'){go('settings');return}
- if(name==='Founder art'){go('art');return}
- document.getElementById('app-page-title').textContent=name;
- const descriptions={
-  'DMs':'Direct conversations, message requests, group chats, and read receipts.',
-  'Neighborhood':'Community posts, rate limits, comments, and discussion.',
-  'Suggestions':'Post ideas and bugs, vote, comment, and browse open, completed, and rejected suggestions. Moderators can mark items complete or rejected.',
-  'Blog':'Flipbook-style blog posts with page navigation and comments from Readium accounts.',
-  'Docs':'Account-synced documents, autosave, share by username, collaboration notifications, and download as .txt.',
-  'Notes':'Create and save personal notes.',
-  'Poems and stories':'Publish, explore, comment on, and download poems and stories as .txt.',
-  'Poxel':'Pixel-art studio with 8×8, 16×16, and 32×32 canvases, palette, gallery, and set-as-profile-picture option.',
-  'AI assistant':'Assistant chat with daily message limits. Optional API key stays on this device.',
-  'Wikipedia':'Search articles, view featured content, on-this-day, random article, and saved pages.',
-  'Weather':'Weather information and location selection.',
-  'News':'Browse news articles and open article details.',
-  'Maps':'Text directions and map tools. Requires Readium+.',
-  'Reddit':'Reddit reader. Requires Readium+ and API approval.',
-  'Pinterest':'Connecting soon.',
-  'Mail':'Read-only mail shell. Beta.',
-  'Changelog':'Recent Readium updates and release notes.'
- };
- document.getElementById('app-page-content').innerHTML=
- '<div class="card"><p>'+descriptions[name]+'</p></div>'+
- '<div class="card"><strong>Demo content</strong><p>This is a separate app page, not a popup. The final implementation connects supported features to the existing Readium data.</p></div>'+
- '<div class="card"><input placeholder="Search or enter a title"><button onclick="toast('+JSON.stringify(name+' demo action')+')">Continue</button></div>';
- go('app-page');
+function clearMessageSelection() {
+  selectedMessage=null;
+  document.querySelectorAll(".message").forEach(m=>m.classList.remove("selected"));
+  $("chat-actions").classList.remove("visible");
 }
-function renderRooms(){
- const names=['The lounge','Games','Art and creativity','Private room','Study room','Announcements'];
- document.getElementById('room-list').innerHTML=names.map(n=>'<button onclick="chooseRoom('+JSON.stringify(n)+')">'+n+'　☆</button>').join('');
+function sendMessage(e) {
+  e.preventDefault();
+  const input=$("chat-input"), value=input.value.trim();
+  if (!value) return;
+  messages.push(["You",value,new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})]);
+  input.value=""; renderChat();
+  $("chat-log").scrollTop=$("chat-log").scrollHeight;
 }
-function chooseRoom(n){currentRoom=n;document.getElementById('chat-room-name').textContent=n;go('chat')}
-function filterRooms(){
- const q=document.getElementById('room-search').value.toLowerCase();
- document.querySelectorAll('#room-list button').forEach(b=>b.classList.toggle('hidden',!b.textContent.toLowerCase().includes(q)));
+function renderRooms() {
+  const query=$("room-search").value.toLowerCase();
+  const filtered=rooms.filter(r=>r.join(" ").toLowerCase().includes(query));
+  const start=pages.room*5, shown=filtered.slice(start,start+5);
+  $("room-list").innerHTML=shown.map(r=>`<div class="list-row"><div class="row-main"><span class="row-title">${escapeHTML(r[0])}</span><span class="row-sub">${escapeHTML(r[1])}</span></div><button onclick="openRoom('${escapeJS(r[0])}')">Open</button></div>`).join("");
+  $("room-page-label").textContent=`${filtered.length?pages.room+1:0} / ${Math.max(1,Math.ceil(filtered.length/5))}`;
 }
-function renderChat(){
- const list=sampleMessages.slice(Math.max(0,chatOffset),Math.max(0,chatOffset)+5);
- document.getElementById('chatlog').innerHTML=list.map(([u,m],i)=>'<div class="message '+(i===selectedMessage?'active':'')+'" onclick="selectMessage('+i+')"><strong>'+u+'</strong>'+m+'</div>').join('');
+function roomPage(delta) {
+  const query=$("room-search").value.toLowerCase();
+  const count=rooms.filter(r=>r.join(" ").toLowerCase().includes(query)).length;
+  pages.room=Math.max(0,Math.min(Math.ceil(count/5)-1,pages.room+delta)); renderRooms();
 }
-function selectMessage(i){selectedMessage=i;renderChat()}
-function chatPage(n){chatOffset=Math.max(0,Math.min(sampleMessages.length-1,chatOffset+n));renderChat()}
-function sendMessage(){
- const i=document.getElementById('chat-input');if(!i.value.trim())return;
- sampleMessages.push(['You',i.value.trim()]);i.value='';chatOffset=Math.max(0,sampleMessages.length-5);renderChat();
+function openRoom(name) {
+  $("chat-room-name").textContent=name;
+  go("chat");
 }
-function messageAction(a){toast(a+' selected for message '+(selectedMessage+1))}
-function filterApps(){
- const q=document.getElementById('app-search').value.toLowerCase();
- document.querySelectorAll('#apps .tile').forEach(b=>b.classList.toggle('hidden',!b.textContent.toLowerCase().includes(q)));
+function renderDMs() {
+  const list=[["Moss","Hey! How are you?","2 min ago"],["pixelpal","Want to share art?","Yesterday"],["starfallfan","Game invite","Monday"],["River","Thanks!","Monday"]];
+  const start=pages.dm*5;
+  $("dm-list").innerHTML=list.slice(start,start+5).map(d=>`<div class="list-row"><div class="row-main"><span class="row-title">${d[0]}</span><span class="row-sub">${d[1]} · ${d[2]}</span></div><button onclick="openDM('${d[0]}')">Open</button></div>`).join("");
+  $("dm-page-label").textContent=`${pages.dm+1} / 1`;
 }
-function setTheme(t){
- document.body.classList.remove('dark','pastel');
- if(t==='dark')document.body.classList.add('dark');
- if(t==='pastel')document.body.classList.add('pastel');
+function openDM(name) {
+  activeDM=name; $("dm-title").textContent=name;
+  $("dm-log").innerHTML=dmMessages.map(m=>`<div class="message"><strong>${escapeHTML(m[0])}</strong><time>${escapeHTML(m[2])}</time><p>${escapeHTML(m[1])}</p></div>`).join("");
+  go("dmthread");
 }
-function setBoard(p){
- board=p;document.getElementById('board-period').innerHTML='<strong>'+p+'</strong>';
- renderBoard();
+function sendDM(e) {
+  e.preventDefault();
+  const input=$("dm-input"),v=input.value.trim(); if(!v)return;
+  dmMessages.push(["You",v,"Now"]); input.value=""; openDM(activeDM);
 }
-function renderBoard(){
- document.getElementById('board-list').innerHTML=[
-  ['1','Alex','2,410 XP'],['2','Mia','1,250 XP'],['3','Jordan','980 XP'],
-  ['4','Sam','850 XP'],['5','Taylor','720 XP']
- ].map(([rank,name,xp])=>'<div class="card"><strong>'+rank+'. '+name+'</strong><p>'+xp+'</p></div>').join('');
+function renderApps() {
+  const q=$("app-search").value.toLowerCase();
+  const list=apps.filter(a=>a[0].toLowerCase().includes(q)||a[1].toLowerCase().includes(q));
+  const start=pages.apps*pageSize, shown=list.slice(start,start+pageSize);
+  $("app-grid").innerHTML=shown.map(a=>`<button onclick="openApp('${escapeJS(a[0])}')"><span>${escapeHTML(a[0])}</span><small>${escapeHTML(a[1])}</small></button>`).join("");
+  $("apps-page-label").textContent=pages.apps+1;
+  $("apps-count").textContent=`${list.length?start+1:0}–${Math.min(start+pageSize,list.length)} of ${list.length}`;
 }
-function renderArt(){
- const gallery=document.getElementById('art-gallery');
- const files=[...rootFiles.map(f=>({f,src:ROOT+f})),...artFiles.map(f=>({f,src:A+f}))];
- gallery.innerHTML=files.map(({f,src})=>'<div class="art-item"><img src="'+src+'" alt="'+f+'"><span>'+f+'</span></div>').join('');
+function openApp(name) {
+  $("app-title").textContent=name;
+  const descriptions={
+    "DMs":"Request-based private messages, group chats, read receipts, and your inbox.",
+    "Neighborhood":"Community posts, comments, and rate-limited sharing.",
+    "Suggestions":"Submit ideas or bugs, vote, comment, and browse open, completed, and rejected suggestions.",
+    "Blog":"Read flipbook-style blog posts and leave comments with your Readium account.",
+    "Docs":"Account-synced documents, autosave, sharing by username, notifications, and .txt downloads.",
+    "Notes":"Create and organize private notes.",
+    "Poems and stories":"Publish writing, explore community work, comment, and download .txt files.",
+    "Poxel":"Pixel-art studio with 8×8, 16×16, and 32×32 canvases, palette, gallery, and profile-picture export.",
+    "AI assistant":"Assistant chat with a daily message limit. Optional API key stays on this device.",
+    "Wikipedia":"Search articles, browse featured pages, on-this-day, random article, and saved pages.",
+    "Weather":"A simple weather reader.",
+    "News":"Read a paged news feed.",
+    "Maps":"Text directions for Readium+ members.",
+    "Reddit":"Read Reddit through the Readium+ app when API access is available.",
+    "Pinterest":"Connecting soon.",
+    "Mail":"Read-only mail shell. Beta.",
+    "Changelog":"Read the latest Readium updates."
+  };
+  $("app-content").innerHTML=`
+    <p>${escapeHTML(descriptions[name]||"Readium app")}</p>
+    <div class="notice">This demo shows the destination and navigation. The live service and account data are not connected.</div>
+    <div class="paged-list">
+      ${appRows(name)}
+    </div>
+    <button onclick="toast('${escapeJS(name)} opened')">Open ${escapeHTML(name)}</button>`;
+  go("app-page");
 }
-function init(){
- renderTiles();renderRooms();renderBoard();renderArt();renderChat();
- document.getElementById('profile-badges').innerHTML=
-  ['art-0341dcbe3f.png','art-0ac90a5cb9.png','art-0c277657a4.png'].map(f=>'<img class="badge-art" src="'+A+f+'" alt="Founder badge artwork">').join('');
+function appRows(name) {
+  const rows={
+    "Suggestions":["Open suggestions","Completed","Rejected","My suggestions"],
+    "Docs":["My documents","Shared with me","Create document"],
+    "Notes":["My notes","New note"],
+    "Poems and stories":["Explore writing","My drafts","Publish"],
+    "Wikipedia":["Search","Featured","On this day","Random article","Saved pages"],
+    "Maps":["Search a place","Text directions","Saved places"],
+    "Poxel":["8 × 8 canvas","16 × 16 canvas","32 × 32 canvas","Gallery"],
+    "AI assistant":["New conversation","Daily usage"],
+    "Blog":["Latest posts","Explore blogs","My posts"],
+    "Changelog":["Latest changes","Earlier updates"]
+  };
+  return (rows[name]||["Featured","Explore","Your saved items"]).map(r=>`<div class="list-row"><span>${escapeHTML(r)}</span><button onclick="toast('${escapeJS(r)} selected')">Open</button></div>`).join("");
+}
+function renderGames() {
+  const start=pages.games*pageSize, shown=games.slice(start,start+pageSize);
+  $("game-grid").innerHTML=shown.map(g=>`<button onclick="openGame('${escapeJS(g[0])}')"><img src="https://readium.ink/split/${g[1]}" alt=""><span>${escapeHTML(g[0])}</span></button>`).join("");
+  $("games-count").textContent=`${start+1}–${Math.min(start+pageSize,games.length)} of ${games.length}`;
+}
+function openGame(name) {
+  currentGame=name; $("game-title").textContent=name;
+  const descriptions={
+    "Tic-tac-toe":"Play a local match or challenge a friend.",
+    "Connect Four":"Take turns dropping pieces into the board.",
+    "Chess":"Full chess board, saved games, and leaderboards.",
+    "Solitaire":"A quiet card game.",
+    "2048":"Combine matching tiles to reach 2048.",
+    "Life Sim":"A life simulation with choices, events, and story arcs.",
+    "Game of Life":"Create patterns and watch cellular automata evolve.",
+    "Alchemy":"Combine discoveries to create new elements.",
+    "Pictionary":"Draw and guess with friends.",
+    "Would You Rather":"Choose between two questions and see community votes.",
+    "Critter Catch":"Collect creatures, battle, and upgrade gear.",
+    "Fishing":"Explore ponds, rivers, and oceans; fill orders and upgrade equipment.",
+    "Cooking":"Prepare recipes and serve customers.",
+    "Quiz":"Answer questions and track your score.",
+    "Outbreak":"A strategy game about a spreading outbreak.",
+    "Oregon Trail":"Make choices and lead your group along the trail.",
+    "Starfall":"Explore an RPG world and complete quests.",
+    "Cookie Clicker":"Build your cookie total and upgrades.",
+    "Runner":"A quick reflex game.",
+    "Daily rewards":"Spin the wheel, complete quests, and claim daily rewards."
+  };
+  const asset=games.find(g=>g[0]===name)?.[1];
+  $("game-content").innerHTML=`
+    <img class="art-image" src="https://readium.ink/split/${asset}" alt="${escapeHTML(name)} artwork">
+    <p>${escapeHTML(descriptions[name]||"Play a Readium game.")}</p>
+    <div class="stat-grid">
+      <div class="stat"><strong>0</strong><span>Demo score</span></div>
+      <div class="stat"><strong>Local</strong><span>Game mode</span></div>
+    </div>
+    <button class="primary" onclick="toast('${escapeJS(name)} demo started')">Start game</button>
+    <button onclick="toast('Leaderboard opened')">Leaderboard</button>
+    <button onclick="toast('Saved game opened')">Saved game</button>`;
+  go("game");
+}
+function renderLeaderboard() {
+  const names=[["Moss",1820],["chickn",1600],["pixelpal",1420],["starfallfan",1210],["River",980],["Fern",840],["Cloud",790],["Nova",720],["Wren",650],["Pond",590],["Ash",540],["Maple",510]];
+  const start=pages.leader*6;
+  $("leader-list").innerHTML=names.slice(start,start+6).map((u,i)=>`<div class="list-row"><div class="row-main"><span class="row-title">${start+i+1}. ${u[0]} ${u[0]==="chickn"?"✓":""}</span><span class="row-sub">${u[1]} XP · ${leaderPeriod}</span></div><button onclick="toast('Profile: ${u[0]}')">Profile</button></div>`).join("");
+  $("leader-page-label").textContent=`${pages.leader+1} / 2`;
+}
+function leaderMode(mode,button) {
+  leaderPeriod=mode;
+  document.querySelectorAll("#leader-tabs button").forEach(b=>b.classList.remove("selected"));
+  button.classList.add("selected"); pages.leader=0; renderLeaderboard();
+}
+function renderArt() {
+  const all=[...rootArt.map(x=>"ROOT/"+x),...splitArt.map(x=>"split/"+x)];
+  const start=pages.art*16,shown=all.slice(start,start+16);
+  $("art-grid").innerHTML=shown.map(x=>{
+    const url=x.startsWith("ROOT/")?"https://readium.ink/"+x.slice(5):"https://readium.ink/"+x;
+    return `<button title="${escapeHTML(x)}"><img src="${url}" alt="${escapeHTML(x)}" loading="lazy"></button>`;
+  }).join("");
+  $("art-count").textContent=`${start+1}–${Math.min(start+16,all.length)} of ${all.length}`;
+}
+function changePage(which,delta) {
+  const max={apps:Math.ceil(apps.length/pageSize)-1,games:Math.ceil(games.length/pageSize)-1,dm:0,leader:1,art:Math.ceil((rootArt.length+splitArt.length)/16)-1}[which]||0;
+  pages[which]=Math.max(0,Math.min(max,pages[which]+delta));
+  if(which==="apps")renderApps();
+  if(which==="games")renderGames();
+  if(which==="dm")renderDMs();
+  if(which==="leader")renderLeaderboard();
+  if(which==="art")renderArt();
+}
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function escapeJS(value) { return String(value).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+
+function renderStore() {
+  const items=[["Profile theme","400 XP"],["2× XP boost · 24 hours","800 XP"],["Mystery box","250 XP"],["Exclusive badge","600 XP"]];
+  $("store-content").innerHTML=items.map(i=>`<div class="list-row"><div class="row-main"><span class="row-title">${i[0]}</span><span class="row-sub">${i[1]}</span></div><button onclick="toast('Purchase preview: ${escapeJS(i[0])}')">Buy</button></div>`).join("")+
+  `<p class="muted">Readium+ is $3 per 30 days. Demo payment claims are not processed.</p><button onclick="toast('Readium+ details opened')">Readium+</button><button onclick="toast('Donation link opened')">Support Readium</button>`;
+}
+function init() {
+  renderChat(); renderRooms(); renderDMs(); renderApps(); renderGames();
+  renderLeaderboard(); renderArt(); renderStore();
+  // Add store screen content from the store template.
+  const store=document.createElement("section");
+  store.className="screen"; store.id="store";
+  store.innerHTML='<div class="screen-heading"><h1>Store</h1><span>2,450 XP</span></div><div class="screen-content" id="store-content"></div>';
+  // The store screen is already in the page; just populate it.
+  renderStore();
 }
 init();
 </script>
