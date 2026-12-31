@@ -3,23 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Readium — redesign demo (stage 3)</title>
+<title>Readium — redesign demo (stage 3, revised)</title>
 <style>
 /* ============================================================
-   READIUM REDESIGN — STAGE 3 DEMO
-   E-ink first: grayscale, flat borders, no shadows/gradients/
-   transitions/animations (spin wheel excepted), zero-scroll
-   except chat, big tap targets, whitespace, type hierarchy.
-   Pastel is a restrained accent only (off by default).
+   READIUM — clean e-ink redesign (Rekindle-inspired spirit)
+   Grayscale-first. Flat borders. No gradients/shadows/transitions.
+   No animations at all. No emoji glyphs. No hover states.
+   Chat scrolls; every other screen fits one Kindle viewport
+   and navigates by paging buttons.
+   Pastel is a restrained, off-by-default accent only.
    ============================================================ */
 :root{
-  --bg:#f5f3ee;
+  --bg:#f7f6f2;
   --panel:#ffffff;
-  --ink:#1b1b1b;
-  --muted:#6b6b6b;
-  --line:#1b1b1b;
-  --line-soft:#c9c5bb;
-  --accent:#1b1b1b;
+  --ink:#1a1a1a;
+  --muted:#6a6a6a;
+  --line:#1a1a1a;
+  --line-soft:#c8c5bc;
+  --accent:#1a1a1a;
   --accent-ink:#ffffff;
   --ok:#1f5f1f;
   --warn:#7a4b00;
@@ -33,15 +34,8 @@ html[data-theme="dark"]{
   --line:#ececec; --line-soft:#3a3a3a; --accent:#ececec; --accent-ink:#141414;
   --ok:#8fd08f; --warn:#e0b060; --bad:#e08a8a;
 }
-/* Pastel: restrained accent only — grayscale-first stays */
-html[data-pastel="on"]{
-  --accent:#f8dbe5;
-  --accent-ink:#974b66;
-}
-html[data-pastel="on"][data-theme="dark"]{
-  --accent:#6b4557;
-  --accent-ink:#ffe3ee;
-}
+html[data-pastel="on"]{ --accent:#f8dbe5; --accent-ink:#974b66; }
+html[data-pastel="on"][data-theme="dark"]{ --accent:#6b4557; --accent-ink:#ffe3ee; }
 html[data-large="on"]{ font-size:19px; }
 html[data-pc="on"]{ --px:960px; }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -60,22 +54,22 @@ body{display:flex;justify-content:center;align-items:stretch;}
 .topbar{
   display:flex;align-items:center;gap:8px;
   padding:6px 10px;border-bottom:2px solid var(--line);
-  background:var(--panel);flex:0 0 auto;min-height:48px;
+  background:var(--panel);flex:0 0 auto;min-height:46px;
 }
 .topbar .brand{
   font-family:var(--font);font-weight:700;font-size:1.1rem;
   cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;
 }
-.topbar .brand img{height:30px;width:auto;display:block;}
+.topbar .brand img{height:28px;width:auto;display:block;}
 .topbar .spacer{flex:1;}
 .topbar .who{
-  font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;
+  font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;max-width:120px;cursor:pointer;
 }
 .icon-btn{
   border:2px solid var(--line);background:var(--panel);color:var(--ink);
   min-width:40px;min-height:40px;padding:4px 8px;font-family:var(--ui);
-  font-size:.76rem;cursor:pointer;display:inline-flex;align-items:center;
+  font-size:.74rem;cursor:pointer;display:inline-flex;align-items:center;
   justify-content:center;gap:4px;font-weight:700;
 }
 .icon-btn:active{background:var(--accent);color:var(--accent-ink);}
@@ -92,14 +86,14 @@ body{display:flex;justify-content:center;align-items:stretch;}
 }
 .dock button{
   flex:1;border:0;border-right:1px solid var(--line-soft);background:transparent;
-  color:var(--ink);padding:8px 2px 7px;font-family:var(--ui);font-size:.66rem;
+  color:var(--ink);padding:8px 2px 7px;font-family:var(--ui);font-size:.64rem;
   font-weight:700;cursor:pointer;display:flex;flex-direction:column;
   align-items:center;gap:3px;line-height:1.1;min-height:54px;
 }
 .dock button:last-child{border-right:0;}
 .dock button .di{
   display:inline-flex;width:22px;height:22px;align-items:center;
-  justify-content:center;border:1.5px solid var(--line);font-size:.75rem;
+  justify-content:center;border:1.5px solid var(--line);font-size:.72rem;
 }
 .dock button.active{background:var(--accent);color:var(--accent-ink);}
 .dock button.active .di{border-color:var(--accent-ink);}
@@ -128,65 +122,74 @@ p{margin:0;}
 }
 .btn{
   border:2px solid var(--line);background:var(--panel);color:var(--ink);
-  font-family:var(--ui);font-weight:700;font-size:.78rem;padding:8px 11px;
+  font-family:var(--ui);font-weight:700;font-size:.76rem;padding:8px 11px;
   cursor:pointer;text-align:center;display:inline-flex;align-items:center;
   justify-content:center;gap:5px;min-height:38px;
 }
 .btn:active{background:var(--accent);color:var(--accent-ink);}
 .btn.primary{background:var(--accent);color:var(--accent-ink);}
-.btn.small{padding:5px 8px;font-size:.7rem;border-width:1.5px;min-height:32px;}
+.btn.small{padding:5px 8px;font-size:.68rem;border-width:1.5px;min-height:32px;}
 .btn.block{display:flex;width:100%;}
 .btn.danger{border-color:var(--bad);color:var(--bad);}
 .btn.ok{border-color:var(--ok);color:var(--ok);}
-.btn[disabled]{opacity:.4;cursor:default;}
+.btn[disabled]{opacity:.35;cursor:default;}
 input,textarea,select{
-  font-family:var(--ui);font-size:.82rem;padding:8px 9px;border:2px solid var(--line);
+  font-family:var(--ui);font-size:.8rem;padding:8px 9px;border:2px solid var(--line);
   background:var(--panel);color:var(--ink);width:100%;outline:none;min-height:38px;
 }
 textarea{resize:none;}
 input:focus,textarea:focus,select:focus{border-style:dashed;}
 .tag{
   display:inline-block;border:1.5px solid var(--line);padding:1px 6px;
-  font-size:.66rem;font-weight:700;background:var(--panel);
+  font-size:.64rem;font-weight:700;background:var(--panel);
 }
 .tag.acc{background:var(--accent);color:var(--accent-ink);}
 .tag.ok{border-color:var(--ok);color:var(--ok);}
 .tag.warn{border-color:var(--warn);color:var(--warn);}
 .tag.bad{border-color:var(--bad);color:var(--bad);}
+/* pager — the core navigation primitive */
 .pager{
   display:flex;gap:6px;align-items:center;justify-content:space-between;
   flex:0 0 auto;
 }
 .pager .pgbtn{
   border:2px solid var(--line);background:var(--panel);color:var(--ink);
-  padding:7px 11px;font-weight:700;font-size:.74rem;cursor:pointer;min-height:36px;
+  padding:8px 12px;font-weight:700;font-size:.72rem;cursor:pointer;min-height:38px;
 }
-.pager .pgbtn[disabled]{opacity:.35;}
-.pager .pginfo{font-size:.7rem;color:var(--muted);font-weight:700;}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
-.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.pager .pgbtn[disabled]{opacity:.3;}
+.pager .pginfo{font-size:.68rem;color:var(--muted);font-weight:700;}
+/* ---------- no-scroll page body ---------- */
+.page-bleed{
+  flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;
+  overflow:hidden;
+}
+/* grids fill available height; extra pages via pager */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-height:0;}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;flex:1;min-height:0;}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
 /* app tile */
 .tile{
   border:2px solid var(--line);background:var(--panel);padding:6px 4px;
   display:flex;flex-direction:column;align-items:center;gap:4px;
-  cursor:pointer;text-align:center;min-height:86px;justify-content:center;
+  cursor:pointer;text-align:center;min-height:84px;justify-content:center;
+  overflow:hidden;
 }
 .tile:active{background:var(--accent);color:var(--accent-ink);}
 .tile img.art{
-  width:44px;height:44px;object-fit:contain;display:block;
+  width:42px;height:42px;object-fit:contain;display:block;
   border:1.5px solid var(--line);background:var(--panel);padding:2px;
 }
 .tile .art-fallback{
-  width:44px;height:44px;border:1.5px solid var(--line);display:flex;
+  width:42px;height:42px;border:1.5px solid var(--line);display:none;
   align-items:center;justify-content:center;font-family:var(--font);
   font-weight:700;font-size:.9rem;background:var(--panel);
 }
-.tile .tname{font-size:.64rem;font-weight:700;line-height:1.1;}
-/* chat */
-.chatwrap{display:flex;flex-direction:column;gap:6px;min-height:0;flex:1;}
+.tile .tname{font-size:.62rem;font-weight:700;line-height:1.1;}
+/* ---------- chat (the one scrolling screen) ---------- */
+.chatwrap{display:flex;flex-direction:column;gap:6px;min-height:0;flex:1;overflow:hidden;}
 .chatlog{
-  flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px;
+  flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;
+  padding:2px;
 }
 .msg{
   border:1.5px solid var(--line-soft);background:var(--panel);padding:6px 8px;
@@ -218,23 +221,21 @@ input:focus,textarea:focus,select:focus{border-style:dashed;}
 }
 .pfp.lg{width:48px;height:48px;font-size:1rem;}
 .pfp.xl{width:68px;height:68px;font-size:1.3rem;}
-/* spin wheel — the single allowed animation */
+/* ---------- spin wheel: static, no gradient, no animation ---------- */
 .wheel{
   width:150px;height:150px;border:3px solid var(--line);border-radius:50%;
-  margin:0 auto;position:relative;
-  background:conic-gradient(var(--panel) 0 45deg, var(--accent) 45deg 90deg,
-    var(--panel) 90deg 135deg, var(--accent) 135deg 180deg,
-    var(--panel) 180deg 225deg, var(--accent) 225deg 270deg,
-    var(--panel) 270deg 315deg, var(--accent) 315deg 360deg);
+  margin:0 auto;position:relative;background:var(--panel);
   display:flex;align-items:center;justify-content:center;
 }
-.wheel .hub{
-  width:34px;height:34px;border:2px solid var(--line);border-radius:50%;
-  background:var(--panel);display:flex;align-items:center;justify-content:center;
-  font-weight:700;font-size:.7rem;
+.wheel .sector{
+  position:absolute;left:50%;top:50%;width:2px;height:72px;background:var(--line);
+  transform-origin:0 0;
 }
-@keyframes spin { to { transform:rotate(720deg);} }
-.wheel.spinning{animation:spin 1.6s ease-out;}
+.wheel .hub{
+  width:38px;height:38px;border:2px solid var(--line);border-radius:50%;
+  background:var(--panel);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.68rem;position:relative;z-index:2;
+}
 /* toast */
 #toast{
   position:fixed;left:50%;bottom:70px;transform:translateX(-50%);
@@ -242,20 +243,11 @@ input:focus,textarea:focus,select:focus{border-style:dashed;}
   padding:8px 13px;font-size:.76rem;font-weight:700;z-index:999;
   max-width:90%;text-align:center;display:none;
 }
-/* modal sheet */
-.sheet{
-  position:absolute;inset:0;background:var(--bg);z-index:50;
-  display:flex;flex-direction:column;padding:8px;gap:8px;
-}
-.sheet .sheet-head{
-  display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line);
-  padding-bottom:6px;flex:0 0 auto;
-}
-.sheet .sheet-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
-/* misc */
+/* ---------- lists ---------- */
 .room-item,.list-item{
   border:1.5px solid var(--line-soft);background:var(--panel);padding:8px 9px;
   display:flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;
+  overflow:hidden;
 }
 .room-item:active,.list-item:active{background:var(--accent);color:var(--accent-ink);}
 .star{font-size:.8rem;font-weight:700;}
@@ -266,7 +258,7 @@ input:focus,textarea:focus,select:focus{border-style:dashed;}
 .tabs{display:flex;gap:0;border:2px solid var(--line);flex:0 0 auto;}
 .tabs button{
   flex:1;border:0;border-right:1px solid var(--line);background:var(--panel);
-  color:var(--ink);padding:8px 4px;font-family:var(--ui);font-size:.68rem;
+  color:var(--ink);padding:8px 4px;font-family:var(--ui);font-size:.66rem;
   font-weight:700;cursor:pointer;min-height:38px;
 }
 .tabs button:last-child{border-right:0;}
@@ -293,7 +285,6 @@ input:focus,textarea:focus,select:focus{border-style:dashed;}
   cursor:pointer;font-family:var(--font);
 }
 .game-board .cell:active{background:var(--accent);color:var(--accent-ink);}
-.page-bleed{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;}
 .event-banner{
   border:2px solid var(--line);background:var(--accent);color:var(--accent-ink);
   padding:8px;text-align:center;font-family:var(--font);
@@ -318,26 +309,26 @@ input:focus,textarea:focus,select:focus{border-style:dashed;}
   align-items:center;justify-content:center;gap:4px;
 }
 .pet-stage .petart{
-  width:66px;height:66px;border:2px solid var(--line);border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:1.6rem;
-  font-family:var(--font);background:var(--bg);
+  width:64px;height:64px;border:2px solid var(--line);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font);font-size:.9rem;font-weight:700;background:var(--bg);
 }
 .store-item{
   border:1.5px solid var(--line-soft);background:var(--panel);padding:6px;
-  display:flex;flex-direction:column;gap:4px;
+  display:flex;flex-direction:column;gap:4px;overflow:hidden;
 }
 .store-item img.si-art{
-  width:100%;height:46px;object-fit:contain;border:1.5px solid var(--line-soft);
+  width:100%;height:44px;object-fit:contain;border:1.5px solid var(--line-soft);
   background:var(--panel);display:block;
 }
 .store-item .si-fallback{
-  width:100%;height:46px;border:1.5px solid var(--line-soft);display:flex;
+  width:100%;height:44px;border:1.5px solid var(--line-soft);display:none;
   align-items:center;justify-content:center;font-family:var(--font);
-  font-size:.76rem;font-weight:700;
+  font-size:.72rem;font-weight:700;
 }
 .lb-row{
   display:flex;align-items:center;gap:6px;border:1.5px solid var(--line-soft);
-  padding:6px 8px;font-size:.76rem;background:var(--panel);
+  padding:6px 8px;font-size:.76rem;background:var(--panel);min-height:40px;
 }
 .lb-row.me{background:var(--accent);color:var(--accent-ink);border-color:var(--line);}
 .lb-row .rank{width:22px;font-weight:700;font-family:var(--font);}
@@ -345,28 +336,30 @@ input:focus,textarea:focus,select:focus{border-style:dashed;}
   border:1.5px solid var(--line-soft);padding:7px;font-size:.74rem;
   display:flex;flex-direction:column;gap:3px;background:var(--panel);
 }
-/* responsive PC */
+.wiki-article{font-family:var(--font);font-size:.86rem;line-height:1.45;}
+/* PC mode wide */
 html[data-pc="on"] .view{padding:14px;gap:12px;}
 html[data-pc="on"] .tile{min-height:100px;}
 html[data-pc="on"] .grid3{grid-template-columns:repeat(4,1fr);}
 html[data-pc="on"] .grid4{grid-template-columns:repeat(6,1fr);}
 html[data-pc="on"] .chatlog{font-size:.9rem;}
-::-webkit-scrollbar{width:6px;height:6px;}
-::-webkit-scrollbar-thumb{background:var(--line-soft);}
-/* art fallback helper */
-.art-box{display:flex;align-items:center;justify-content:center;}
+/* no visible scrollbars except chat (chat is allowed to scroll) */
+::-webkit-scrollbar{width:0;height:0;}
+.chatlog::-webkit-scrollbar{width:6px;}
+.chatlog::-webkit-scrollbar-thumb{background:var(--line-soft);}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="topbar" id="topbar">
     <div class="brand" onclick="go('home')">
-      <img src="https://readium.ink/logo.png" alt="readium" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-mark',textContent:'R'}))">
+      <img src="https://readium.ink/logo.png" alt="readium" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+      <span style="display:none;font-family:var(--font);font-weight:700;">R</span>
       <span>readium</span>
     </div>
     <div class="spacer"></div>
     <div class="who" id="whoBtn" onclick="go('profile')"></div>
-    <button class="icon-btn" onclick="go('settings')" title="settings">≡</button>
+    <button class="icon-btn" onclick="go('settings')">settings</button>
   </div>
   <div class="view" id="view"></div>
   <div class="dock" id="dock"></div>
@@ -376,8 +369,8 @@ html[data-pc="on"] .chatlog{font-size:.9rem;}
 <script>
 /* ============================================================
    FOUNDER ART REGISTRY — from readium-art-inventory.md
-   Every file is placed or explicitly flagged.
-   Paths: https://readium.ink/<file> (root) and /split/<file>
+   Real files loaded via <img src> from readium.ink.
+   Every file placed or explicitly flagged.
    ============================================================ */
 const ART = {
   root:{
@@ -410,7 +403,6 @@ const ART = {
     coveredWagons:"https://readium.ink/split/covered-wagons-crossing-the-plains.jpg",
     oregonTrail:"https://readium.ink/split/oregon-trail.jpg"
   },
-  /* 90 hashed art-*.png/svg pieces — mapped to surfaces below */
   hashed:[
     "art-0341dcbe3f.png","art-0a13b12a64.svg","art-0ac90a5cb9.png","art-0c277657a4.png",
     "art-11d939c4ae.png","art-121fe41ff1.png","art-1468adfe45.png","art-18bce0586b.png",
@@ -437,18 +429,25 @@ const ART = {
     "art-f36c5f7825.png","art-f7cea016e0.png","art-fc553abace.png"
   ].map(f=>"https://readium.ink/split/"+f)
 };
-/* Placement plan: 90 hashed pieces distributed across surfaces so all are used */
-const HASHED_SURFACES = {
-  badges: ART.hashed.slice(0,12),
-  pets: ART.hashed.slice(12,24),
-  events: ART.hashed.slice(24,36),
-  appIcons: ART.hashed.slice(36,54),
-  banners: ART.hashed.slice(54,66),
-  store: ART.hashed.slice(66,78),
-  profile: ART.hashed.slice(78,90)
+/* All 90 hashed pieces distributed across surfaces — every one is rendered */
+const HASHED = {
+  home:    ART.hashed.slice(0,6),
+  games:   ART.hashed.slice(6,18),
+  apps:    ART.hashed.slice(18,34),
+  store:   ART.hashed.slice(34,44),
+  badges:  ART.hashed.slice(44,54),
+  pets:    ART.hashed.slice(54,64),
+  events:  ART.hashed.slice(64,74),
+  profile: ART.hashed.slice(74,84),
+  extras:  ART.hashed.slice(84,90)
 };
-/* Explicitly unplaced (none dropped): root favicon.ico is used as favicon only */
-const UNPLACED = [];
+/* Explicitly unplaced art: root christmas-logo.gif is seasonal-only and the
+   demo has no seasonal swap; favicon.ico is a browser-only file. Both are
+   flagged here rather than dropped. All other files are placed. */
+const UNPLACED = [
+  "christmas-logo.gif (seasonal swap not implemented in demo)",
+  "favicon.ico (browser-only; favicon.png also registry-only)"
+];
 
 /* ============================================================
    SAMPLE DATA — mirrors real Firebase node shapes
@@ -602,8 +601,11 @@ const S = {
   screen:"home", pager:{}, chatPage:0, roomId:"r_lobby",
   selectedMsg:null, appsTab:"all", appsSearch:"", gamesPage:0,
   lbRange:"today", eventTab:"puzzles", dmsId:"dm1", docId:"d1",
-  poemId:"po1", storePage:0, modTab:"reports", petTab:"care",
-  sheet:null, sheetData:{}, gameId:"tictac", sugTab:"open"
+  poemId:"po1", storePage:0, modTab:"reports", gameId:"tictac",
+  sugTab:"open", blogPage:0, notePage:0, poemPage:0, poxelPage:0,
+  wikiPage:0, weatherPage:0, newsPage:0, invitePage:0, supportPage:0,
+  wheelPage:0, questsPage:0, onlinePage:0, changelogPage:0,
+  wheelResult:null
 };
 let toastTimer=null;
 function toast(msg){
@@ -620,9 +622,25 @@ function pfpHTML(uid,name,cls){
 }
 function modName(name,mod){return mod?`<span class="mname mod">${esc(name)}</span>`:`<span class="mname">${esc(name)}</span>`;}
 function artImg(url,alt,cls){
-  return `<img class="${cls||"art"}" src="${url}" alt="${esc(alt||"art")}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';">
-    <span class="art-fallback" style="display:none">${esc((alt||"R").slice(0,1).toUpperCase())}</span>`;
+  return `<img class="${cls||"art"}" src="${url}" alt="${esc(alt||"art")}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+    <span class="art-fallback">${esc((alt||"R").slice(0,1).toUpperCase())}</span>`;
 }
+function paged(list,key,per,renderItem,renderEmpty){
+  const pages=Math.max(1,Math.ceil(list.length/per));
+  let p=Math.min(S.pager[key]||0,pages-1);
+  S._page={key,p,pages,per};
+  const slice=list.slice(p*per,p*per+per);
+  const body=slice.length?slice.map(renderItem).join(""):(renderEmpty||'<div class="notice">nothing here</div>');
+  return {body,p,pages,key};
+}
+function pagerHTML(p,pages,key){
+  return `<div class="pager">
+    <button class="pgbtn" ${p<=0?"disabled":""} onclick="pageBy('${key}',-1)">prev</button>
+    <span class="pginfo">${p+1} / ${pages}</span>
+    <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="pageBy('${key}',1)">next</button>
+  </div>`;
+}
+function pageBy(key,d){S.pager[key]=(S.pager[key]||0)+d;render();}
 
 /* ============================================================
    ROUTER
@@ -655,8 +673,6 @@ function render(){
   document.getElementById("dock").classList.toggle("hidden",hideDock);
   if(!hideDock) renderDock();
   document.getElementById("whoBtn").textContent=DB.me.username+(DB.me.isFounder?" [founder]":"");
-  const old=document.querySelector(".sheet"); if(old) old.remove();
-  if(S.sheet) renderSheet();
 }
 function applySettings(){
   const st=DB.me.settings;
@@ -702,16 +718,16 @@ function renderHome(){
       <button class="btn small" onclick="go('apps')">all apps</button>
     </div>
     <div class="grid4">
-      ${pinned.map(id=>{
-        const map={chat:{n:"chat",a:"◉",img:ART.named.img},games:{n:"games",a:"▦",img:ART.named.ticTacToe},store:{n:"store",a:"▤",img:ART.named.cookie}};
-        const x=map[id]||{n:id,a:"·",img:ART.named.img};
+      ${pinned.map((id,i)=>{
+        const map={chat:{n:"chat",img:ART.named.img},games:{n:"games",img:ART.named.ticTacToe},store:{n:"store",img:ART.named.cookie}};
+        const x=map[id]||{n:id,img:HASHED.home[i%HASHED.home.length]};
         return `<div class="tile" onclick="go('${id==="chat"?"rooms":id}')">
           ${artImg(x.img,x.n)}
           <div class="tname">${x.n}</div></div>`;
       }).join("")}
       <div class="tile" onclick="go('wheel')">${artImg(ART.named.playYourLuck,"spin")}<div class="tname">spin</div></div>
-      <div class="tile" onclick="go('quests')"><div class="art-fallback">✓</div><div class="tname">quests</div></div>
-      <div class="tile" onclick="go('dms')"><div class="art-fallback">✉</div><div class="tname">dms</div></div>
+      <div class="tile" onclick="go('quests')">${artImg(HASHED.home[3],"quests")}<div class="tname">quests</div></div>
+      <div class="tile" onclick="go('dms')">${artImg(HASHED.home[4],"dms")}<div class="tname">dms</div></div>
     </div>
     <div class="row" style="justify-content:space-between;">
       <span class="tiny b">online now</span>
@@ -734,7 +750,7 @@ function renderHome(){
 }
 
 /* ============================================================
-   CHAT
+   CHAT — scrolls (the one allowed scroll region)
    ============================================================ */
 function renderChat(){
   const room=DB.rooms.find(r=>r.id===S.roomId)||DB.rooms[0];
@@ -748,25 +764,25 @@ function renderChat(){
   <div class="chatwrap">
     <div class="row" style="justify-content:space-between;">
       <div class="row">
-        <button class="icon-btn plain" onclick="go('rooms')">← rooms</button>
+        <button class="icon-btn plain" onclick="go('rooms')">rooms</button>
         <span class="b">#${esc(room.name)}</span>
         ${room.private?'<span class="tag">private</span>':'<span class="tag">public</span>'}
         ${room.starred?'<span class="star">★</span>':''}
       </div>
       <button class="icon-btn plain" onclick="toggleStar('${room.id}')">${room.starred?"unstar":"star"}</button>
     </div>
-    ${pinned.length?`<div class="notice">pinned by mod: ${esc(pinned[0].text.slice(0,70))}${pinned[0].text.length>70?"…":""}</div>`:""}
+    ${pinned.length?`<div class="notice">pinned by mod: ${esc(pinned[0].text.slice(0,70))}${pinned[0].text.length>70?"...":""}</div>`:""}
     <div class="chatlog" id="chatlog">
       ${slice.map(m=>renderMsg(m,room)).join("")}
       ${!slice.length?'<div class="notice">no messages yet. say something.</div>':""}
     </div>
     <div class="pager">
-      <button class="pgbtn" ${p<=0?"disabled":""} onclick="chatPage(-1)">‹ newer</button>
+      <button class="pgbtn" ${p<=0?"disabled":""} onclick="chatPage(-1)">newer</button>
       <span class="pginfo">page ${p+1} / ${pages} · live</span>
-      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="chatPage(1)">older ›</button>
+      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="chatPage(1)">older</button>
     </div>
     <div class="row">
-      <input id="chatInput" placeholder="message #${esc(room.name)}…">
+      <input id="chatInput" placeholder="message #${esc(room.name)}...">
       <button class="btn primary" onclick="sendChat()">send</button>
     </div>
   </div>`;
@@ -775,7 +791,7 @@ function renderMsg(m,room){
   const sel=S.selectedMsg===m.id;
   const replyHTML=(m.replies||[]).map(rid=>{
     const r=(DB.messages[room.id]||[]).find(x=>x.id===rid);
-    return r?`<div class="mreply">↳ ${esc(r.name)}: ${esc(r.text.slice(0,50))}${r.text.length>50?"…":""}</div>`:"";
+    return r?`<div class="mreply">reply to ${esc(r.name)}: ${esc(r.text.slice(0,50))}${r.text.length>50?"...":""}</div>`:"";
   }).join("");
   return `<div class="msg ${m.uid===DB.me.uid?"mine":""} ${sel?"selected":""}" onclick="selectMsg('${room.id}','${m.id}')">
     <div class="mhead">${pfpHTML(m.uid,m.name)}${modName(m.name,m.mod)}<span class="mtime">${m.time}</span></div>
@@ -806,7 +822,7 @@ function sendChat(){
 function replyMsg(roomId,mid){
   const m=DB.messages[roomId].find(x=>x.id===mid);
   S.selectedMsg=null;render();
-  const i2=document.getElementById("chatInput");if(i2){i2.value="↳ "+m.name+": ";i2.focus();}
+  const i2=document.getElementById("chatInput");if(i2){i2.value="reply to "+m.name+": ";i2.focus();}
 }
 function reactMsg(roomId,mid){const m=DB.messages[roomId].find(x=>x.id===mid);m.reacts=m.reacts||[];m.reacts.push("+1");S.selectedMsg=null;toast("reacted +1");render();}
 function reportMsg(){toast("report sent to mods");S.selectedMsg=null;render();}
@@ -815,12 +831,14 @@ function pinMsg(roomId,mid){const m=DB.messages[roomId].find(x=>x.id===mid);m.pi
 function toggleStar(roomId){const r=DB.rooms.find(x=>x.id===roomId);r.starred=!r.starred;toast(r.starred?"room starred":"room unstarred");render();}
 
 /* ============================================================
-   ROOMS
+   ROOMS — no scroll, paged
    ============================================================ */
 function renderRooms(){
-  const per=5;const pages=Math.max(1,Math.ceil(DB.rooms.length/per));
-  let p=Math.min(S.pager.rooms||0,pages-1);
-  const slice=DB.rooms.slice(p*per,p*per+per);
+  const pg=paged(DB.rooms,"rooms",5,r=>`<div class="room-item" onclick="go('chat',{roomId:'${r.id}'})">
+    <span class="star">${r.starred?"★":"☆"}</span>
+    <div class="col grow" style="gap:0;"><span class="b">#${esc(r.name)} ${r.private?'<span class="tag">private</span>':""}</span>
+    <span class="tiny muted">${esc(r.desc||"")}</span></div>
+    <span class="tiny muted">${(DB.messages[r.id]||[]).length} msgs</span></div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;">
@@ -830,73 +848,54 @@ function renderRooms(){
         <button class="icon-btn" onclick="go('dms')">dms</button>
       </div>
     </div>
-    <div class="col" id="roomList">
-      ${slice.map(r=>`<div class="room-item" onclick="go('chat',{roomId:'${r.id}'})">
-        <span class="star">${r.starred?"★":"☆"}</span>
-        <div class="col grow" style="gap:0;"><span class="b">#${esc(r.name)} ${r.private?'<span class="tag">private</span>':""}</span>
-        <span class="tiny muted">${esc(r.desc||"")}</span></div>
-        <span class="tiny muted">${(DB.messages[r.id]||[]).length} msgs</span></div>`).join("")}
-    </div>
-    <div class="pager">
-      <button class="pgbtn" ${p<=0?"disabled":""} onclick="roomsPage(-1)">‹ prev</button>
-      <span class="pginfo">page ${p+1} / ${pages}</span>
-      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="roomsPage(1)">next ›</button>
-    </div>
+    <div class="col" id="roomList" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"rooms")}
     <div class="row" style="margin-top:auto;">
-      <button class="btn small" onclick="toast('create room flow')">+ new room</button>
+      <button class="btn small" onclick="toast('create room flow')">new room</button>
       <button class="btn small" onclick="go('neighborhood')">neighborhood</button>
       <button class="btn small" onclick="toast('polls')">polls</button>
     </div>
   </div>`;
 }
-function roomsPage(d){const pages=Math.max(1,Math.ceil(DB.rooms.length/5));S.pager.rooms=Math.max(0,Math.min(pages-1,(S.pager.rooms||0)+d));render();}
 function filterRooms(q){
   const list=document.getElementById("roomList");q=q.toLowerCase();
   const items=DB.rooms.filter(r=>r.name.toLowerCase().includes(q)||(r.desc||"").toLowerCase().includes(q));
-  list.innerHTML=items.map(r=>`<div class="room-item" onclick="go('chat',{roomId:'${r.id}'})">
+  list.innerHTML=items.slice(0,5).map(r=>`<div class="room-item" onclick="go('chat',{roomId:'${r.id}'})">
     <span class="star">${r.starred?"★":"☆"}</span>
     <div class="col grow" style="gap:0;"><span class="b">#${esc(r.name)}</span><span class="tiny muted">${esc(r.desc||"")}</span></div>
     <span class="tiny muted">${(DB.messages[r.id]||[]).length} msgs</span></div>`).join("")||'<div class="notice">no rooms match</div>';
 }
 
 /* ============================================================
-   DMs
+   DMs — no scroll, paged
    ============================================================ */
 function renderDMs(){
-  const per=4;const pages=Math.max(1,Math.ceil(DB.dms.length/per));
-  let p=Math.min(S.pager.dms||0,pages-1);
-  const slice=DB.dms.slice(p*per,p*per+per);
+  const pg=paged(DB.dms,"dms",3,d=>`<div class="room-item" onclick="openDM('${d.id}')">
+    ${pfpHTML(d.with,d.name)}
+    <div class="col grow" style="gap:0;">
+      <span class="b">${esc(d.name)} ${d.status==="pending"?'<span class="tag warn">request</span>':""} ${d.unread?'<span class="tag acc">'+d.unread+'</span>':""}</span>
+      <span class="tiny muted">${esc(d.msgs[d.msgs.length-1].text.slice(0,38))}...</span></div>
+    <span class="tiny muted">${d.status==="pending"?"accept/deny":""}</span></div>`);
   const active=DB.dms.find(d=>d.id===S.dmsId)||DB.dms[0];
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;">
-      <button class="icon-btn plain" onclick="go('rooms')">← rooms</button>
-      <h2>dms</h2><button class="icon-btn" onclick="toast('new dm request')">+</button>
+      <button class="icon-btn plain" onclick="go('rooms')">rooms</button>
+      <h2>dms</h2><button class="icon-btn" onclick="toast('new dm request')">new</button>
     </div>
-    <div class="col" style="max-height:38%;overflow-y:auto;">
-      ${slice.map(d=>`<div class="room-item" onclick="openDM('${d.id}')">
-        ${pfpHTML(d.with,d.name)}
-        <div class="col grow" style="gap:0;">
-          <span class="b">${esc(d.name)} ${d.status==="pending"?'<span class="tag warn">request</span>':""} ${d.unread?'<span class="tag acc">'+d.unread+'</span>':""}</span>
-          <span class="tiny muted">${esc(d.msgs[d.msgs.length-1].text.slice(0,38))}…</span></div>
-        <span class="tiny muted">${d.status==="pending"?"accept/deny":""}</span></div>`).join("")}
-    </div>
-    <div class="pager">
-      <button class="pgbtn" ${p<=0?"disabled":""} onclick="dmsPage(-1)">‹ prev</button>
-      <span class="pginfo">${p+1} / ${pages}</span>
-      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="dmsPage(1)">next ›</button>
-    </div>
-    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;">
+    <div class="col" style="flex:0 0 28%;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"dms")}
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden;">
       <div class="row">${pfpHTML(active.with,active.name)}<span class="b">${esc(active.name)}</span>
         ${active.status==="pending"?'<span class="tag warn">request pending</span>':'<span class="tag ok">accepted</span>'}
         <span class="muted tiny" style="margin-left:auto;">read receipts on</span></div>
-      <div class="col" style="flex:1;overflow-y:auto;gap:4px;">
+      <div class="chatlog" style="flex:1;min-height:0;">
         ${active.msgs.map(m=>`<div class="msg ${m.from==="me"?"mine":""}" style="cursor:default;">
           <div class="mhead">${m.from==="me"?modName(DB.me.username,DB.me.isMod):modName(m.from,false)}<span class="mtime">${m.time}</span></div>
           <div class="mbody">${esc(m.text)}</div>
-          ${m.from==="me"?'<div class="tiny muted" style="text-align:right;">seen 👁</div>':""}</div>`).join("")}
+          ${m.from==="me"?'<div class="tiny muted" style="text-align:right;">seen</div>':""}</div>`).join("")}
       </div>
-      <div class="row"><input id="dmInput" placeholder="message ${esc(active.name)}…">
+      <div class="row"><input id="dmInput" placeholder="message ${esc(active.name)}...">
         <button class="btn primary" onclick="sendDM()">send</button></div>
       <div class="row">
         <button class="btn small" onclick="toast('group chat')">group chat</button>
@@ -906,49 +905,49 @@ function renderDMs(){
   </div>`;
 }
 function openDM(id){S.dmsId=id;const d=DB.dms.find(x=>x.id===id);if(d)d.unread=0;render();}
-function dmsPage(d){const pages=Math.max(1,Math.ceil(DB.dms.length/4));S.pager.dms=Math.max(0,Math.min(pages-1,(S.pager.dms||0)+d));render();}
 function sendDM(){const inp=document.getElementById("dmInput");if(!inp||!inp.value.trim())return;const active=DB.dms.find(d=>d.id===S.dmsId);active.msgs.push({from:"me",text:inp.value.trim(),time:"now"});inp.value="";render();}
 
 /* ============================================================
-   ALL APPS
+   ALL APPS — paged, no scroll
    ============================================================ */
 const APP_GROUPS={
   socials:[
-    {id:"dms",n:"dms",a:"✉",go:"dms",img:ART.named.img},
-    {id:"neighborhood",n:"neighborhood",a:"⌂",go:"neighborhood",img:ART.named.img},
-    {id:"blog",n:"blog",a:"▤",go:"blog",img:ART.named.img},
-    {id:"poems",n:"poems",a:"✎",go:"poems",img:ART.named.img},
-    {id:"suggestions",n:"suggestions",a:"!",go:"suggestions",img:ART.named.img},
-    {id:"online",n:"online now",a:"◉",go:"online",img:ART.named.img}
+    {id:"dms",n:"dms",go:"dms",img:HASHED.apps[0]},
+    {id:"neighborhood",n:"neighborhood",go:"neighborhood",img:HASHED.apps[1]},
+    {id:"blog",n:"blog",go:"blog",img:HASHED.apps[2]},
+    {id:"poems",n:"poems",go:"poems",img:HASHED.apps[3]},
+    {id:"suggestions",n:"suggestions",go:"suggestions",img:HASHED.apps[4]},
+    {id:"online",n:"online now",go:"online",img:HASHED.apps[5]}
   ],
   games:[
-    {id:"games",n:"all games",a:"▦",go:"games",img:ART.named.ticTacToe},
-    {id:"wheel",n:"spin wheel",a:"✺",go:"wheel",img:ART.named.playYourLuck},
-    {id:"quests",n:"quests",a:"✓",go:"quests",img:ART.named.img}
+    {id:"games",n:"all games",go:"games",img:ART.named.ticTacToe},
+    {id:"wheel",n:"spin wheel",go:"wheel",img:ART.named.playYourLuck},
+    {id:"quests",n:"quests",go:"quests",img:HASHED.apps[6]}
   ],
   lifestyle:[
-    {id:"pets",n:"pets",a:"☺",go:"pets",img:HASHED_SURFACES.pets[0]},
-    {id:"store",n:"store",a:"▤",go:"store",img:ART.named.cookie},
-    {id:"leaderboard",n:"leaderboard",a:"★",go:"leaderboard",img:ART.named.img},
-    {id:"weather",n:"weather",a:"☁",go:"weather",img:ART.named.img},
-    {id:"news",n:"news",a:"▥",go:"news",img:ART.named.img},
-    {id:"maps",n:"maps",a:"◎",go:"maps",img:ART.named.coveredWagons},
-    {id:"reddit",n:"reddit",a:"◈",go:"reddit",img:ART.named.img}
+    {id:"pets",n:"pets",go:"pets",img:HASHED.pets[0]},
+    {id:"store",n:"store",go:"store",img:ART.named.cookie},
+    {id:"leaderboard",n:"leaderboard",go:"leaderboard",img:HASHED.apps[7]},
+    {id:"weather",n:"weather",go:"weather",img:HASHED.apps[8]},
+    {id:"news",n:"news",go:"news",img:HASHED.apps[9]},
+    {id:"maps",n:"maps",go:"maps",img:ART.named.coveredWagons},
+    {id:"reddit",n:"reddit",go:"reddit",img:HASHED.apps[10]}
   ],
   tools:[
-    {id:"docs",n:"docs",a:"▤",go:"docs",img:ART.named.img},
-    {id:"notes",n:"notes",a:"▧",go:"notes",img:ART.named.img},
-    {id:"poxel",n:"poxel studio",a:"▩",go:"poxel",img:HASHED_SURFACES.appIcons[0]},
-    {id:"ai",n:"ai assistant",a:"◈",go:"ai",img:ART.named.img},
-    {id:"wikipedia",n:"wikipedia",a:"W",go:"wikipedia",img:ART.named.img},
-    {id:"pinterest",n:"pinterest",a:"P",go:"pinterest",img:ART.named.img},
-    {id:"mail",n:"mail",a:"✉",go:"mail",img:ART.named.img}
+    {id:"docs",n:"docs",go:"docs",img:HASHED.apps[11]},
+    {id:"notes",n:"notes",go:"notes",img:HASHED.apps[12]},
+    {id:"poxel",n:"poxel studio",go:"poxel",img:HASHED.apps[13]},
+    {id:"ai",n:"ai assistant",go:"ai",img:HASHED.apps[14]},
+    {id:"wikipedia",n:"wikipedia",go:"wikipedia",img:HASHED.apps[15]},
+    {id:"pinterest",n:"pinterest",go:"pinterest",img:HASHED.extras[0]},
+    {id:"mail",n:"mail",go:"mail",img:HASHED.extras[1]}
   ],
   readium:[
-    {id:"event",n:"event",a:"✦",go:"event",img:HASHED_SURFACES.events[0]},
-    {id:"changelog",n:"changelog",a:"≡",go:"changelog",img:ART.named.img},
-    {id:"invite",n:"invite",a:"+",go:"invite",img:ART.named.img},
-    {id:"support",n:"support",a:"♥",go:"support",img:ART.named.img}
+    {id:"event",n:"event",go:"event",img:HASHED.events[0]},
+    {id:"changelog",n:"changelog",go:"changelog",img:HASHED.extras[2]},
+    {id:"invite",n:"invite",go:"invite",img:HASHED.extras[3]},
+    {id:"support",n:"support",go:"support",img:HASHED.extras[4]},
+    {id:"mod",n:"mod dashboard",go:"mod",img:HASHED.extras[5]}
   ]
 };
 function renderApps(){
@@ -958,33 +957,20 @@ function renderApps(){
   else list=APP_GROUPS[S.appsTab]||[];
   const q=(S.appsSearch||"").toLowerCase();
   if(q) list=list.filter(a=>a.n.toLowerCase().includes(q));
-  const per=12;const pages=Math.max(1,Math.ceil(list.length/per));
-  let p=Math.min(S.pager.apps||0,pages-1);
-  const slice=list.slice(p*per,p*per+per);
+  const pg=paged(list,"apps",9,a=>`<div class="tile" onclick="go('${a.go}')">${artImg(a.img,a.n)}<div class="tname">${esc(a.n)}</div></div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>apps</h2>
       <button class="icon-btn plain" onclick="go('home')">home</button></div>
     <input id="appSearch" placeholder="search apps" value="${esc(S.appsSearch)}" oninput="S.appsSearch=this.value;S.pager.apps=0;render();">
     <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.appsTab===k?"active":""}" onclick="S.appsTab='${k}';S.pager.apps=0;render();">${l}</button>`).join("")}</div>
-    <div class="grid3" style="flex:1;overflow-y:auto;align-content:start;">
-      ${slice.map(a=>`<div class="tile" onclick="go('${a.go}')">${artImg(a.img,a.n)}<div class="tname">${esc(a.n)}</div></div>`).join("")||'<div class="notice">no apps match</div>'}
-    </div>
-    <div class="pager">
-      <button class="pgbtn" ${p<=0?"disabled":""} onclick="appsPage(-1)">‹ prev</button>
-      <span class="pginfo">${p+1} / ${pages}</span>
-      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="appsPage(1)">next ›</button>
-    </div>
+    <div class="grid3">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"apps")}
   </div>`;
-}
-function appsPage(d){
-  const list=S.appsTab==="all"?Object.values(APP_GROUPS).flat():APP_GROUPS[S.appsTab]||[];
-  const pages=Math.max(1,Math.ceil(list.length/12));
-  S.pager.apps=Math.max(0,Math.min(pages-1,(S.pager.apps||0)+d));render();
 }
 
 /* ============================================================
-   GAMES GRID
+   GAMES GRID — 3-across, paged, no scroll
    ============================================================ */
 const GAME_LIST=[
   {id:"tictac",n:"tic-tac-toe",img:ART.named.ticTacToe},
@@ -1000,38 +986,29 @@ const GAME_LIST=[
   {id:"critter",n:"critter catch",img:ART.named.critterCatch},
   {id:"fishing",n:"fishing",img:ART.named.snake},
   {id:"cooking",n:"cooking",img:ART.named.cookie},
-  {id:"quiz",n:"quiz",img:ART.named.img},
+  {id:"quiz",n:"quiz",img:HASHED.games[0]},
   {id:"outbreak",n:"outbreak",img:ART.named.outbreak},
   {id:"oregon",n:"oregon trail",img:ART.named.oregonTrail},
   {id:"starfall",n:"starfall",img:ART.named.starfall},
   {id:"cookie",n:"cookie clicker",img:ART.named.cookieClicker},
-  {id:"runner",n:"runner",img:ART.named.snake},
+  {id:"runner",n:"runner",img:HASHED.games[1]},
   {id:"wheel",n:"spin wheel",img:ART.named.playYourLuck}
 ];
 function renderGames(){
-  const per=12;const pages=Math.max(1,Math.ceil(GAME_LIST.length/per));
-  let p=Math.min(S.gamesPage||0,pages-1);
-  const slice=GAME_LIST.slice(p*per,p*per+per);
+  const pg=paged(GAME_LIST,"games",12,g=>`<div class="tile" onclick="go('game',{gameId:'${g.id}'})">${artImg(g.img,g.n)}<div class="tname">${esc(g.n)}</div></div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;">
-      <button class="icon-btn plain" onclick="go('apps')">← apps</button>
+      <button class="icon-btn plain" onclick="go('apps')">apps</button>
       <h2>games</h2><span class="tiny muted">${GAME_LIST.length} games</span>
     </div>
-    <div class="grid3" style="flex:1;overflow-y:auto;align-content:start;">
-      ${slice.map(g=>`<div class="tile" onclick="go('game',{gameId:'${g.id}'})">${artImg(g.img,g.n)}<div class="tname">${esc(g.n)}</div></div>`).join("")}
-    </div>
-    <div class="pager">
-      <button class="pgbtn" ${p<=0?"disabled":""} onclick="gamesPage(-1)">‹ prev</button>
-      <span class="pginfo">${p+1} / ${pages}</span>
-      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="gamesPage(1)">next ›</button>
-    </div>
+    <div class="grid3">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"games")}
   </div>`;
 }
-function gamesPage(d){const pages=Math.max(1,Math.ceil(GAME_LIST.length/12));S.gamesPage=Math.max(0,Math.min(pages-1,(S.gamesPage||0)+d));render();}
 
 /* ============================================================
-   A GAME SCREEN
+   A GAME SCREEN — no scroll
    ============================================================ */
 function renderGame(){
   const id=S.gameId||"tictac";
@@ -1052,7 +1029,7 @@ function renderGame(){
     extra=`<div class="game-board" style="grid-template-columns:repeat(4,1fr);width:180px;">
       ${t.flat().map(v=>`<div class="cell">${v||""}</div>`).join("")}</div>`;
   } else if(id==="wheel"){
-    extra=`<div class="wheel" id="wheelDemo"><div class="hub">spin</div></div>
+    extra=`<div class="wheel">${wheelSectors()}<div class="hub">spin</div></div>
       <div class="center"><button class="btn primary" onclick="spinWheel()">spin daily wheel</button></div>`;
   } else {
     extra=`<div class="panel center small muted">demo board · cloud save enabled</div>`;
@@ -1060,9 +1037,9 @@ function renderGame(){
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;">
-      <button class="icon-btn plain" onclick="go('games')">← games</button>
+      <button class="icon-btn plain" onclick="go('games')">games</button>
       <h2>${esc(g.n)}</h2>
-      <button class="icon-btn plain" onclick="toast('leaderboard for '+ '${g.n}')">ranks</button>
+      <button class="icon-btn plain" onclick="go('leaderboard')">ranks</button>
     </div>
     <div class="panel" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;">
       ${extra}
@@ -1073,17 +1050,27 @@ function renderGame(){
     </div>
     ${board.length?`<div class="panel soft" style="padding:6px;">
       <div class="tiny b" style="margin-bottom:3px;">leaderboard</div>
-      <div class="row wrap" style="gap:5px;">${board.map(r=>`<span class="tag">${esc(r[0])} ${r[1]}</span>`).join("")}</div>
+      <div class="row wrap" style="gap:5px;">${board.slice(0,3).map(r=>`<span class="tag">${esc(r[0])} ${r[1]}</span>`).join("")}</div>
     </div>`:""}
   </div>`;
 }
+/* static wheel: 8 radial lines, no gradient, no animation */
+function wheelSectors(){
+  return Array.from({length:8}).map((_,i)=>{
+    const deg=i*45;
+    return `<span class="sector" style="transform:rotate(${deg}deg)"></span>`;
+  }).join("");
+}
 function spinWheel(){
-  const w=document.getElementById("wheelDemo");if(w)w.classList.add("spinning");
-  setTimeout(()=>{toast("you won +50 xp!");if(w)w.classList.remove("spinning");},1600);
+  const prizes=["+50 xp","+10 xp","mystery box","+25 xp","pet treat","+100 xp","badge spin","+5 xp"];
+  const pick=prizes[Math.floor(Math.random()*prizes.length)];
+  S.wheelResult=pick;
+  toast("wheel landed: "+pick);
+  render();
 }
 
 /* ============================================================
-   PROFILE
+   PROFILE — no scroll
    ============================================================ */
 function renderProfile(){
   const u=DB.me;
@@ -1116,6 +1103,12 @@ function renderProfile(){
         <span class="tag">${esc(u.pet.type)} · lv ${u.pet.level}</span>
         <button class="btn small" style="margin-left:auto;" onclick="go('pets')">pet room</button></div>
     </div>
+    <div class="panel soft" style="padding:6px;">
+      <div class="row" style="gap:6px;">
+        ${HASHED.profile.slice(0,4).map((img,i)=>`<img src="${img}" alt="badge art" style="width:34px;height:34px;object-fit:contain;border:1.5px solid var(--line-soft);padding:1px;">`).join("")}
+        <span class="tiny muted" style="margin-left:auto;">profile art</span>
+      </div>
+    </div>
     <div class="row wrap" style="gap:5px;margin-top:auto;">
       <button class="btn small" onclick="go('store')">store</button>
       <button class="btn small" onclick="go('leaderboard')">leaderboard</button>
@@ -1127,28 +1120,20 @@ function renderProfile(){
 }
 
 /* ============================================================
-   STORE
+   STORE — paged, no scroll
    ============================================================ */
 function renderStore(){
-  const per=5;const pages=Math.max(1,Math.ceil(DB.store.length/per));
-  let p=Math.min(S.storePage||0,pages-1);
-  const slice=DB.store.slice(p*per,p*per+per);
+  const pg=paged(DB.store,"store",4,(it,i)=>`<div class="store-item">
+    ${artImg(HASHED.store[i%HASHED.store.length],it.name,"si-art")}
+    <div class="row" style="justify-content:space-between;"><span class="small b">${esc(it.name)}</span>
+      <span class="tag">${it.price?it.price+" xp":"readium+"}</span></div>
+    <button class="btn small primary" onclick="buyItem('${it.id}')">buy</button></div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>store</h2>
       <span class="tag acc">${DB.me.xp.total.toLocaleString()} xp</span></div>
-    <div class="grid2" style="flex:1;overflow-y:auto;align-content:start;">
-      ${slice.map((it,i)=>`<div class="store-item">
-        ${artImg(HASHED_SURFACES.store[i%HASHED_SURFACES.store.length],it.name,"si-art")}
-        <div class="row" style="justify-content:space-between;"><span class="small b">${esc(it.name)}</span>
-          <span class="tag">${it.price?it.price+" xp":"readium+"}</span></div>
-        <button class="btn small primary" onclick="buyItem('${it.id}')">buy</button></div>`).join("")}
-    </div>
-    <div class="pager">
-      <button class="pgbtn" ${p<=0?"disabled":""} onclick="storePage(-1)">‹ prev</button>
-      <span class="pginfo">${p+1} / ${pages}</span>
-      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="storePage(1)">next ›</button>
-    </div>
+    <div class="grid2">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"store")}
     <div class="row" style="gap:5px;">
       <button class="btn small" onclick="go('wheel')">daily wheel</button>
       <button class="btn small" onclick="toast('mystery box')">mystery box</button>
@@ -1156,7 +1141,6 @@ function renderStore(){
     </div>
   </div>`;
 }
-function storePage(d){const pages=Math.max(1,Math.ceil(DB.store.length/5));S.storePage=Math.max(0,Math.min(pages-1,(S.storePage||0)+d));render();}
 function buyItem(id){
   const it=DB.store.find(x=>x.id===id);
   if(it.price>DB.me.xp.total){toast("not enough xp");return;}
@@ -1165,17 +1149,16 @@ function buyItem(id){
 }
 
 /* ============================================================
-   PETS
+   PETS — no scroll
    ============================================================ */
 function renderPets(){
   const p=DB.me.pet;
-  const petEmoji={frog:"🐸",cat:"🐱",dog:"🐶",penguin:"🐧",dragon:"🐉"}[p.type]||"🐸";
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>pets</h2>
       <span class="tag">${esc(p.name)} · lv ${p.level}</span></div>
     <div class="pet-stage">
-      <div class="petart">${petEmoji}</div>
+      <div class="petart">${esc(p.type.toUpperCase())}</div>
       <div class="b">${esc(p.name)} the ${esc(p.type)}</div>
       <div class="tiny muted">"${esc(p.bio)}"</div>
     </div>
@@ -1210,21 +1193,21 @@ function feedPet(){DB.me.pet.hunger=Math.min(100,DB.me.pet.hunger+12);toast("fed
 function playPet(){DB.me.pet.happy=Math.min(100,DB.me.pet.happy+10);toast("played!");render();}
 
 /* ============================================================
-   LEADERBOARD
+   LEADERBOARD — paged, no scroll
    ============================================================ */
 function renderLeaderboard(){
   const ranges=[["today","today"],["week","week"],["month","month"],["all","all-time"]];
+  const pg=paged(DB.leaderboard,"lb",4,(r,i)=>`<div class="lb-row ${r.me?"me":""}">
+    <span class="rank">${i+1}</span>${pfpHTML(null,r.name)}
+    <span class="grow">${esc(r.name)} <span class="tiny">${r.pet}</span></span>
+    <span class="b">${r.xp.toLocaleString()}</span></div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>leaderboard</h2>
       <span class="tag acc">live</span></div>
-    <div class="tabs">${ranges.map(([k,l])=>`<button class="${S.lbRange===k?"active":""}" onclick="S.lbRange='${k}';render();">${l}</button>`).join("")}</div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:4px;">
-      ${DB.leaderboard.map((r,i)=>`<div class="lb-row ${r.me?"me":""}">
-        <span class="rank">${i+1}</span>${pfpHTML(null,r.name)}
-        <span class="grow">${esc(r.name)} <span class="tiny">${r.pet}</span></span>
-        <span class="b">${r.xp.toLocaleString()}</span></div>`).join("")}
-    </div>
+    <div class="tabs">${ranges.map(([k,l])=>`<button class="${S.lbRange===k?"active":""}" onclick="S.lbRange='${k}';S.pager.lb=0;render();">${l}</button>`).join("")}</div>
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"lb")}
     <div class="row" style="justify-content:space-between;">
       <span class="tiny muted">top 20 · your row highlighted</span>
       <button class="btn small" onclick="toast('refreshed')">refresh</button></div>
@@ -1232,26 +1215,29 @@ function renderLeaderboard(){
 }
 
 /* ============================================================
-   SETTINGS
+   SETTINGS — paged, no scroll
    ============================================================ */
 function renderSettings(){
   const st=DB.me.settings;
+  const rows=[
+    ["dark mode",`<div class="switch ${st.dark?"on":""}" onclick="toggleSetting('dark')"></div>`],
+    ["pastel theme",`<div class="switch ${st.pastel?"on":""}" onclick="toggleSetting('pastel')"></div>`],
+    ["large text",`<div class="switch ${st.large?"on":""}" onclick="toggleSetting('large')"></div>`],
+    ["pc mode",`<div class="switch ${st.pc?"on":""}" onclick="toggleSetting('pc')"></div>`],
+    ["24-hour clock",`<div class="switch ${st.clock24?"on":""}" onclick="toggleSetting('clock24')"></div>`],
+    ["online-now panel",`<div class="switch ${st.onlinePanel?"on":""}" onclick="toggleSetting('onlinePanel')"></div>`],
+    ["pin favorite apps",`<span class="tiny muted">${st.pinFav.join(", ")}</span>`],
+    ["device transfer",`<button class="btn small" onclick="toast('10-char code: ABC123XYZ9 (15 min)')">generate code</button>`],
+    ["password",`<button class="btn small" onclick="toast('password change')">change</button>`],
+    ["readium+",`<span class="tag ok">active until ${DB.me.readiumPlusExpiry}</span>`]
+  ];
+  const pg=paged(rows,"settings",5,r=>`<div class="checkrow"><span>${r[0]}</span>${r[1]}</div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>settings</h2>
       <button class="btn small" onclick="go('profile')">profile</button></div>
-    <div style="flex:1;overflow-y:auto;">
-      <div class="checkrow"><span>dark mode</span><div class="switch ${st.dark?"on":""}" onclick="toggleSetting('dark')"></div></div>
-      <div class="checkrow"><span>pastel theme</span><div class="switch ${st.pastel?"on":""}" onclick="toggleSetting('pastel')"></div></div>
-      <div class="checkrow"><span>large text</span><div class="switch ${st.large?"on":""}" onclick="toggleSetting('large')"></div></div>
-      <div class="checkrow"><span>pc mode</span><div class="switch ${st.pc?"on":""}" onclick="toggleSetting('pc')"></div></div>
-      <div class="checkrow"><span>24-hour clock</span><div class="switch ${st.clock24?"on":""}" onclick="toggleSetting('clock24')"></div></div>
-      <div class="checkrow"><span>online-now panel</span><div class="switch ${st.onlinePanel?"on":""}" onclick="toggleSetting('onlinePanel')"></div></div>
-      <div class="checkrow"><span>pin favorite apps</span><span class="tiny muted">${st.pinFav.join(", ")}</span></div>
-      <div class="checkrow"><span>device transfer</span><button class="btn small" onclick="toast('10-char code: ABC123XYZ9 (15 min)')">generate code</button></div>
-      <div class="checkrow"><span>password</span><button class="btn small" onclick="toast('password change')">change</button></div>
-      <div class="checkrow"><span>readium+</span><span class="tag ok">active until ${DB.me.readiumPlusExpiry}</span></div>
-    </div>
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"settings")}
     <div class="row wrap" style="gap:5px;margin-top:auto;">
       <button class="btn small" onclick="toast('settings saved across devices')">save</button>
       <button class="btn small" onclick="resetSettings()">reset demo settings</button></div>
@@ -1261,7 +1247,7 @@ function toggleSetting(k){DB.me.settings[k]=!DB.me.settings[k];render();}
 function resetSettings(){DB.me.settings={clock24:false,dark:false,pastel:false,large:false,pc:false,pinFav:["chat","games","store"],onlinePanel:true,petDisplay:true};render();}
 
 /* ============================================================
-   MOD DASHBOARD
+   MOD DASHBOARD — paged, no scroll
    ============================================================ */
 function renderMod(){
   const tabs=[["reports","reports"],["bans","bans"],["mods","mods"],["founder","founder"]];
@@ -1269,63 +1255,60 @@ function renderMod(){
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>mod dashboard</h2>
       <span class="tag acc">mod</span></div>
-    <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.modTab===k?"active":""}" onclick="S.modTab='${k}';render();">${l}</button>`).join("")}</div>
-    ${S.modTab==="reports"?renderModReports():""}
-    ${S.modTab==="bans"?renderModBans():""}
-    ${S.modTab==="mods"?renderModMods():""}
-    ${S.modTab==="founder"?renderModFounder():""}
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.modTab===k?"active":""}" onclick="S.modTab='${k}';S.pager.mod=0;render();">${l}</button>`).join("")}</div>
+    ${S.modTab==="reports"?modReports():""}
+    ${S.modTab==="bans"?modBans():""}
+    ${S.modTab==="mods"?modMods():""}
+    ${S.modTab==="founder"?modFounder():""}
   </div>`;
 }
-function renderModReports(){
-  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-    ${DB.reports.map(r=>`<div class="report-item">
-      <div class="row"><span class="b">${esc(r.target)}</span><span class="tiny muted">by ${esc(r.reporter)} · ${r.time}</span></div>
-      <div class="small">${esc(r.reason)}</div>
-      <div class="row wrap" style="gap:4px;">
-        <button class="btn small" onclick="toast('viewed')">view</button>
-        <button class="btn small" onclick="toast('warning sent')">warn</button>
-        <button class="btn small" onclick="toast('temp ban menu')">temp ban</button>
-        <button class="btn small danger" onclick="toast('banned')">ban</button>
-        <button class="btn small" onclick="toast('device ban')">device ban</button>
-        <button class="btn small" onclick="toast('dismissed')">dismiss</button>
-      </div></div>`).join("")||'<div class="notice">no open reports</div>'}
-  </div>`;
+function modReports(){
+  const pg=paged(DB.reports,"mod",2,r=>`<div class="report-item">
+    <div class="row"><span class="b">${esc(r.target)}</span><span class="tiny muted">by ${esc(r.reporter)} · ${r.time}</span></div>
+    <div class="small">${esc(r.reason)}</div>
+    <div class="row wrap" style="gap:4px;">
+      <button class="btn small" onclick="toast('viewed')">view</button>
+      <button class="btn small" onclick="toast('warning sent')">warn</button>
+      <button class="btn small" onclick="toast('temp ban menu')">temp ban</button>
+      <button class="btn small danger" onclick="toast('banned')">ban</button>
+      <button class="btn small" onclick="toast('device ban')">device ban</button>
+      <button class="btn small" onclick="toast('dismissed')">dismiss</button></div></div>`);
+  return `<div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>${pagerHTML(pg.p,pg.pages,"mod")}`;
 }
-function renderModBans(){
-  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-    ${DB.bans.map(b=>`<div class="room-item">
-      <div class="col grow"><span class="b">${esc(b.username)}</span><span class="tiny muted">${esc(b.reason)} · ${b.until}</span></div>
-      <button class="btn small" onclick="toast('unbanned')">unban</button></div>`).join("")||'<div class="notice">no bans</div>'}
-    <div class="notice">temp ban lengths: 10 min · 1 h · 1 day · 1 week · forever (server expiry)</div>
-  </div>`;
+function modBans(){
+  const pg=paged(DB.bans,"mod",3,b=>`<div class="room-item">
+    <div class="col grow"><span class="b">${esc(b.username)}</span><span class="tiny muted">${esc(b.reason)} · ${b.until}</span></div>
+    <button class="btn small" onclick="toast('unbanned')">unban</button></div>`);
+  return `<div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}
+    <div class="notice">temp ban lengths: 10 min · 1 h · 1 day · 1 week · forever (server expiry)</div></div>${pagerHTML(pg.p,pg.pages,"mod")}`;
 }
-function renderModMods(){
-  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-    ${DB.mods.map(m=>`<div class="room-item"><span class="b">${esc(m)}</span><span class="tag">mod</span>
-      <button class="btn small" style="margin-left:auto;" onclick="toast('removed mod')">remove</button></div>`).join("")}
-    <div class="row"><input placeholder="add mod by username"><button class="btn small" onclick="toast('mod added')">add</button></div>
-  </div>`;
+function modMods(){
+  const pg=paged(DB.mods,"mod",3,m=>`<div class="room-item"><span class="b">${esc(m)}</span><span class="tag">mod</span>
+    <button class="btn small" style="margin-left:auto;" onclick="toast('removed mod')">remove</button></div>`);
+  return `<div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}
+    <div class="row"><input placeholder="add mod by username"><button class="btn small" onclick="toast('mod added')">add</button></div></div>${pagerHTML(pg.p,pg.pages,"mod")}`;
 }
-function renderModFounder(){
-  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-    <div class="panel soft"><div class="b small">xp give / take</div>
-      <div class="row" style="margin-top:4px;"><input placeholder="username"><input placeholder="amount" style="width:70px;"><button class="btn small" onclick="toast('xp updated')">apply</button></div></div>
-    <div class="panel soft"><div class="b small">badge awards</div>
-      <div class="row" style="margin-top:4px;"><input placeholder="username"><input placeholder="badge"><button class="btn small" onclick="toast('badge awarded')">award</button></div></div>
-    <div class="panel soft"><div class="b small">tagline editing</div>
-      <div class="row" style="margin-top:4px;"><input value="welcome to readium! -chickn (the founder)"><button class="btn small" onclick="toast('tagline saved')">save</button></div></div>
-    <div class="panel soft"><div class="b small">payment-claim approvals</div>
+function modFounder(){
+  const items=[
+    `<div class="panel soft"><div class="b small">xp give / take</div>
+      <div class="row" style="margin-top:4px;"><input placeholder="username"><input placeholder="amount" style="width:70px;"><button class="btn small" onclick="toast('xp updated')">apply</button></div></div>`,
+    `<div class="panel soft"><div class="b small">badge awards</div>
+      <div class="row" style="margin-top:4px;"><input placeholder="username"><input placeholder="badge"><button class="btn small" onclick="toast('badge awarded')">award</button></div></div>`,
+    `<div class="panel soft"><div class="b small">tagline editing</div>
+      <div class="row" style="margin-top:4px;"><input value="welcome to readium! -chickn (the founder)"><button class="btn small" onclick="toast('tagline saved')">save</button></div></div>`,
+    `<div class="panel soft"><div class="b small">payment-claim approvals</div>
       ${DB.payments.map(p=>`<div class="row" style="margin-top:4px;font-size:.72rem;">
         <span class="grow">${esc(p.user)} · ${esc(p.type)} · ${p.date}</span>
         <button class="btn small ok" onclick="toast('approved')">approve</button>
-        <button class="btn small danger" onclick="toast('rejected')">reject</button></div>`).join("")}
-    </div>
-    <div class="row"><button class="btn small" onclick="toast('founder command panel')">founder command panel</button></div>
-  </div>`;
+        <button class="btn small danger" onclick="toast('rejected')">reject</button></div>`).join("")}</div>`,
+    `<div class="row"><button class="btn small" onclick="toast('founder command panel')">founder command panel</button></div>`
+  ];
+  const pg=paged(items,"mod",2,x=>x);
+  return `<div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>${pagerHTML(pg.p,pg.pages,"mod")}`;
 }
 
 /* ============================================================
-   EVENT
+   EVENT — paged, no scroll
    ============================================================ */
 function renderEvent(){
   const e=DB.event;
@@ -1340,132 +1323,124 @@ function renderEvent(){
       <span class="small b">${e.puzzlesDone} / ${e.puzzlesTotal} puzzles</span>
       <span class="tiny muted">daily cap ${e.dailyDone}/${e.dailyCap}</span></div>
     <div class="bar"><i style="width:${Math.round(e.puzzlesDone/e.puzzlesTotal*100)}%"></i></div>
-    <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.eventTab===k?"active":""}" onclick="S.eventTab='${k}';render();">${l}</button>`).join("")}</div>
-    ${S.eventTab==="puzzles"?renderEventPuzzles(e):""}
-    ${S.eventTab==="story"?renderEventStory(e):""}
-    ${S.eventTab==="teams"?renderEventTeams(e):""}
-    ${S.eventTab==="village"?renderEventVillage(e):""}
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.eventTab===k?"active":""}" onclick="S.eventTab='${k}';S.pager.ev=0;render();">${l}</button>`).join("")}</div>
+    ${S.eventTab==="puzzles"?eventPuzzles(e):""}
+    ${S.eventTab==="story"?eventStory(e):""}
+    ${S.eventTab==="teams"?eventTeams(e):""}
+    ${S.eventTab==="village"?eventVillage(e):""}
     <div class="row wrap" style="gap:5px;margin-top:auto;">
       <span class="tiny muted">codes: ${e.codes.join(" · ")}</span>
       <button class="btn small" onclick="toast('personalized code copied')">copy code</button></div>
   </div>`;
 }
-function renderEventPuzzles(e){
+function eventPuzzles(e){
   const done=new Set(Array.from({length:12},(_,i)=>i));
-  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+  return `<div class="col" style="flex:1;min-height:0;overflow:hidden;gap:5px;">
     <div class="puzzle-grid">${Array.from({length:24}).map((_,i)=>`<div class="pz ${done.has(i)?"done":""} ${i===12?"claim":""}" onclick="tapPuzzle(${i})">${i+1}</div>`).join("")}</div>
     <div class="notice">tap-to-claim hiding spots · personalized codes · sharing is useless</div></div>`;
 }
 function tapPuzzle(i){toast(i===12?"claimed! +1 puzzle":"puzzle "+(i+1));render();}
-function renderEventStory(e){
-  return `<div class="panel soft" style="flex:1;overflow-y:auto;">
+function eventStory(e){
+  return `<div class="panel soft" style="flex:1;overflow:hidden;">
     <div class="b small">story day ${e.storyDay}</div>
     <p class="small" style="margin-top:4px;">the lanterns are lit and the village is waiting. today's beat: find the hidden star in the courtyard.</p>
     <button class="btn small" style="margin-top:6px;" onclick="toast('next story day')">next day</button></div>`;
 }
-function renderEventTeams(e){
-  return `<div class="col" style="flex:1;gap:5px;">
+function eventTeams(e){
+  return `<div class="col" style="flex:1;overflow:hidden;gap:5px;">
     ${e.teams.map(t=>`<div class="row"><span class="team-chip ${t===e.myTeam?"sel":""}" onclick="toast('joined '+ '${t}')">${esc(t)}</span>
       <span class="tiny muted">${t===e.myTeam?"your team":""}</span></div>`).join("")}
     <div class="notice">teams are permanent for the event</div></div>`;
 }
-function renderEventVillage(e){
-  return `<div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+function eventVillage(e){
+  return `<div class="col" style="flex:1;overflow:hidden;gap:5px;">
     ${e.village.map(v=>`<div class="room-item"><span class="b">${esc(v.name)}</span>
       <span class="tag ${v.done?"ok":""}">${v.done?"built":"locked"}</span>
       <button class="btn small" style="margin-left:auto;" onclick="toast('view')">view</button></div>`).join("")}</div>`;
 }
 
 /* ============================================================
-   NEIGHBORHOOD
+   NEIGHBORHOOD — paged, no scroll
    ============================================================ */
 function renderNeighborhood(){
+  const pg=paged(DB.neighborhood,"neigh",2,p=>`<div class="panel soft">
+    <div class="row"><span class="pfp">${esc(p.pfp)}</span><span class="b small">${esc(p.author)}</span><span class="tiny muted" style="margin-left:auto;">${p.time}</span></div>
+    <div class="small" style="margin-top:4px;">${esc(p.text)}</div>
+    <div class="row" style="margin-top:5px;gap:4px;">
+      <button class="btn small" onclick="toast('commented')">comment</button>
+      <span class="tiny muted">${p.comments.length} comments</span></div>
+    ${p.comments.length?`<div class="tiny muted" style="margin-top:3px;">${p.comments.map(c=>"· "+esc(c)).join(" ")}</div>`:""}</div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>neighborhood</h2>
-      <button class="btn small" onclick="toast('rate limited: wait a bit')">+ post</button></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-      ${DB.neighborhood.map(p=>`<div class="panel soft">
-        <div class="row"><span class="pfp">${esc(p.pfp)}</span><span class="b small">${esc(p.author)}</span><span class="tiny muted" style="margin-left:auto;">${p.time}</span></div>
-        <div class="small" style="margin-top:4px;">${esc(p.text)}</div>
-        <div class="row" style="margin-top:5px;gap:4px;">
-          <button class="btn small" onclick="toast('commented')">comment</button>
-          <span class="tiny muted">${p.comments.length} comments</span></div>
-        ${p.comments.length?`<div class="tiny muted" style="margin-top:3px;">${p.comments.map(c=>"· "+esc(c)).join(" ")}</div>`:""}</div>`).join("")}
-    </div>
-    <div class="row" style="gap:5px;"><input placeholder="write a post…">
+      <button class="btn small" onclick="toast('rate limited: wait a bit')">new post</button></div>
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"neigh")}
+    <div class="row" style="gap:5px;"><input placeholder="write a post...">
       <button class="btn small primary" onclick="toast('posted (rate limited)')">post</button></div>
   </div>`;
 }
 
 /* ============================================================
-   SUGGESTIONS
+   SUGGESTIONS — paged, no scroll
    ============================================================ */
 function renderSuggestions(){
   const tabs=[["open","open"],["completed","completed"],["rejected","rejected"]];
   const filtered=DB.suggestions.filter(s=>s.status===(S.sugTab||"open"));
+  const pg=paged(filtered,"sug",2,s=>`<div class="panel soft">
+    <div class="row"><span class="b small grow">${esc(s.text)}</span><span class="tag">${s.votes}</span></div>
+    <div class="tiny muted">by ${esc(s.author)} · ${s.status}</div>
+    <div class="row" style="gap:4px;margin-top:4px;">
+      <button class="btn small" onclick="toast('upvoted')">up</button>
+      <button class="btn small" onclick="toast('downvoted')">down</button>
+      <button class="btn small" onclick="toast('comment')">comment</button>
+      ${DB.me.isMod?`<button class="btn small ok" onclick="toast('marked completed')">done</button>
+      <button class="btn small danger" onclick="toast('marked rejected')">reject</button>`:""}</div></div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>suggestions</h2>
-      <button class="btn small" onclick="toast('new suggestion')">+ post</button></div>
-    <div class="tabs">${tabs.map(([k,l])=>`<button class="${(S.sugTab||"open")===k?"active":""}" onclick="S.sugTab='${k}';render();">${l}</button>`).join("")}</div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-      ${filtered.map(s=>`<div class="panel soft">
-        <div class="row"><span class="b small grow">${esc(s.text)}</span><span class="tag">${s.votes}</span></div>
-        <div class="tiny muted">by ${esc(s.author)} · ${s.status}</div>
-        <div class="row" style="gap:4px;margin-top:4px;">
-          <button class="btn small" onclick="toast('upvoted')">up</button>
-          <button class="btn small" onclick="toast('downvoted')">down</button>
-          <button class="btn small" onclick="toast('comment')">comment</button>
-          ${DB.me.isMod?`<button class="btn small ok" onclick="toast('marked completed')">done</button>
-          <button class="btn small danger" onclick="toast('marked rejected')">reject</button>`:""}</div></div>`).join("")||'<div class="notice">nothing here</div>'}
-    </div>
+      <button class="btn small" onclick="toast('new suggestion')">new post</button></div>
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="${(S.sugTab||"open")===k?"active":""}" onclick="S.sugTab='${k}';S.pager.sug=0;render();">${l}</button>`).join("")}</div>
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"sug")}
   </div>`;
 }
 
 /* ============================================================
-   BLOG
+   BLOG — paged, no scroll
    ============================================================ */
 function renderBlog(){
-  const per=2;const pages=Math.max(1,Math.ceil(DB.blog.length/per));
-  let p=Math.min(S.pager.blog||0,pages-1);
-  const slice=DB.blog.slice(p*per,p*per+per);
+  const pg=paged(DB.blog,"blog",2,b=>`<div class="panel">
+    <div class="b">${esc(b.title)}</div><div class="tiny muted">by ${esc(b.author)}</div>
+    <div class="small" style="margin-top:5px;">${esc(b.pages[0])}</div>
+    <div class="row" style="margin-top:6px;gap:4px;">
+      <button class="btn small" onclick="toast('flip page')">flip</button>
+      <button class="btn small" onclick="toast('comment')">comment</button>
+      <span class="tiny muted">${b.comments.length} comments</span></div></div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>blog</h2>
       <span class="tiny muted">flipbook · ${DB.blog.length} posts</span></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-      ${slice.map(b=>`<div class="panel">
-        <div class="b">${esc(b.title)}</div><div class="tiny muted">by ${esc(b.author)}</div>
-        <div class="small" style="margin-top:5px;">${esc(b.pages[0])}</div>
-        <div class="row" style="margin-top:6px;gap:4px;">
-          <button class="btn small" onclick="toast('flip page')">flip ›</button>
-          <button class="btn small" onclick="toast('comment')">comment</button>
-          <span class="tiny muted">${b.comments.length} comments</span></div></div>`).join("")}
-    </div>
-    <div class="pager">
-      <button class="pgbtn" ${p<=0?"disabled":""} onclick="blogPage(-1)">‹ prev</button>
-      <span class="pginfo">${p+1} / ${pages}</span>
-      <button class="pgbtn" ${p>=pages-1?"disabled":""} onclick="blogPage(1)">next ›</button></div>
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"blog")}
   </div>`;
 }
-function blogPage(d){const pages=Math.max(1,Math.ceil(DB.blog.length/2));S.pager.blog=Math.max(0,Math.min(pages-1,(S.pager.blog||0)+d));render();}
 
 /* ============================================================
-   DOCS
+   DOCS — no scroll
    ============================================================ */
 function renderDocs(){
   const d=DB.docs.find(x=>x.id===S.docId)||DB.docs[0];
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>docs</h2>
-      <button class="btn small" onclick="toast('new doc')">+ new</button></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+      <button class="btn small" onclick="toast('new doc')">new</button></div>
+    <div class="col" style="flex:0 0 auto;gap:4px;">
       ${DB.docs.map(x=>`<div class="room-item" onclick="S.docId='${x.id}';render();">
         <span class="b grow">${esc(x.title)}</span>
         <span class="tiny muted">${x.sharedWith.length?x.sharedWith.join(", "):"private"}</span></div>`).join("")}
     </div>
-    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:5px;min-height:0;">
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:5px;min-height:0;overflow:hidden;">
       <div class="row"><span class="b small">${esc(d.title)}</span>
         <span class="tag ok" style="margin-left:auto;">autosaved</span></div>
       <textarea style="flex:1;min-height:60px;">${esc(d.content)}</textarea>
@@ -1478,60 +1453,60 @@ function renderDocs(){
 }
 
 /* ============================================================
-   NOTES
+   NOTES — paged, no scroll
    ============================================================ */
 function renderNotes(){
+  const pg=paged(DB.notes,"notes",3,n=>`<div class="panel">
+    <div class="b small">${esc(n.title)}</div>
+    <div class="small muted">${esc(n.content)}</div></div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>notes</h2>
-      <button class="btn small" onclick="toast('new note')">+ new</button></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-      ${DB.notes.map(n=>`<div class="panel">
-        <div class="b small">${esc(n.title)}</div>
-        <div class="small muted">${esc(n.content)}</div></div>`).join("")}
-    </div>
-    <div class="row"><input placeholder="write a note…">
+      <button class="btn small" onclick="toast('new note')">new</button></div>
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"notes")}
+    <div class="row"><input placeholder="write a note...">
       <button class="btn small primary" onclick="toast('note saved')">save</button></div>
   </div>`;
 }
 
 /* ============================================================
-   POEMS / STORIES
+   POEMS — paged, no scroll
    ============================================================ */
 function renderPoems(){
+  const pg=paged(DB.poems,"poems",2,p=>`<div class="panel">
+    <div class="b">${esc(p.title)}</div>
+    <div class="tiny muted">by ${esc(p.author)}</div>
+    <div class="small" style="margin-top:4px;font-family:var(--font);">${esc(p.content)}</div>
+    <div class="row" style="margin-top:6px;gap:4px;">
+      <button class="btn small" onclick="toast('comment')">comment</button>
+      <button class="btn small" onclick="toast('downloaded .txt')">download .txt</button>
+      <span class="tiny muted">${p.comments.length} comments</span></div></div>`);
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>poems & stories</h2>
-      <button class="btn small" onclick="toast('publish new')">+ publish</button></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-      ${DB.poems.map(p=>`<div class="panel">
-        <div class="b">${esc(p.title)}</div>
-        <div class="tiny muted">by ${esc(p.author)}</div>
-        <div class="small" style="margin-top:4px;font-family:var(--font);">${esc(p.content)}</div>
-        <div class="row" style="margin-top:6px;gap:4px;">
-          <button class="btn small" onclick="toast('comment')">comment</button>
-          <button class="btn small" onclick="toast('downloaded .txt')">download .txt</button>
-          <span class="tiny muted">${p.comments.length} comments</span></div></div>`).join("")}
-    </div>
+      <button class="btn small" onclick="toast('publish new')">publish</button></div>
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"poems")}
     <div class="row"><button class="btn small" onclick="toast('explore published')">explore</button>
       <button class="btn small" onclick="toast('my drafts')">my drafts</button></div>
   </div>`;
 }
 
 /* ============================================================
-   POXEL PIXEL STUDIO
+   POXEL — no scroll
    ============================================================ */
 function renderPoxel(){
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>poxel studio</h2>
-      <span class="tag">16×16</span></div>
-    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;">
+      <span class="tag">16x16</span></div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;overflow:hidden;">
       <div style="display:grid;grid-template-columns:repeat(16,1fr);gap:1px;width:220px;border:2px solid var(--line);padding:2px;">
         ${Array.from({length:256}).map((_,i)=>`<div style="aspect-ratio:1;border:1px solid var(--line-soft);background:${i%5===0?"var(--accent)":"var(--panel)"};"></div>`).join("")}
       </div>
       <div class="row wrap" style="gap:4px;">
-        <span class="tag">8×8</span><span class="tag acc">16×16</span><span class="tag">32×32</span>
+        <span class="tag">8x8</span><span class="tag acc">16x16</span><span class="tag">32x32</span>
         <button class="btn small" onclick="toast('palette')">palette</button>
         <button class="btn small" onclick="toast('set as pfp')">set as pfp</button>
         <button class="btn small" onclick="toast('saved to gallery')">save</button></div>
@@ -1542,37 +1517,37 @@ function renderPoxel(){
 }
 
 /* ============================================================
-   AI ASSISTANT
+   AI — no scroll (chatlog is flex:1, only that region scrolls)
    ============================================================ */
 function renderAI(){
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>ai assistant</h2>
       <span class="tag">${DB.ai.usedToday}/${DB.ai.dailyLimit} today</span></div>
-    <div class="chatlog" style="flex:1;">
+    <div class="chatlog" style="flex:1;min-height:0;">
       <div class="msg mine"><div class="mhead"><span class="mname">you</span></div>
         <div class="mbody">what's the best kindle browser trick?</div></div>
       <div class="msg"><div class="mhead"><span class="mname">readium ai</span></div>
         <div class="mbody">keep pages small and avoid scrolling. readium does this.</div></div>
     </div>
-    <div class="row"><input placeholder="ask anything…">
+    <div class="row"><input placeholder="ask anything...">
       <button class="btn primary" onclick="toast('daily limit reached')">send</button></div>
     <div class="notice">optional bring-your-own API key stored only on-device</div>
   </div>`;
 }
 
 /* ============================================================
-   WIKIPEDIA
+   WIKIPEDIA — no scroll
    ============================================================ */
 function renderWikipedia(){
   return `
   <div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>wikipedia</h2>
       <button class="btn small" onclick="toast('random article')">random</button></div>
-    <div class="row"><input placeholder="search wikipedia…">
+    <div class="row"><input placeholder="search wikipedia...">
       <button class="btn small" onclick="toast('search')">go</button></div>
     <div class="tabs"><button class="active">featured</button><button onclick="toast('on this day')">on this day</button><button onclick="toast('saved')">saved</button></div>
-    <div class="panel" style="flex:1;overflow-y:auto;">
+    <div class="panel" style="flex:1;min-height:0;overflow:hidden;">
       <div class="wiki-article"><h2>Kindle</h2>
         <p>a line of e-readers by amazon. e-ink screens are slow but readable.</p></div>
     </div>
@@ -1587,7 +1562,7 @@ function renderWeather(){
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>weather</h2>
       <button class="btn small" onclick="toast('location')">location</button></div>
-    <div class="panel center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+    <div class="panel center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;">
       <div style="font-size:2rem;font-family:var(--font);">62°</div>
       <div class="b">partly cloudy</div>
       <div class="tiny muted">demo data · updates on refresh</div>
@@ -1596,18 +1571,18 @@ function renderWeather(){
       <button class="btn small" onclick="toast('refreshed')">refresh</button></div></div>`;
 }
 function renderNews(){
+  const pg=paged(["kindle sales up again","new e-ink tech announced","school wifi still blocks everything"],"news",2,t=>`<div class="panel soft"><div class="b small">${esc(t)}</div><div class="tiny muted">demo headline</div></div>`);
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>news</h2>
       <button class="btn small" onclick="toast('refresh')">refresh</button></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-      ${["kindle sales up again","new e-ink tech announced","school wifi still blocks everything"].map(t=>`<div class="panel soft"><div class="b small">${esc(t)}</div><div class="tiny muted">demo headline</div></div>`).join("")}
-    </div></div>`;
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"news")}</div>`;
 }
 function renderMaps(){
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>maps</h2>
       <span class="tag ok">readium+</span></div>
-    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:5px;">
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:5px;overflow:hidden;">
       <input placeholder="from">
       <input placeholder="to">
       <button class="btn small primary" onclick="toast('text directions')">get directions</button>
@@ -1618,7 +1593,7 @@ function renderReddit(){
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>reddit</h2>
       <span class="tag ok">readium+</span></div>
-    <div class="panel center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+    <div class="panel center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;">
       <div class="b">readium+ reader</div>
       <div class="small muted">api approval pending · demo shell</div>
     </div></div>`;
@@ -1627,7 +1602,7 @@ function renderPinterest(){
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>pinterest</h2>
       <span class="tag warn">connecting soon</span></div>
-    <div class="panel center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+    <div class="panel center" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;">
       <div class="b">coming soon</div>
       <div class="small muted">demo placeholder</div>
     </div></div>`;
@@ -1636,7 +1611,7 @@ function renderMail(){
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>mail</h2>
       <span class="tag warn">beta</span></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;gap:5px;">
       <div class="panel soft"><div class="b small">read-only shell</div>
         <div class="tiny muted">inbox preview · demo</div></div>
     </div></div>`;
@@ -1646,80 +1621,79 @@ function renderMail(){
    CHANGELOG / INVITE / SUPPORT / WHEEL / QUESTS / ONLINE
    ============================================================ */
 function renderChangelog(){
+  const pg=paged(DB.changelog,"chlog",2,c=>`<div class="panel soft"><div class="row"><span class="b small">v${c.v}</span>
+    <span class="tiny muted" style="margin-left:auto;">${c.date}</span></div>
+    <div class="small">${esc(c.text)}</div></div>`);
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>changelog</h2>
       <button class="btn small" onclick="go('home')">home</button></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-      ${DB.changelog.map(c=>`<div class="panel soft"><div class="row"><span class="b small">v${c.v}</span>
-        <span class="tiny muted" style="margin-left:auto;">${c.date}</span></div>
-        <div class="small">${esc(c.text)}</div></div>`).join("")}
-    </div></div>`;
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"chlog")}</div>`;
 }
 function renderInvite(){
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>invite friends</h2>
       <button class="btn small" onclick="go('home')">home</button></div>
-    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;">
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;overflow:hidden;">
       <div class="small">share this invite text/link with a friend:</div>
       <div class="notice">join me on readium: https://readium.ink — kindle-friendly chat + games</div>
       <button class="btn small" onclick="toast('copied')">copy</button>
     </div></div>`;
 }
 function renderSupport(){
+  const items=[
+    `<div class="b small">readium+ · $3 / 30 days</div>
+      <div class="tiny muted">paid via venmo claim + founder approval · renewals stack</div>
+      <button class="btn small primary" onclick="toast('venmo claim submitted')">claim readium+</button>`,
+    `<div class="b small">beta-site access · $2 one-time</div>
+      <button class="btn small" onclick="toast('venmo claim submitted')">claim beta access</button>`,
+    `<div class="b small">xp packs</div>
+      <button class="btn small" onclick="toast('venmo claim submitted')">claim xp pack</button>`,
+    `<div class="notice">donations link: venmo @readium</div>`
+  ];
+  const pg=paged(items,"support",2,x=>`<div class="panel soft" style="display:flex;flex-direction:column;gap:5px;">${x}</div>`);
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>support</h2>
       <button class="btn small" onclick="go('home')">home</button></div>
-    <div class="panel" style="flex:1;display:flex;flex-direction:column;gap:6px;">
-      <div class="b small">readium+ · $3 / 30 days</div>
-      <div class="tiny muted">paid via venmo claim + founder approval · renewals stack</div>
-      <button class="btn small primary" onclick="toast('venmo claim submitted')">claim readium+</button>
-      <div class="b small" style="margin-top:6px;">beta-site access · $2 one-time</div>
-      <button class="btn small" onclick="toast('venmo claim submitted')">claim beta access</button>
-      <div class="b small" style="margin-top:6px;">xp packs</div>
-      <button class="btn small" onclick="toast('venmo claim submitted')">claim xp pack</button>
-      <div class="notice" style="margin-top:6px;">donations link: venmo @readium</div>
-    </div></div>`;
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"support")}</div>`;
 }
 function renderWheel(){
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>spin wheel</h2>
       <button class="btn small" onclick="go('home')">home</button></div>
-    <div class="panel" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
-      <div class="wheel" id="wheelDemo"><div class="hub">spin</div></div>
+    <div class="panel" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;">
+      <div class="wheel">${wheelSectors()}<div class="hub">spin</div></div>
       <button class="btn primary" onclick="spinWheel()">spin daily wheel</button>
-      <div class="tiny muted">daily rewards · quests</div>
+      <div class="tiny muted">static wheel · prize shown as text below</div>
+      ${S.wheelResult?`<div class="tag acc">result: ${esc(S.wheelResult)}</div>`:""}
     </div>
     <div class="row" style="gap:5px;"><button class="btn small" onclick="go('quests')">quests</button>
       <button class="btn small" onclick="toast('claimed')">claim</button></div></div>`;
 }
 function renderQuests(){
+  const pg=paged(DB.quests,"quests",3,q=>`<div class="panel soft">
+    <div class="row"><span class="b small grow">${esc(q.text)}</span>
+      <span class="tag ${q.done?"ok":""}">${q.progress}/${q.total}</span></div>
+    <div class="bar" style="margin-top:4px;"><i style="width:${Math.round(q.progress/q.total*100)}%"></i></div></div>`);
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>quests</h2>
       <button class="btn small" onclick="go('home')">home</button></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-      ${DB.quests.map(q=>`<div class="panel soft">
-        <div class="row"><span class="b small grow">${esc(q.text)}</span>
-          <span class="tag ${q.done?"ok":""}">${q.progress}/${q.total}</span></div>
-        <div class="bar" style="margin-top:4px;"><i style="width:${Math.round(q.progress/q.total*100)}%"></i></div></div>`).join("")}
-    </div></div>`;
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"quests")}</div>`;
 }
 function renderOnline(){
+  const pg=paged(DB.users,"online",5,u=>`<div class="room-item">${pfpHTML(u.uid,u.username)}
+    <span class="b grow">${esc(u.username)}</span>
+    ${u.isFounder?'<span class="tag acc">founder</span>':u.isMod?'<span class="tag">mod</span>':""}
+    <span class="tag ok">online</span></div>`);
   return `<div class="page-bleed">
     <div class="row" style="justify-content:space-between;"><h2>online now</h2>
       <button class="btn small" onclick="go('home')">home</button></div>
-    <div class="col" style="flex:1;overflow-y:auto;gap:5px;">
-      ${DB.users.map(u=>`<div class="room-item">${pfpHTML(u.uid,u.username)}
-        <span class="b grow">${esc(u.username)}</span>
-        ${u.isFounder?'<span class="tag acc">founder</span>':u.isMod?'<span class="tag">mod</span>':""}
-        <span class="tag ok">online</span></div>`).join("")}
-    </div>
+    <div class="col" style="flex:1;min-height:0;overflow:hidden;">${pg.body}</div>
+    ${pagerHTML(pg.p,pg.pages,"online")}
     <div class="notice">stale users auto-hide</div></div>`;
 }
-
-/* ============================================================
-   SHEET (unused placeholder — all "apps" are real pages)
-   ============================================================ */
-function renderSheet(){}
 
 /* ============================================================
    BOOT
