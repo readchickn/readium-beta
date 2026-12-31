@@ -349,6 +349,36 @@
       min-height: 0;
     }
 
+
+    /* App pages (stories + all apps) */
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 6px 8px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92em;
+      resize: none;
+    }
+    .app-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+    }
+    .app-sub { font-size: 0.82em; opacity: 0.85; }
+    .reader-text { font-size: 0.95em; line-height: 1.5; min-height: 150px; }
+    .poxel-grid { display: grid; gap: 1px; border: 2px solid var(--ink); padding: 4px; background: var(--paper); width: 100%; max-width: 340px; margin: 0 auto; }
+    .poxel-cell { border: 1px solid var(--muted); padding: 0; min-height: 0; aspect-ratio: 1; cursor: pointer; background: var(--paper); }
+    .swatch { width: 34px; height: 34px; border: 2px solid var(--ink); padding: 0; cursor: pointer; }
+    .swatch.active { outline: 3px solid var(--ink); outline-offset: 1px; }
+    .msg-bubble { border: 1px solid var(--ink); padding: 6px 8px; margin-bottom: 6px; font-size: 0.9em; }
+    .msg-bubble.me { background: var(--muted); }
+
     .hidden {
       display: none !important;
     }
@@ -629,6 +659,12 @@
     </div>
   </main>
 
+
+  <!-- ================= 13. APP PAGES (zero-scroll, dock on) ================= -->
+  <main id="screenApp" class="view-shell hidden">
+    <div id="appPageBody" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:hidden;"></div>
+  </main>
+
   <!-- Bottom Dock (HOME / APPS / ME ONLY — hidden in Chat & Games & Rooms) -->
   <nav class="dock" id="bottomDock" aria-label="Bottom navigation">
     <button class="active" id="dock_home" onclick="navigate('home')">Home</button>
@@ -677,15 +713,15 @@
         games: [{ id: "c6", u: "maya_k", pfp: "MK", role: "user", pet: "penguin", t: 750, txt: "Testing games grid.", rx: {}, rep: false }]
       },
       apps: [
-        { name: "DMs & Groups", cat: "SOCIAL" }, { name: "Neighborhood", cat: "SOCIAL" },
-        { name: "Suggestions", cat: "SOCIAL" }, { name: "Blog", cat: "SOCIAL" },
-        { name: "Invite Friends", cat: "SOCIAL" }, { name: "Docs", cat: "TOOLS" },
-        { name: "Notes", cat: "TOOLS" }, { name: "Poems/Stories", cat: "TOOLS" },
-        { name: "Poxel Studio", cat: "TOOLS" }, { name: "AI Assistant", cat: "TOOLS" },
-        { name: "Wikipedia", cat: "TOOLS" }, { name: "Weather", cat: "TOOLS" },
-        { name: "News", cat: "TOOLS" }, { name: "Maps (R+)", cat: "R+" },
-        { name: "Reddit (R+)", cat: "R+" }, { name: "Pinterest", cat: "R+" },
-        { name: "Mail (Beta)", cat: "R+" }, { name: "Changelog", cat: "R+" }
+        { name: "DMs & Groups", slug: "dms", cat: "SOCIAL" }, { name: "Neighborhood", slug: "neighborhood", cat: "SOCIAL" },
+        { name: "Suggestions", slug: "suggestions", cat: "SOCIAL" }, { name: "Blog", slug: "blog", cat: "SOCIAL" },
+        { name: "Invite Friends", slug: "invite", cat: "SOCIAL" }, { name: "Docs", slug: "docs", cat: "TOOLS" },
+        { name: "Notes", slug: "notes", cat: "TOOLS" }, { name: "Poems/Stories", slug: "stories", cat: "TOOLS" },
+        { name: "Poxel Studio", slug: "poxel", cat: "TOOLS" }, { name: "AI Assistant", slug: "ai", cat: "TOOLS" },
+        { name: "Wikipedia", slug: "wikipedia", cat: "TOOLS" }, { name: "Weather", slug: "weather", cat: "TOOLS" },
+        { name: "News", slug: "news", cat: "TOOLS" }, { name: "Maps (R+)", slug: "maps", cat: "R+" },
+        { name: "Reddit (R+)", slug: "reddit", cat: "R+" }, { name: "Pinterest", slug: "pinterest", cat: "R+" },
+        { name: "Mail (Beta)", slug: "mail", cat: "R+" }, { name: "Changelog", slug: "changelog", cat: "R+" }
       ],
       // Only confirmed game tile art files are bound; unconfirmed ones have art: null
       games: [
@@ -752,11 +788,11 @@
 
     const ALL_SCREENS = [
       "home", "chat", "rooms", "apps", "games",
-      "profile", "store", "pets", "leaderboard", "settings", "mod", "event"
+      "profile", "store", "pets", "leaderboard", "settings", "mod", "event", "app"
     ];
 
     const DOCK_SCREENS = new Set([
-      "home", "apps", "profile", "store", "pets", "leaderboard", "settings", "mod", "event"
+      "home", "apps", "profile", "store", "pets", "leaderboard", "settings", "mod", "event", "app"
     ]);
 
     function navigate(sc) {
@@ -774,7 +810,7 @@
       document.getElementById("bottomDock").classList.toggle("hidden", !showDock);
       ["home", "chat", "apps", "profile"].forEach((d) => {
         const b = document.getElementById("dock_" + d);
-        if (b) b.classList.toggle("active", d === sc);
+        if (b) b.classList.toggle("active", d === sc || (sc === "app" && d === "apps"));
       });
 
       const titles = {
@@ -791,11 +827,11 @@
         mod: "Readium // Mod & founder",
         event: "Readium // Jan star hunt"
       };
-      document.getElementById("screenTitle").textContent = titles[sc] || "Readium";
+      document.getElementById("screenTitle").textContent = sc === "app" ? "Readium // " + (APP_TITLES[appState.slug] || "App") : (titles[sc] || "Readium");
 
       const leftBtn = document.getElementById("topLeftBtn");
-      leftBtn.textContent = sc === "rooms" ? "< Chat" : "< Home";
-      leftBtn.onclick = () => navigate(sc === "rooms" ? "chat" : "home");
+      leftBtn.textContent = sc === "rooms" ? "< Chat" : sc === "app" ? "< Apps" : "< Home";
+      leftBtn.onclick = () => navigate(sc === "rooms" ? "chat" : sc === "app" ? "apps" : "home");
 
       if (sc === "chat") renderChat();
       if (sc === "rooms") renderRooms();
@@ -805,6 +841,7 @@
       if (sc === "pets") renderPets();
       if (sc === "leaderboard") renderLeaderboard();
       if (sc === "mod") renderMod();
+      if (sc === "app") renderAppPage();
     }
 
     function showStatus(msg) {
@@ -984,7 +1021,7 @@
       state.appPage = page;
       document.getElementById("appPageLabel").textContent = `Page ${page}/${total}`;
       document.getElementById("appsGridPage").innerHTML = slice.map((a) =>
-        `<button class="btn mono" onclick="showStatus('Opened ${a.name} (sample).')">${a.name}</button>`
+        `<button class="btn mono" onclick="openApp('${a.slug}')">${a.name}</button>`
       ).join("");
     }
 
@@ -1155,6 +1192,361 @@
       const v = (document.getElementById("puzzleCodeInput").value || "").trim();
       showStatus(v ? "Checked personalized code: " + v : "Enter a code first.");
     }
+
+
+    // ---------- App pages: every All-Apps entry opens a real page ----------
+    const APP_TITLES = {
+      dms: "DMs & groups", neighborhood: "Neighborhood", suggestions: "Suggestions",
+      blog: "Blog", invite: "Invite friends", docs: "Docs", notes: "Notes",
+      stories: "Poems & stories", poxel: "Poxel studio", ai: "AI assistant",
+      wikipedia: "Wikipedia", weather: "Weather", news: "News", maps: "Maps",
+      reddit: "Reddit", pinterest: "Pinterest", mail: "Mail", changelog: "Changelog"
+    };
+    const appState = {
+      slug: null, tab: "chats", page: 1, item: null, subPage: 0,
+      poxelSize: 16, poxelColor: "#000000", poxelCells: {},
+      aiUsed: 3, aiMsgs: [
+        { me: false, txt: "Hi! Ask me anything. Sample replies only in this demo." },
+        { me: true, txt: "How do I catch rare fish?" },
+        { me: false, txt: "Try the ocean at night, and ease off when tension is in the danger zone." }
+      ],
+      sugVotes: {}, hoodPosts: null, sugItems: null, docList: null, noteList: null, storyList: null
+    };
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function openApp(slug) {
+      appState.slug = slug; appState.page = 1; appState.item = null; appState.subPage = 0;
+      appState.tab = slug === "dms" ? "chats" : slug === "suggestions" ? "open" : "main";
+      navigate("app");
+    }
+    function appBack() { appState.item = null; appState.subPage = 0; renderAppPage(); }
+    function appOpenItem(id) { appState.item = id; appState.subPage = 0; renderAppPage(); }
+    function appSetTab(t) { appState.tab = t; appState.page = 1; appState.item = null; renderAppPage(); }
+    function appPageNav(d) { appState.page = Math.max(1, appState.page + d); renderAppPage(); }
+    function appSubNav(d) { appState.subPage = Math.max(0, appState.subPage + d); renderAppPage(); }
+    function pagerHtml(page, total) {
+      return `<div class="pager"><button class="btn btn-sm mono" onclick="appPageNav(-1)">&lt; Prev</button><span class="mono">Page ${page}/${total}</span><button class="btn btn-sm mono" onclick="appPageNav(1)">Next &gt;</button></div>`;
+    }
+    function subPagerHtml(page, total) {
+      return `<div class="pager"><button class="btn btn-sm mono" onclick="appSubNav(-1)">&lt; Prev page</button><span class="mono">Page ${page + 1}/${total}</span><button class="btn btn-sm mono" onclick="appSubNav(1)">Next page &gt;</button></div>`;
+    }
+    function tabsHtml(tabs) {
+      return `<div class="grid-${tabs.length === 2 ? 2 : 3}">` + tabs.map(([id, label]) =>
+        `<button class="btn btn-sm mono ${appState.tab === id ? "active" : ""}" onclick="appSetTab('${id}')">${label}</button>`).join("") + `</div>`;
+    }
+    function renderAppPage() {
+      const fn = APP_RENDER[appState.slug];
+      document.getElementById("appPageBody").innerHTML = fn ? fn() : `<div class="panel">Page coming soon.</div>`;
+      if (appState.slug === "poxel") drawPoxel();
+    }
+
+    const APP_RENDER = {
+      dms() {
+        let body = "";
+        if (appState.tab === "chats") {
+          const rows = [
+            ["alex_mod", "see you in #main", "(o) Seen", "2"],
+            ["maya_k", "your fishing score!!", "", ""],
+            ["Group: star hunt team", "puzzle 12 is a caesar", "(o) Seen", ""]
+          ];
+          body = rows.map(r => `<button class="btn app-row" onclick="showStatus('Thread view opens here (sample).')"><span><strong>${r[0]}</strong><br><span class="app-sub">${r[1]} ${r[2]}</span></span>${r[3] ? `<span class="mono">[${r[3]} new]</span>` : ""}</button>`).join("");
+        } else if (appState.tab === "requests") {
+          body = [["leo_p", "wants to DM you"], ["sam_reads", "wants to DM you"]].map(r =>
+            `<div class="panel app-row"><span><strong>${r[0]}</strong><br><span class="app-sub">${r[1]}</span></span><span style="display:flex;gap:4px;"><button class="btn btn-sm mono" onclick="showStatus('Accepted ${r[0]} (sample).')">Accept</button><button class="btn btn-sm mono" onclick="showStatus('Declined ${r[0]} (sample).')">Decline</button></span></div>`).join("");
+        } else {
+          body = `<div class="panel app-row"><span><strong>alex_mod</strong> mentioned you in #main<br><span class="app-sub">"@maya_k room switcher is a list now"</span></span><button class="btn btn-sm mono" onclick="navigate('chat')">Jump &gt;</button></div>`;
+        }
+        return tabsHtml([["chats", "Chats"], ["requests", "Requests (2)"], ["mentions", "@Mentions"]]) +
+          `<div class="grid-2"><button class="btn btn-sm mono" onclick="showStatus('Pick a user to DM (sample).')">+ New DM</button><button class="btn btn-sm mono" onclick="showStatus('Create a group chat (sample).')">+ Group</button></div>` + body;
+      },
+      neighborhood() {
+        if (!appState.hoodPosts) appState.hoodPosts = [
+          { id: 1, u: "chickn", txt: "January star hunt starts at midnight. Teams are random, good luck!", comments: ["maya_k: lantern team lets go", "leo_p: caesar puzzles are mine"] },
+          { id: 2, u: "maya_k", txt: "Caught a golden fish in the ocean today. 10 XP well spent.", comments: ["alex_mod: nice, what bait?"] },
+          { id: 3, u: "leo_p", txt: "Chess board finally fits my kindle screen. All 8 rows!", comments: [] },
+          { id: 4, u: "sam_reads", txt: "New poem up in poems & stories, would love feedback.", comments: ["chickn: reading tonight"] }
+        ];
+        if (appState.item) {
+          const p = appState.hoodPosts.find(x => x.id === appState.item);
+          return `<button class="btn btn-sm mono" onclick="appBack()">&lt; All posts</button>
+            <div class="panel"><strong>${p.u}</strong><div style="margin-top:4px;">${esc(p.txt)}</div></div>
+            <div class="panel"><div class="mono" style="font-weight:700;margin-bottom:6px;">Comments</div>${p.comments.length ? p.comments.map(c => `<div class="app-sub" style="margin-bottom:4px;">${esc(c)}</div>`).join("") : `<div class="app-sub">No comments yet.</div>`}
+            <div style="display:flex;gap:6px;margin-top:8px;"><input type="text" id="hoodComment" placeholder="Write a comment..." /><button class="btn btn-sm mono" onclick="hoodAddComment(${p.id})">Post</button></div></div>`;
+        }
+        const { slice, page, total } = paginate(appState.hoodPosts, appState.page, 2);
+        appState.page = page;
+        return `<div class="panel"><div class="mono" style="font-weight:700;margin-bottom:6px;">Neighborhood</div>
+          <div style="display:flex;gap:6px;"><input type="text" id="hoodNew" placeholder="Post to the neighborhood..." /><button class="btn btn-sm mono" onclick="hoodAddPost()">Post</button></div>
+          <div class="app-sub" style="margin-top:4px;">One post every 10 minutes.</div></div>` +
+          slice.map(p => `<button class="btn app-row" onclick="appOpenItem(${p.id})"><span><strong>${p.u}</strong><br><span class="app-sub">${esc(p.txt)}</span></span><span class="mono">${p.comments.length} comments</span></button>`).join("") +
+          pagerHtml(page, total);
+      },
+      suggestions() {
+        if (!appState.sugItems) appState.sugItems = [
+          { id: 1, t: "Dark mode for the blog pages", st: "open", v: 24 },
+          { id: 2, t: "Pin more than 4 apps on home", st: "open", v: 18 },
+          { id: 3, t: "Show/hide password on login", st: "done", v: 31 },
+          { id: 4, t: "Remove pastel theme", st: "rejected", v: 2 }
+        ];
+        const list = appState.sugItems.filter(s => s.st === appState.tab);
+        return tabsHtml([["open", "Open"], ["done", "Done"], ["rejected", "Rejected"]]) +
+          list.map(s => `<div class="panel app-row"><span><strong>${esc(s.t)}</strong><br><span class="app-sub">Score ${s.v + (appState.sugVotes[s.id] || 0)}</span></span>
+            <span style="display:flex;gap:4px;"><button class="btn btn-sm mono" onclick="sugVote(${s.id},1)">+1</button><button class="btn btn-sm mono" onclick="sugVote(${s.id},-1)">-1</button></span></div>`).join("") +
+          `<div class="panel"><div style="display:flex;gap:6px;"><input type="text" id="sugNew" placeholder="Suggest an idea or report a bug..." /><button class="btn btn-sm mono" onclick="sugAdd()">Post</button></div></div>`;
+      },
+      blog() {
+        const posts = [
+          { id: 1, t: "music blog", pages: ["Songs I have on repeat while building Readium.", "First up: anything with a good bass line.", "Thanks for reading, more soon. -chickn"] },
+          { id: 2, t: "Come make a blog with me!", pages: ["You can have your own blog on Readium.", "Pick a title, write pages, flip through them.", "Comments are on, be kind."] },
+          { id: 3, t: "code a game with me!", pages: ["Today we build a tiny game in plain javascript.", "Buttons first, then the game loop.", "Ship it and let people play."] },
+          { id: 4, t: "About Me!!", pages: ["Hi, I am chickn, founder of Readium.", "I built this for kindles at school."] }
+        ];
+        if (appState.item) {
+          const p = posts.find(x => x.id === appState.item);
+          const pg = Math.min(appState.subPage, p.pages.length - 1);
+          return `<button class="btn btn-sm mono" onclick="appBack()">&lt; All posts</button>
+            <div class="panel"><div class="mono" style="font-weight:700;">${esc(p.t)}</div>
+            <div class="reader-text" style="margin-top:8px;">${esc(p.pages[pg])}</div></div>` +
+            subPagerHtml(pg, p.pages.length) +
+            `<button class="btn btn-sm mono" onclick="showStatus('Blog comments open here (sample).')">Comments</button>`;
+        }
+        return `<div class="panel mono" style="font-weight:700;">blogs</div>` +
+          posts.map(p => `<button class="btn app-row" onclick="appOpenItem(${p.id})"><span><strong>${esc(p.t)}</strong><br><span class="app-sub">${p.pages.length} pages</span></span><span class="mono">Read &gt;</span></button>`).join("");
+      },
+      invite() {
+        return `<div class="panel"><div class="mono" style="font-weight:700;margin-bottom:6px;">Invite friends</div>
+          <textarea id="inviteText" readonly>come join readium, the chat room that works on kindle browsers! https://readium.ink</textarea>
+          <button class="btn btn-block mono" style="margin-top:8px;" onclick="copyInvite()">Copy invite text</button>
+          <div class="app-sub" style="margin-top:6px;">Paste it anywhere. New users sign up with email + password, no app needed.</div></div>`;
+      },
+      docs() {
+        if (!appState.docList) appState.docList = [
+          { id: 1, t: "Star hunt clue ideas", body: "Day 1 clue goes in announcements.\nHidden spots: gate, dock, roof." },
+          { id: 2, t: "Shared: event planning", body: "Teams: azure, vermilion, white, black.\nDaily cap 10 stars, 5 easy." }
+        ];
+        if (appState.item) {
+          const d = appState.docList.find(x => x.id === appState.item);
+          return `<button class="btn btn-sm mono" onclick="appBack()">&lt; All docs</button>
+            <div class="panel"><div class="mono" style="font-weight:700;margin-bottom:6px;">${esc(d.t)}</div>
+            <textarea id="docBody">${esc(d.body)}</textarea>
+            <div class="app-sub" style="margin-top:4px;">Autosaves to your account.</div>
+            <div style="display:flex;gap:6px;margin-top:8px;"><input type="text" id="docShare" placeholder="Share by username..." /><button class="btn btn-sm mono" onclick="showStatus('Shared (sample). They get a DM card.')">Share</button></div>
+            <button class="btn btn-block mono" style="margin-top:6px;" onclick="downloadTxt('${esc(d.t)}', document.getElementById('docBody').value)">Download .txt</button></div>`;
+        }
+        return `<button class="btn mono" onclick="docNew()">+ New doc</button>` +
+          appState.docList.map(d => `<button class="btn app-row" onclick="appOpenItem(${d.id})"><span><strong>${esc(d.t)}</strong><br><span class="app-sub">Tap to edit</span></span><span class="mono">Open &gt;</span></button>`).join("");
+      },
+      notes() {
+        if (!appState.noteList) appState.noteList = [
+          { id: 1, t: "Kindle login fix", body: "Disable indexedDB on kindle user agent before firebase loads." },
+          { id: 2, t: "Blog ideas", body: "music blog done. Next: how the star hunt codes work." }
+        ];
+        if (appState.item) {
+          const n = appState.noteList.find(x => x.id === appState.item);
+          return `<button class="btn btn-sm mono" onclick="appBack()">&lt; All notes</button>
+            <div class="panel"><div class="mono" style="font-weight:700;margin-bottom:6px;">${esc(n.t)}</div>
+            <textarea id="noteBody">${esc(n.body)}</textarea>
+            <div class="app-sub" style="margin-top:4px;">Autosaves as you type.</div></div>`;
+        }
+        return `<button class="btn mono" onclick="noteNew()">+ New note</button>` +
+          appState.noteList.map(n => `<button class="btn app-row" onclick="appOpenItem(${n.id})"><span><strong>${esc(n.t)}</strong></span><span class="mono">Open &gt;</span></button>`).join("");
+      },
+      stories() {
+        if (!appState.storyList) appState.storyList = [
+          { id: 1, kind: "Poem", t: "Paper stars", u: "sam_reads", pages: ["We folded paper stars\nand hung them in the hall,", "each one a small light\nagainst the winter dark."] , comments: ["chickn: this is lovely"] },
+          { id: 2, kind: "Story", t: "The last lantern", u: "maya_k", pages: ["Li Na climbed the tower with one lantern left.", "Below her, the village held its breath.", "She lit it, and the stars came home."] , comments: [] },
+          { id: 3, kind: "Poem", t: "E-ink rain", u: "leo_p", pages: ["Grey rain on a grey screen,\nrefresh, refresh, gone."] , comments: ["maya_k: mood"] }
+        ];
+        if (appState.item === "publish") {
+          return `<button class="btn btn-sm mono" onclick="appBack()">&lt; Explore</button>
+            <div class="panel"><div class="mono" style="font-weight:700;margin-bottom:6px;">Publish</div>
+            <input type="text" id="storyTitle" placeholder="Title..." />
+            <textarea id="storyBody" style="margin-top:6px;" placeholder="Write your poem or story..."></textarea>
+            <button class="btn btn-block mono" style="margin-top:8px;" onclick="storyPublish()">Publish</button></div>`;
+        }
+        if (appState.item) {
+          const s = appState.storyList.find(x => x.id === appState.item);
+          const pg = Math.min(appState.subPage, s.pages.length - 1);
+          return `<button class="btn btn-sm mono" onclick="appBack()">&lt; Explore</button>
+            <div class="panel"><div class="mono" style="font-weight:700;">${esc(s.t)}</div>
+            <div class="app-sub">${s.kind} by ${s.u}</div>
+            <div class="reader-text" style="margin-top:8px;white-space:pre-line;">${esc(s.pages[pg])}</div></div>` +
+            subPagerHtml(pg, s.pages.length) +
+            `<div class="panel"><div class="mono" style="font-weight:700;margin-bottom:4px;">Comments</div>${s.comments.length ? s.comments.map(c => `<div class="app-sub">${esc(c)}</div>`).join("") : `<div class="app-sub">No comments yet.</div>`}
+            <button class="btn btn-sm mono" style="margin-top:6px;" onclick="storyDownload(${s.id})">Download .txt</button></div>`;
+        }
+        return `<div class="grid-2"><button class="btn mono active">Explore</button><button class="btn mono" onclick="appOpenItem('publish')">+ Publish</button></div>` +
+          appState.storyList.map(s => `<button class="btn app-row" onclick="appOpenItem(${s.id})"><span><strong>${esc(s.t)}</strong><br><span class="app-sub">${s.kind} by ${s.u} &middot; ${s.pages.length} pages</span></span><span class="mono">Read &gt;</span></button>`).join("");
+      },
+      poxel() {
+        const colors = ["#000000", "#555555", "#aaaaaa", "#ffffff", "#974b66", "#f8dbe5", "#fff0f5"];
+        return `<div class="grid-3">${[8, 16, 32].map(n => `<button class="btn btn-sm mono ${appState.poxelSize === n ? "active" : ""}" onclick="poxelSetSize(${n})">${n}x${n}</button>`).join("")}</div>
+          <div class="poxel-grid" id="poxelGrid" style="grid-template-columns:repeat(${appState.poxelSize},1fr);"></div>
+          <div style="display:flex;gap:6px;align-items:center;">${colors.map(c => `<button class="swatch ${appState.poxelColor === c ? "active" : ""}" style="background:${c};" onclick="poxelSetColor('${c}')" aria-label="color ${c}"></button>`).join("")}</div>
+          <div class="grid-2"><button class="btn btn-sm mono" onclick="poxelClear()">Clear</button><button class="btn btn-sm mono" onclick="showStatus('Set as your 16x16 profile picture (sample).')">Set as pfp</button></div>`;
+      },
+      ai() {
+        return `<div class="panel"><div class="mono" style="font-weight:700;">AI assistant</div>
+          <div class="app-sub">${appState.aiUsed} of 20 messages used today. Bring your own API key in settings to skip the limit (key stays on your device).</div></div>
+          <div>${appState.aiMsgs.slice(-3).map(m => `<div class="msg-bubble ${m.me ? "me" : ""}"><strong>${m.me ? "You" : "Assistant"}:</strong> ${esc(m.txt)}</div>`).join("")}</div>
+          <div style="display:flex;gap:6px;"><input type="text" id="aiInput" placeholder="Ask something..." /><button class="btn btn-sm btn-primary mono" onclick="aiSend()">Send</button></div>`;
+      },
+      wikipedia() {
+        const pages = [
+          "The Kindle is a series of e-readers designed and marketed by Amazon. The devices enable users to browse, buy, download, and read e-books, newspapers, magazines and other digital media via wireless networking.",
+          "E Ink is a proprietary type of electronic paper. It is currently available in grayscale and color, and is commonly used in mobile devices such as e-readers."
+        ];
+        if (appState.item) {
+          const pg = Math.min(appState.subPage, pages.length - 1);
+          return `<button class="btn btn-sm mono" onclick="appBack()">&lt; Wikipedia</button>
+            <div class="panel"><div class="mono" style="font-weight:700;">Amazon Kindle</div>
+            <div class="reader-text" style="margin-top:8px;">${pages[pg]}</div></div>` +
+            subPagerHtml(pg, pages.length) +
+            `<button class="btn btn-sm mono" onclick="showStatus('Saved to your reading list (sample).')">Save article</button>`;
+        }
+        return `<div style="display:flex;gap:6px;"><input type="text" id="wikiQ" placeholder="Search Wikipedia..." /><button class="btn btn-sm mono" onclick="appOpenItem(1)">Search</button></div>
+          <button class="btn app-row" onclick="appOpenItem(1)"><span><strong>Featured: Amazon Kindle</strong><br><span class="app-sub">Tap to read</span></span><span class="mono">Read &gt;</span></button>
+          <div class="grid-2"><button class="btn btn-sm mono" onclick="appOpenItem(1)">On this day</button><button class="btn btn-sm mono" onclick="appOpenItem(1)">Random article</button></div>
+          <div class="panel"><div class="mono" style="font-weight:700;margin-bottom:4px;">Saved</div><div class="app-sub">E Ink &middot; Lunar New Year</div></div>`;
+      },
+      weather() {
+        const days = [["Today", "Sunny", "58 / 41"], ["Fri", "Partly cloudy", "61 / 44"], ["Sat", "Rain", "57 / 46"], ["Sun", "Sunny", "63 / 45"], ["Mon", "Cloudy", "60 / 43"]];
+        return `<div class="panel panel-muted" style="text-align:center;"><div class="mono" style="font-weight:700;">Navarre, Florida</div>
+          <div class="mono" style="font-size:1.6em;font-weight:700;">54&deg;</div><div>Sunny, light wind</div></div>
+          <div class="panel">${days.map(d => `<div class="lb-row"><span>${d[0]}</span><span>${d[1]}</span><span class="mono">${d[2]}</span></div>`).join("")}</div>`;
+      },
+      news() {
+        const items = [
+          { id: 1, h: "Local library adds kindle charging lockers", pages: ["The library rolled out charging lockers this week.", "Students can charge e-readers between classes."] },
+          { id: 2, h: "Star hunt event draws record signups", pages: ["Readium's January event opened with record teams.", "Organizers say daily caps keep it fair."] },
+          { id: 3, h: "Robotics team heads to regionals", pages: ["RaiderBots qualified for the regional round.", "Their robot finished top three in qualifiers."] }
+        ];
+        if (appState.item) {
+          const n = items.find(x => x.id === appState.item);
+          const pg = Math.min(appState.subPage, n.pages.length - 1);
+          return `<button class="btn btn-sm mono" onclick="appBack()">&lt; Headlines</button>
+            <div class="panel"><div class="mono" style="font-weight:700;">${esc(n.h)}</div>
+            <div class="reader-text" style="margin-top:8px;">${esc(n.pages[pg])}</div></div>` + subPagerHtml(pg, n.pages.length);
+        }
+        return `<div class="panel mono" style="font-weight:700;">Headlines</div>` +
+          items.map(n => `<button class="btn app-row" onclick="appOpenItem(${n.id})"><span><strong>${esc(n.h)}</strong></span><span class="mono">Read &gt;</span></button>`).join("");
+      },
+      maps() {
+        return `<div class="panel"><div class="mono" style="font-weight:700;">Maps is a Readium+ feature</div>
+          <div class="app-sub" style="margin-top:4px;">Text directions that work on kindle. Sample route below.</div>
+          <button class="btn btn-sm mono" style="margin-top:8px;" onclick="navigate('store')">Get Readium+</button></div>
+          <div class="panel"><input type="text" placeholder="From: Navarre High School" /><input type="text" placeholder="To: Navarre Library" style="margin-top:6px;" />
+          <button class="btn btn-block mono" style="margin-top:8px;" onclick="showStatus('Route updated (sample).')">Get directions</button></div>
+          <div class="panel"><div class="mono" style="font-weight:700;margin-bottom:4px;">Sample route &middot; 1.2 mi</div>
+          <div class="app-sub">1. Head east on High School Blvd (0.4 mi)<br>2. Turn left on Presidio St (0.5 mi)<br>3. Arrive at Navarre Library (0.3 mi)</div></div>`;
+      },
+      reddit() {
+        return `<div class="panel"><div class="mono" style="font-weight:700;">Reddit reader</div>
+          <div class="app-sub" style="margin-top:6px;">Readium+ feature. Waiting on Reddit API approval, so posts cannot load yet. This page will light up once approval lands, no update needed.</div>
+          <button class="btn btn-sm mono" style="margin-top:8px;" onclick="navigate('store')">About Readium+</button></div>`;
+      },
+      pinterest() {
+        return `<div class="panel"><div class="mono" style="font-weight:700;">Pinterest</div>
+          <div class="app-sub" style="margin-top:6px;">Connecting soon. Sign in with your own Pinterest account to browse boards on your kindle once the connection is approved.</div></div>`;
+      },
+      mail() {
+        const msgs = [
+          { id: 1, from: "Readium", subj: "Welcome to beta mail", body: "This is a read-only shell on the beta site. Real mail relay is not built yet." },
+          { id: 2, from: "chickn", subj: "Star hunt starts Jan 1", body: "First clue posts in announcements at 8:26am." }
+        ];
+        if (appState.item) {
+          const m = msgs.find(x => x.id === appState.item);
+          return `<button class="btn btn-sm mono" onclick="appBack()">&lt; Inbox</button>
+            <div class="panel"><div class="mono" style="font-weight:700;">${esc(m.subj)}</div><div class="app-sub">From ${esc(m.from)}</div>
+            <div class="reader-text" style="margin-top:8px;">${esc(m.body)}</div></div>`;
+        }
+        return `<div class="panel"><div class="mono" style="font-weight:700;">Mail (beta)</div><div class="app-sub">Read-only shell. No sending yet.</div></div>` +
+          msgs.map(m => `<button class="btn app-row" onclick="appOpenItem(${m.id})"><span><strong>${esc(m.subj)}</strong><br><span class="app-sub">From ${esc(m.from)}</span></span><span class="mono">Open &gt;</span></button>`).join("");
+      },
+      changelog() {
+        const entries = [
+          ["Dec 28", "Plain countdown to January, fishing escape fix."],
+          ["Dec 24", "Life sim, critter catch and fishing updates. Card clash and Yahtzee removed."],
+          ["Dec 22", "Kindle login fix, poems upgrade, txt downloads."],
+          ["Dec 21", "Docs app, AI assistant, Readium+ maps."],
+          ["Dec 16", "Compact UI, PC mode, blogs in rows of 3."]
+        ];
+        const { slice, page, total } = paginate(entries, appState.page, 3);
+        appState.page = page;
+        return `<div class="panel mono" style="font-weight:700;">Changelog</div>` +
+          slice.map(e => `<div class="panel"><strong>${e[0]}</strong><div class="app-sub" style="margin-top:2px;">${esc(e[1])}</div></div>`).join("") +
+          pagerHtml(page, total);
+      }
+    };
+
+    // App page actions
+    function hoodAddPost() {
+      const v = document.getElementById("hoodNew").value.trim(); if (!v) return;
+      appState.hoodPosts.unshift({ id: Date.now(), u: "maya_k", txt: v, comments: [] });
+      appState.page = 1; renderAppPage();
+    }
+    function hoodAddComment(id) {
+      const v = document.getElementById("hoodComment").value.trim(); if (!v) return;
+      appState.hoodPosts.find(x => x.id === id).comments.push("maya_k: " + v);
+      renderAppPage();
+    }
+    function sugVote(id, d) { appState.sugVotes[id] = (appState.sugVotes[id] || 0) + d; renderAppPage(); }
+    function sugAdd() {
+      const v = document.getElementById("sugNew").value.trim(); if (!v) return;
+      appState.sugItems.unshift({ id: Date.now(), t: v, st: "open", v: 0 });
+      appState.tab = "open"; renderAppPage();
+    }
+    function copyInvite() {
+      const t = document.getElementById("inviteText");
+      t.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t.value).then(() => showStatus("Invite text copied."), () => showStatus("Selected. Copy it with your keyboard."));
+      } else showStatus("Selected. Copy it with your keyboard.");
+    }
+    function docNew() { const id = Date.now(); appState.docList.unshift({ id, t: "Untitled doc", body: "" }); appOpenItem(id); }
+    function noteNew() { const id = Date.now(); appState.noteList.unshift({ id, t: "Untitled note", body: "" }); appOpenItem(id); }
+    function storyPublish() {
+      const t = document.getElementById("storyTitle").value.trim() || "Untitled";
+      const b = document.getElementById("storyBody").value.trim() || "(empty)";
+      appState.storyList.unshift({ id: Date.now(), kind: "Story", t, u: "maya_k", pages: [b], comments: [] });
+      appBack(); showStatus("Published (sample).");
+    }
+    function storyDownload(id) {
+      const s = appState.storyList.find(x => x.id === id);
+      if (s) downloadTxt(s.t, s.pages.join("\n\n"));
+    }
+    function downloadTxt(name, text) {
+      try {
+        const blob = new Blob([text], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".txt";
+        a.click();
+        showStatus("Download started: " + a.download);
+      } catch (e) { showStatus("Download not available in this browser."); }
+    }
+    function poxelSetSize(n) { appState.poxelSize = n; appState.poxelCells = {}; renderAppPage(); }
+    function poxelSetColor(c) { appState.poxelColor = c; renderAppPage(); }
+    function poxelClear() { appState.poxelCells = {}; drawPoxel(); }
+    function drawPoxel() {
+      const g = document.getElementById("poxelGrid"); if (!g) return;
+      const n = appState.poxelSize;
+      let html = "";
+      for (let i = 0; i < n * n; i++) {
+        html += `<button class="poxel-cell" style="background:${appState.poxelCells[i] || "var(--paper)"};" onclick="poxelPaint(${i})" aria-label="cell ${i}"></button>`;
+      }
+      g.innerHTML = html;
+    }
+    function poxelPaint(i) { appState.poxelCells[i] = appState.poxelColor; drawPoxel(); }
+    function aiSend() {
+      const inp = document.getElementById("aiInput");
+      const v = inp.value.trim(); if (!v) return;
+      if (appState.aiUsed >= 20) { showStatus("Daily limit reached. Bring your own key to keep going."); return; }
+      appState.aiUsed++;
+      appState.aiMsgs.push({ me: true, txt: v });
+      appState.aiMsgs.push({ me: false, txt: "Sample reply. The real assistant answers here in the full build." });
+      renderAppPage();
+    }
+
 
     // Boot cleanly into Home only
     navigate("home");
