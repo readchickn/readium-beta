@@ -173,6 +173,17 @@
   .checkrow .links { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
   .weatherbox { display:flex; min-height:128px; align-items:center; justify-content:space-between; gap:8px; border:1px solid var(--line); background:var(--panel); padding:16px; }
   .weatherbox .temp { font-family:'Fraunces', Georgia, serif; font-size:48px; font-weight:600; line-height:1.1; }
+
+  .mggrid{display:grid;gap:4px;margin:10px 0}
+  .mgcell{min-height:44px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-weight:600;display:grid;place-items:center;padding:2px}
+  .mgcell.tiny{min-height:34px;padding:0}
+  .mgcell.big{min-height:64px;font-size:22px}
+  .mgcell.filled{background:var(--ink);color:var(--paper)}
+  .mgcell.disc{border-radius:50%}
+  .mgcell.disc.you{background:var(--panel)}
+  .mgcell.disc.bot{background:var(--ink);color:var(--paper)}
+  .cookiebtn{display:block;margin:6px auto;border:0;background:none;cursor:pointer;padding:8px}
+  .chesspiece{width:82%;height:82%}
 </style>
 </head>
 <body>
@@ -213,21 +224,28 @@ var SECTIONS = [
   [['Mod dashboard','mod']], [['Founder tools','founder']],
   [['Monthly event','event'],['Event countdown','countdown']],
   [['Daily rewards','rewards'],['Quests','quests'],['Spin wheel','spin']],
-  [['Pixel profile studio','pixel']]
+  [['Pixel profile studio','pixel']],
+  [['Tic-tac-toe','tictactoe'],['Connect four','connectfour'],['Solitaire','solitaire'],['2048','g2048']],
+  [['Life sim','lifesim'],['Game of life','gameoflife'],['Alchemy','alchemy'],['Pictionary','pictionary']],
+  [['Would you rather','wyr'],['Critter catch','critter'],['Fishing','fishing'],['Cooking','cooking']],
+  [['Quiz','quiz'],['Outbreak','outbreak'],['Oregon trail','trail'],['Starfall','starfall']],
+  [['Cookie clicker','cookie'],['Dino runner','dino'],['Crossy run','crossy'],['Snake','snake'],['Play your luck','luck']],
+  [['Support readium','support']]
 ];
 var SCREENS = {};
 SECTIONS.forEach(function(g){ g.forEach(function(s){ SCREENS[s[1]] = s[0]; }); });
 SCREENS.checklist = 'Screen checklist'; SCREENS.art = 'Founder art';
-var DOCK_PAGES = ['home','apps','socials','profile','store','pets','petroom','leaderboard','settings','mod','event','countdown'];
-var PARENT = {chat:'rooms',dm:'dms',group:'groups',comments:'feed',post:'feed',game:'games',chess:'games',doc:'docs',poem:'poems',publish:'poems',gallery:'poxel',directions:'maps',connect:'pinterest',pins:'pinterest',suggest:'suggestions',blog:'blogs',blogcomments:'blog',claim:'plus',countdown:'event',petroom:'pets',quests:'rewards',spin:'rewards',art:'checklist',signup:'login',forgot:'login'};
+var DOCK_PAGES = ['home','apps','socials','profile','store','pets','petroom','leaderboard','settings','mod','event','countdown','support'];
+var PARENT = {chat:'rooms',dm:'dms',group:'groups',comments:'feed',post:'feed',game:'games',chess:'games',doc:'docs',poem:'poems',publish:'poems',gallery:'poxel',directions:'maps',connect:'pinterest',pins:'pinterest',suggest:'suggestions',blog:'blogs',blogcomments:'blog',claim:'plus',countdown:'event',petroom:'pets',quests:'rewards',spin:'rewards',art:'checklist',signup:'login',forgot:'login',support:'plus',tictactoe:'games',connectfour:'games',solitaire:'games',g2048:'games',lifesim:'games',gameoflife:'games',alchemy:'games',pictionary:'games',wyr:'games',critter:'games',fishing:'games',cooking:'games',quiz:'games',outbreak:'games',trail:'games',starfall:'games',cookie:'games',dino:'games',crossy:'games',snake:'games',luck:'games'};
 
 var GAMES = [
-  ['Chess','chess.png'],['Tic-tac-toe','tic-tac-toe.png'],['Connect four','connect-four.png'],
-  ['Pictionary','pictionary.png'],['Life sim','life-sim.png'],['Zaya’s game of life','zaya-s-game-of-life.png'],
-  ['Solitaire','solitaire.png'],['Critter catch','critter-catch.png'],['Alchemy','alchemy.png'],
-  ['Play your luck','play-your-luck.png'],['Snake','snake.png'],['Cookie clicker','cookie-clicker.png'],
-  ['Starfall','starfall.png'],['Oregon trail','oregon-trail.jpg'],['2048','2048.png'],
-  ['Outbreak','outbreak.png'],['Fishing','img.png'],['Would you rather?','would-you-rather.jpg']
+  ['Chess','chess.png','chess'],['Tic-tac-toe','tic-tac-toe.png','tictactoe'],['Connect four','connect-four.png','connectfour'],
+  ['Pictionary','pictionary.png','pictionary'],['Life sim','life-sim.png','lifesim'],['Game of life','zaya-s-game-of-life.png','gameoflife'],
+  ['Solitaire','solitaire.png','solitaire'],['Critter catch','critter-catch.png','critter'],['Alchemy','alchemy.png','alchemy'],
+  ['Play your luck','play-your-luck.png','luck'],['Snake','snake.png','snake'],['Cookie clicker','cookie-clicker.png','cookie'],
+  ['Starfall','starfall.png','starfall'],['Oregon trail','oregon-trail.jpg','trail'],['2048','2048.png','g2048'],
+  ['Outbreak','outbreak.png','outbreak'],['Fishing','img.png','fishing'],['Would you rather','would-you-rather.jpg','wyr'],
+  ['Cooking','','cooking'],['Quiz','','quiz'],['Dino runner','','dino'],['Crossy run','','crossy'],['Spin wheel','','spin']
 ];
 var GAME_EXTRAS = {'Cookie clicker':'cookie.png','Oregon trail':'covered-wagons-crossing-the-plains.jpg','Fishing':artFile('28998e7482'),'Outbreak':'outbreak-logo.png','Critter catch':artFile('67eaee5057')};
 var TILES = { rooms:artFile('c7d84a863c'), dms:artFile('7b85299402'), games:artFile('e6da782937'), settings:artFile('3d976f2664'),
@@ -235,10 +253,10 @@ var TILES = { rooms:artFile('c7d84a863c'), dms:artFile('7b85299402'), games:artF
   quests:artFile('78140684f4'), pets:artFile('18c4bb1fb0'), event:artFile('e8e9f04064'), dm:artFile('8d7abf6f4b') };
 var APPS = {
   Socials:['rooms','dms','groups','mentions','feed','blogs','invite'],
-  Games:['games','chess','rewards','quests','spin'],
+  Games:['games','chess','tictactoe','connectfour','solitaire','g2048','lifesim','gameoflife','alchemy','pictionary','wyr','critter','fishing','cooking','quiz','outbreak','trail','starfall','cookie','dino','crossy','snake','luck','rewards','quests','spin'],
   Lifestyle:['pets','poems','weather','news','pinterest','reddit','maps'],
   Tools:['docs','notes','poxel','assistant','wiki','mail','pixel'],
-  Readium:['profile','store','leaderboard','settings','suggestions','changelog','plus','event','countdown','mod','founder','checklist','art']
+  Readium:['profile','store','leaderboard','settings','suggestions','changelog','plus','support','event','countdown','mod','founder','checklist','art']
 };
 var ROOMS = [
   ['The reading nook','Currently reading, cozy chatter, and book recs.','18'],
@@ -336,7 +354,16 @@ var ICONS = {
   moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',
   pet:'M4 6l4 3h8l4-3v9a8 6 0 0 1-16 0z M8 13h.1 M16 13h.1 M11 16h2',
   gift:'M3 8h18v4H3z M5 12v9h14v-9 M12 8v13 M12 8C6 8 5 3 8 3c2 0 4 5 4 5z M12 8c6 0 7-5 4-5-2 0-4 5-4 5z',
-  spark:'M12 2v20 M2 12h20 M5 5l14 14 M5 19 19 5'
+  spark:'M12 2v20 M2 12h20 M5 5l14 14 M5 19 19 5',
+  heart:'M12 20C6 16 3 12.5 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.5-3 7-9 11z',
+  star:'m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z',
+  eye:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z M15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z',
+  logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
+  trophy:'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M7 6H4a3 3 0 0 0 3 5 M17 6h3a3 3 0 0 1-3 5',
+  circle:'M20 12a8 8 0 1 0-16 0 8 8 0 0 0 16 0z',
+  reply:'M9 17l-5-5 5-5 M4 12h9a7 7 0 0 1 7 7v1',
+  shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  fish:'M3 12c3-4 7-6 11-6 4 0 7 6 7 6s-3 6-7 6c-4 0-8-2-11-6z M16 10h.1 M3 12l-1-5 M3 12l-1 5'
 };
 function icon(name, size){
   size = size || 20;
@@ -475,13 +502,17 @@ function screenAuth(id){
     + heading('Account · Prototype', SCREENS[id],
         id==='forgot' ? 'Preview requesting a reset link. No email will be sent.'
                       : 'Use sample details only. This prototype does not create or verify accounts.')
-    + entryForm('auth:'+id, fields, id==='forgot' ? 'Preview reset' : SCREENS[id])
+    + entryForm('auth:'+id, fields.map(function(f){
+        return f.key==='password' && L.showPass ? {key:f.key,label:f.label,type:'text'} : f;
+      }), id==='forgot' ? 'Preview reset' : SCREENS[id])
+    + (id!=='forgot' ? btn(icon('eye',16)+' '+(L.showPass?'Hide password':'Show password'),'showPass','',{pressed:!!L.showPass}) : '')
+    + (L.authError ? '<p class="card small" role="alert">That password does not match this account. Try again or use forgot password.</p>' : '')
     + '<div class="items grid2" style="display:grid;gap:8px">'+links+'</div>'
     + fixedPager();
 }
 function screenChecklist(){
   var view = L.checkView || 'Screens';
-  var head = heading('Prototype handoff','Screen checklist', SECTIONS.length + ' of 38 requested groups mapped. No screens omitted.')
+  var head = heading('Prototype handoff','Screen checklist', SECTIONS.length + ' groups mapped, every main-site page and game included. No screens omitted.')
     + tabs(['Screens','Art audit'], view, 'checkView');
   if (view === 'Screens') {
     return head + paged('check', SECTIONS.map(function(group,i){
@@ -558,6 +589,7 @@ function threadScreen(kind){
       isDM ? '@'+name : name,
       isRoom ? roomOnline+' online now · Tap a message for actions'
              : isDM ? 'Message receipts appear beneath your last reply.' : 'Group conversation · Kindle-friendly chat');
+  if (isRoom) html += '<p class="small muted" style="margin:0">'+icon('shield',14)+' Word filter on · spam is auto-muted · private rooms are invite-only</p>';
   if (isRoom) {
     html += '<div class="items grid3" style="display:grid;gap:8px">'
       + ['Pinned','Polls','Online now'].map(function(x){ return btn(esc(x),'panel',x,{pressed:panel===x}); }).join('') + '</div>';
@@ -576,20 +608,20 @@ function threadScreen(kind){
   html += list.map(function(m,i){
     var h = '<div class="msg"><button type="button" aria-expanded="'+(active===i)+'" data-act="msgTap" data-arg="'+i+'">'
       + '<span class="who"><strong>@'+esc(m.person)+'</strong><span class="at">'+esc(m.at)+'</span></span>'
-      + (m.reply ? '<span class="replyto">↳ Reply to @'+esc(m.reply)+'</span>' : '')
+      + (m.reply ? '<span class="replyto">'+icon('reply',13)+' Reply to @'+esc(m.reply)+'</span>' : '')
       + '<span class="text">'+esc(m.text)+'</span>'
-      + (reacts.indexOf(i)>=0 ? '<span class="react">♡ 1</span>' : '')
+      + (reacts.indexOf(i)>=0 ? '<span class="react">'+icon('heart',13)+' 1</span>' : '')
       + '</button>';
     if (active===i) {
       h += '<div class="actions">'
         + btn('Reply','msgReply',m.person)
-        + btn('React ♡','msgReact',i,{pressed:reacts.indexOf(i)>=0})
+        + btn(icon('heart',15)+' React','msgReact',i,{pressed:reacts.indexOf(i)>=0})
         + btn('Report','msgReport',i) + '</div>';
     }
     return h + '</div>';
   }).join('');
   if (isDM) html += '<p class="receipt">'+art(artFile('8d7abf6f4b'),'','width:16px;height:16px')
-    + ' '+(M.messages[key] ? 'Delivered just now' : 'Seen at 7:25 pm')+'</p>';
+    + ' '+icon('eye',14)+' '+(M.messages[key] ? 'Delivered just now' : 'Seen at 7:25 pm')+'</p>';
   html += '</div>';
   if (L.reply) html += btn('Replying to @'+esc(L.reply)+' · Cancel','msgReply','');
   html += '<form class="flexrow" data-form="send:'+esc(key)+'">'
@@ -608,12 +640,13 @@ function screenSocial(id){
     return heading('Socials · Room picker','Chat rooms','Find a place to settle in. Star rooms to keep them close.')
       + searchBox('Search rooms','q',q)
       + tabs(['All rooms','Starred'], filter, 'roomFilter')
+      + '<div class="items grid2" style="display:grid;gap:8px">' + btn('New public room','dmRequest','room') + btn('New private room','dmRequest','private room') + '</div>'
       + paged('rooms', items.map(function(r){
           var starred = M.starred.indexOf(r[0])>=0;
           return '<div class="flexrow" style="gap:6px;align-items:stretch"><div style="min-width:0;flex:1">'
             + rowHtml(r[0], r[1], {act:'openRoom', arg:r[0],
                 trailing:'<span class="small muted" style="flex:none">'+r[2]+' online</span>'})
-            + '</div>' + btn(starred?'★':'☆','starRoom',r[0],
+            + '</div>' + btn(icon('star',18),'starRoom',r[0],
                 {pressed:starred, label:(starred?'Unstar ':'Star ')+r[0]}) + '</div>';
         }), 5);
   }
@@ -625,6 +658,7 @@ function screenSocial(id){
     });
     return heading('Socials · Inbox', SCREENS[id], dm?'Private conversations on Readium.':'Small rooms for the people you know.')
       + searchBox(dm?'Search messages':'Search groups','q',q)
+      + (dm ? '<div class="card small"><strong>DM requests (1)</strong><p style="margin:4px 0">@juniper wants to message you.</p>' + btn('Accept request','dmRequest','juniper') + '</div>' : '')
       + paged('inbox', list.map(function(n){
           return rowHtml(n[0], n[1], {act: dm?'openDM':'openGroup', arg:n[0],
             icon:'<span class="badge-init">'+esc(n[0].slice(0,2))+'</span>'});
@@ -734,10 +768,12 @@ function screenCommunity(id){
     if (id==='petroom') html2 += tabs(PET_ART.map(function(p){return p[0];}), pet[0], 'petKind');
     html2 += '<div class="petstage">' + art(artFile(pet[M.mood+1]), pet[0]+' companion','width:80px;height:80px')
       + '<h2 class="card-title">'+['Miso','Scout','Pip','Pebble','Ember'][M.pet]+'</h2>'
-      + '<p class="small muted" style="margin:0">'+pet[0]+' · '+['Resting','Happy','Asleep'][M.mood]+'</p></div>'
+      + '<p class="small muted" style="margin:0">'+pet[0]+' · Level '+(2+Math.floor(M.happiness/25))+' · '+['Resting','Happy','Asleep'][M.mood]+' · shows by your name in chat</p></div>'
       + '<div class="card stack">' + meter('Hunger',M.hunger) + meter('Happiness',M.happiness) + '</div>'
       + '<div class="items grid3" style="display:grid;gap:8px">'
       + ['Feed','Play',M.mood===2?'Wake':'Nap'].map(function(k){ return btn(k,'petAction',k); }).join('') + '</div>';
+    html2 += '<div class="items grid2" style="display:grid;gap:8px">'
+      + btn('Teach a trick','petTrick','') + btn('Customize room','dmRequest','pet room colors') + '</div>';
     if (id==='pets') html2 += goBtn('petroom');
     return html2 + fixedPager();
   }
@@ -762,7 +798,9 @@ function screenCommunity(id){
         }), 3)
       + '<div class="items grid2" style="display:grid;gap:8px">'
       + btn(art(artFile(PET_ART[M.pet][1]),'','width:24px;height:24px')+' Pet','go','pets')
-      + goBtn('pixel','Edit pixel picture') + '</div>';
+      + goBtn('pixel','Edit pixel picture') + '</div>'
+      + (person!=='You' ? '<div class="items grid2" style="display:grid;gap:8px">'
+          + btn('Send DM request','dmRequest',person) + btn(icon('shield',15)+' Mod: ban','dmRequest','ban '+person) + '</div>' : '');
   }
   if (id==='settings') return screenSettings();
   if (id==='suggest') {
@@ -797,13 +835,27 @@ function screenCommunity(id){
     return heading('Readium · Release notes','Changelog','Sample updates from the Readium notebook.')
       + paged('changelog', notes.map(function(n){ return rowHtml(n[0],n[1]); }), 4);
   }
+  if (id==='support') {
+    return heading('Readium · Support','Support readium','Readium is free. Support keeps the quiet web running.')
+      + paged('support', [
+        '<div class="card"><h2 class="card-title">Donate on Ko-fi</h2><p class="small">One-time tips via ko-fi.com/readium. Opens outside the Kindle browser.</p>'
+          + btn(icon('heart',15)+' Open Ko-fi','dmRequest','ko-fi') + '</div>',
+        '<div class="card"><h2 class="card-title">Readium+</h2><p class="small">$3 for 30 days via Venmo claim. Maps, reddit, exclusive themes, badges and games. Renewals stack.</p>'
+          + goBtn('claim','Claim Readium+',true) + '</div>',
+        '<div class="card"><h2 class="card-title">Beta access</h2><p class="small">$2 one-time, same Venmo claim flow. Try new features first.</p>'
+          + goBtn('claim','Claim beta access') + '</div>',
+        '<div class="card"><h2 class="card-title">XP packs</h2><p class="small">Top up XP for the store, same Venmo claim flow, founder approved.</p>'
+          + goBtn('claim','Claim XP pack') + '</div>'
+      ], 2);
+  }
   if (id==='plus' || id==='claim') {
     var html3 = heading('Readium · Support', id==='plus'?'Readium+':'Shop claim','Prototype checkout. No real payment or verification.');
     if (id==='plus') {
       html3 += '<div class="card"><h2 class="card-title">Support the quiet web</h2>'
         + '<p class="small" style="margin:4px 0 0">A supporter badge, extra theme slots, and a thank-you from the founder.</p>'
+        + '<p class="small" style="margin:4px 0 0">Unlocks maps, reddit, exclusive themes, badges and games. $3 / 30 days, renewals stack.</p>'
         + '<p class="mono small" style="margin:8px 0 0">Sample price: $3.00</p></div>'
-        + goBtn('claim','Preview Venmo claim',true);
+        + goBtn('claim','Preview Venmo claim',true) + goBtn('support','All support options');
     } else {
       html3 += entryForm('claim',[{key:'user',label:'Readium username',initial:M.user},
         {key:'reference',label:'Venmo payment reference (demo)'}],'Submit sample claim');
@@ -812,7 +864,7 @@ function screenCommunity(id){
   }
   if (id==='mod' || id==='founder') {
     var mod = id==='mod';
-    var options = mod ? ['Reports','Bans','Device ban','Mods'] : ['XP','Badges','Claims'];
+    var options = mod ? ['Reports','Bans','Device ban','Mods'] : ['XP','Badges','Claims','Tagline','Commands'];
     var active = options.indexOf(tab)>=0 ? tab : options[0];
     var html4 = heading('Readium · Staff preview', SCREENS[id],'Sample queues and actions. No live accounts are affected.')
       + tabs(options, active, 'tab');
@@ -839,6 +891,15 @@ function screenCommunity(id){
         return rowHtml(b[0],'',{icon:art(b[1],'','width:28px;height:28px'),
           trailing:btn(on?'Assigned':'Assign','toggleJoined',b[0],{pressed:on})});
       }), 4);
+    } else if (active==='Tagline') {
+      html4 += entryForm('tagline',[{key:'tag',label:'Home tagline',initial:'welcome to readium! -chickn (the founder)'}],'Save tagline') + fixedPager();
+    } else if (active==='Commands') {
+      html4 += '<div class="card small"><strong>Founder command panel</strong>'
+        + '<p style="margin:4px 0">Pending muse commands appear here for founder approval. Nothing runs without chickn.</p></div>'
+        + paged('cmds', ['Give @mango a streak badge','Pin the reading club post'].map(function(t){
+            var on=(L.joined||[]).indexOf(t)>=0;
+            return rowHtml(t,'Waiting for founder',{trailing:btn(on?'Approved':'Approve','toggleJoined',t,{pressed:on})});
+          }), 4);
     } else {
       html4 += paged('claims', M.claims.concat(['Claim #R-028 · @juniper']).map(function(t){
         var on = (L.joined||[]).indexOf(t)>=0;
@@ -896,7 +957,14 @@ function screenSettings(){
       + '<p class="small muted" style="margin:0 0 8px">'+esc(L.transferCode || 'Preview a one-time code. No data is moved.')+'</p>'
       + btn('Generate demo code','transferCode','') + '</div>',
     '<div class="card"><h2 style="margin:0 0 8px;font-weight:600;font-size:16px">Password</h2>' + goBtn('forgot','Reset password') + '</div>',
-    '<div class="card">' + goBtn('login','Account screens') + '</div>'
+    rowHtml('Online now panel','Show who is online in chat rooms.',
+      {trailing:btn(L.onlineOff?'Off':'On','toggleOnline','',{pressed:!L.onlineOff})}),
+    '<div class="card"><h2 style="margin:0 0 8px;font-weight:600;font-size:16px">Account</h2>'
+      + '<p class="small muted" style="margin:0 0 8px">Settings persist across logout and devices on the real site.</p>'
+      + (L.logoutAsk
+          ? '<p class="small" role="alert">Log out of Readium?</p><div class="items grid2" style="display:grid;gap:8px">'
+            + btn(icon('logout',15)+' Yes, log out','logoutYes','',{primary:true}) + btn('Stay','logoutAsk','') + '</div>'
+          : btn(icon('logout',15)+' Log out','logoutAsk','')) + '</div>'
   ];
   return heading('Readium · Preferences','Settings','Changes apply to this preview session.')
     + paged('settings', controls, 4);
@@ -975,7 +1043,8 @@ function screenLibrary(id){
   if (id==='docs') {
     var docs = M.docs.map(function(d,i){ return {d:d,i:i}; })
       .filter(function(x){ return x.d.title.toLowerCase().indexOf(q.toLowerCase())>=0; });
-    return heading('Tools · Files','Docs','Plain-text documents in this prototype.', btn('New doc','newDoc',''))
+    return heading('Tools · Files','Docs','Account-synced, autosaved. Share by username; they get a notification and DM card.', btn('New doc','newDoc',''))
+      + '<div class="items grid2" style="display:grid;gap:8px">' + btn('Upload .txt (200KB)','dmRequest','doc upload') + btn('Uploaded files','dmRequest','uploaded files') + '</div>'
       + searchBox('Find a document','q',q)
       + paged('docs', docs.map(function(x){
           return rowHtml(x.d.title,'Text document · '+x.d.by,{act:'openDoc',arg:x.i});
@@ -983,7 +1052,7 @@ function screenLibrary(id){
   }
   if (id==='doc') {
     var doc = M.docs[M.selectedDoc] || M.docs[0];
-    return heading('Docs · Editor','Doc editor','Edits are kept in this preview session.')
+    return heading('Docs · Editor','Doc editor','Autosaves as you type. Share by username to collaborate.')
       + '<label class="lab">Document title<input class="field" value="'+esc(doc.title)+'" data-bind="docTitle"></label>'
       + '<label class="lab">Text<textarea class="field mono" style="height:170px" data-bind="docBody">'+esc(doc.body)+'</textarea></label>'
       + '<div class="items grid2" style="display:grid;gap:8px">'
@@ -1199,11 +1268,12 @@ function screenActivities(id){
   if (id==='games') {
     return heading('Readium arcade','Games','E-ink-friendly games for a pause between chapters.')
       + paged('games', GAMES.map(function(g){
-          return '<button type="button" class="gametile" data-act="openGame" data-arg="'+esc(g[0])+'">'
-            + art('split/'+g[1],'') + '<span>'+esc(g[0])+'</span></button>';
+          return '<button type="button" class="gametile" data-act="go" data-arg="'+g[2]+'">'
+            + (g[1] ? art('split/'+g[1],'') : '<span class="art" style="display:grid;place-items:center">'+icon('games',30)+'</span>')
+            + '<span>'+esc(g[0])+'</span></button>';
         }), 9, 'grid3');
   }
-  if (id==='game') return screenGame();
+  if (id==='game' || GAME_IDS.indexOf(id)>=0) return screenMiniGame(id==='game'?'tictactoe':id);
   if (id==='chess') return screenChess();
   if (id==='gallery') {
     return heading('Poxel · Saved work','Poxel gallery','Drawings saved in this preview session.', goBtn('poxel','Studio'))
@@ -1226,8 +1296,7 @@ function screenGame(){
   });
   var tie = !won && cells.every(function(c){ return c; });
   var html = heading('Games · Table for two', M.game,
-    demo ? 'This tile opens the shared game template. The practice board below demonstrates its controls.'
-         : 'Take turns on the same Kindle. Three in a row wins.');
+    'Take turns on the same Kindle. Three in a row wins.');
   if (demo && tile) html += art(GAME_EXTRAS[M.game] || 'split/'+tile[1], M.game,
     'height:90px;width:100%;border:1px solid var(--line);background:var(--panel)');
   html += '<div class="flexrow" style="justify-content:space-between">'
@@ -1242,7 +1311,17 @@ function screenGame(){
 }
 /* chess: pass-and-play, no castling/en passant (as designed) */
 var CHESS_START = 'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
-var CHESS_GLYPH = {K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+var CHESS_PATH = {k:'M5 20h14 M6 20l-1-9 5 4 2-8 2 8 5-4-1 9z M12 4h.1',
+ q:'M5 20h14 M6 20l-1-10 5 5 2-9 2 9 5-5-1 10z',
+ r:'M6 20h12 M7 20V9 M17 20V9 M7 9V5h3v3h4V5h3v4z',
+ b:'M7 20h10 M12 4c3 3 4 5 4 8a4 4 0 0 1-8 0c0-3 1-5 4-8z M10 10l4 3',
+ n:'M7 20h10 M8 20v-6c0-4 3-8 7-9l2 4-4 2 3 3v6z M13 8h.1',
+ p:'M8 20h8 M10 20v-4h4v4 M15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0z'};
+function chessPiece(p){
+  if (p==='.') return '';
+  var white = chessWhite(p);
+  return '<svg class="chesspiece" viewBox="0 0 24 24" fill="'+(white?'var(--paper)':'var(--ink)')+'" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+CHESS_PATH[p.toLowerCase()]+'"/></svg>';
+}
 var CHESS_NAME = {k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
 function chessWhite(p){ return p === p.toUpperCase(); }
 function chessSquare(i){ return 'abcdefgh'[i%8] + (8-Math.floor(i/8)); }
@@ -1303,13 +1382,513 @@ function screenChess(){
           : ' '+(chessWhite(p)?'white':'black')+' '+CHESS_NAME[p.toLowerCase()]);
         return '<button type="button" id="chess-'+i+'" class="'+(dark?'dark':'light')+(from===i?' sel':'')+'"'
           + ' aria-label="'+label+'" aria-pressed="'+(from===i)+'" data-act="chessTap" data-arg="'+i+'">'
-          + '<span aria-hidden="true">'+(CHESS_GLYPH[p]||'')+'</span>'
+          + chessPiece(p)
           + ((i>=56||i%8===0) ? '<span class="coord" aria-hidden="true">'+(i>=56?'abcdefgh'[i%8]:8-Math.floor(i/8))+'</span>' : '')
           + '</button>';
       }).join('') + '</div>'
     + '<p class="small muted center" aria-live="polite" style="margin:0">'+esc(log)+'</p>'
     + fixedPager();
 }
+
+/* ---------- mini games: every main-site game, sample-data playable ---------- */
+var GAME_IDS = ['tictactoe','connectfour','solitaire','g2048','lifesim','gameoflife','alchemy','pictionary','wyr','critter','fishing','cooking','quiz','outbreak','trail','starfall','cookie','dino','crossy','snake','luck'];
+function mgState(){
+  if (!M.mg) M.mg = {};
+  return M.mg;
+}
+function gameShell(id, desc, body){
+  var tile = GAMES.filter(function(g){ return g[2]===id; })[0];
+  var head = heading('Games', SCREENS[id], desc,
+    tile && tile[1] ? art('split/'+tile[1],'','height:44px;width:56px') : icon('games',28));
+  return head + body
+    + '<div class="card small" style="display:flex;justify-content:space-between;gap:8px">'
+    + '<span>'+icon('trophy',16)+' Leaderboard: mossbyte 1,240 · you 860</span>'
+    + '<span class="muted">Save: this device</span></div>' + fixedPager();
+}
+function gBtn(label, arg, opts){ return btn(label, 'mg', arg, opts); }
+function gridBtns(cells, cols, act, cls){
+  return '<div class="mggrid" style="grid-template-columns:repeat('+cols+',1fr)">'
+    + cells.map(function(c,i){
+        return '<button type="button" class="mgcell '+(cls||'')+(c.cls?' '+c.cls:'')+'" data-act="'+act+'" data-arg="'+i+'" aria-label="'+esc(c.label||('Cell '+(i+1)))+'">'+(c.html||esc(c.text||''))+'</button>';
+      }).join('') + '</div>';
+}
+function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+function screenMiniGame(id){
+  var s = mgState(), b = '';
+  if (id==='tictactoe') return screenGame();
+  if (id==='connectfour'){
+    if (!s.c4) s.c4 = {board:new Array(42).fill(''), over:'', turn:'You'};
+    var c4 = s.c4;
+    b = '<p class="small" role="status">'+esc(c4.over || (c4.turn==='You' ? 'Your turn: tap a column.' : 'Bot is thinking.'))+'</p>'
+      + '<div class="mggrid" style="grid-template-columns:repeat(7,1fr)">'
+      + [0,1,2,3,4,5,6].map(function(c){ return '<button type="button" class="mgcell" data-act="mg" data-arg="c4:'+c+'" aria-label="Drop in column '+(c+1)+'">'+icon('arrow',14)+'</button>'; }).join('')
+      + c4.board.map(function(v){ return '<span class="mgcell disc '+(v==='Y'?'you':v==='B'?'bot':'')+'">'+(v?icon('circle',18):'')+'</span>'; }).join('')
+      + '</div>' + gBtn('New game','c4reset');
+    return gameShell(id,'Drop four in a row before the bot does.',b);
+  }
+  if (id==='solitaire'){
+    if (!s.sol) s.sol = {deck:shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13,1,2,3,4,5,6,7,8,9,10,11,12,13]), waste:null, found:0, moves:0};
+    var sol = s.sol, rank = function(n){ return n===1?'A':n===11?'J':n===12?'Q':n===13?'K':String(n); };
+    b = '<div class="flexrow" style="gap:8px">'
+      + '<div class="card" style="flex:1;text-align:center"><strong class="serif" style="font-size:28px">'+(sol.waste?rank(sol.waste):'—')+'</strong><p class="small muted" style="margin:0">Waste card</p></div>'
+      + '<div class="card" style="flex:1;text-align:center"><strong class="serif" style="font-size:28px">'+sol.found+'</strong><p class="small muted" style="margin:0">On foundations</p></div>'
+      + '<div class="card" style="flex:1;text-align:center"><strong class="serif" style="font-size:28px">'+sol.deck.length+'</strong><p class="small muted" style="margin:0">In deck</p></div></div>'
+      + '<p class="small">Build foundations up from ace. Tap "Play to foundation" when the waste card is next in sequence (any suit in this demo).</p>'
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + gBtn('Draw card','solDraw') + gBtn('Play to foundation','solPlay',{primary:true}) + gBtn('New game','solReset') + '</div>'
+      + '<p class="small muted">Moves: '+sol.moves+(sol.found>=26?' · You cleared the deck. +40 XP on the real site.':'')+'</p>';
+    return gameShell(id,'A gentle one-deck solitaire for slow afternoons.',b);
+  }
+  if (id==='g2048'){
+    if (!s.g2) s.g2 = {board:[2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0], score:0, over:false};
+    var g2 = s.g2;
+    b = '<p class="small" role="status">Score '+g2.score+(g2.over?' · No moves left.':' · Merge matching tiles to reach 2048.')+'</p>'
+      + gridBtns(g2.board.map(function(v){ return {text:v?String(v):'', cls:v?'filled':''}; }),4,'mgNoop','big')
+      + '<div class="items grid4" style="display:grid;gap:8px">'
+      + [['Left','g2:left'],['Up','g2:up'],['Down','g2:down'],['Right','g2:right']].map(function(d){ return gBtn(d[0],d[1]); }).join('')
+      + '</div>' + gBtn('New game','g2reset');
+    return gameShell(id,'Slide, merge, and chase the 2048 tile.',b);
+  }
+  if (id==='lifesim'){
+    if (!s.life) s.life = {age:0, happy:60, health:80, smarts:50, money:0, log:'You are born in a small coastal town.', over:false};
+    var lf = s.life;
+    var ev = [['Study hard','smarts',12,'happy',-6,'You ace your classes.'],['Make friends','happy',12,'smarts',-4,'Your friends throw you a tiny party.'],
+      ['Get a part-time job','money',300,'happy',-8,'You save up from weekend shifts.'],['Take a trip','happy',15,'money',-200,'Salt air and new books.'],
+      ['Exercise','health',12,'happy',4,'You feel stronger.'],['Start a project','smarts',8,'money',120,'Your project finds an audience.']];
+    var pick = ev[lf.age % ev.length], pick2 = ev[(lf.age+3) % ev.length];
+    b = '<p class="card small" role="status">'+esc(lf.log)+'</p>'
+      + meter('Happiness',lf.happy) + meter('Health',lf.health) + meter('Smarts',lf.smarts)
+      + '<p class="small">Age '+lf.age+' · Money $'+lf.money+'</p>';
+    if (lf.over) b += '<p class="small"><strong>A full life.</strong> Summary saved to your profile on the real site.</p>' + gBtn('New life','lifeReset',{primary:true}) + gBtn('Continue as my child','lifeChild');
+    else b += '<div class="items grid2" style="display:grid;gap:8px">'
+      + gBtn(pick[0]+' (age up)','life:'+(lf.age%ev.length)) + gBtn(pick2[0]+' (age up)','life:'+((lf.age+3)%ev.length)) + '</div>';
+    return gameShell(id,'Live a whole life, one choice at a time.',b);
+  }
+  if (id==='gameoflife'){
+    if (!s.gol) s.gol = {cells:{12:1,23:1,31:1,32:1,33:1}, gen:0};
+    var gol = s.gol, cells = [];
+    for (var i=0;i<100;i++) cells.push({text:'', cls:gol.cells[i]?'filled':'', label:'Cell '+(i+1)+(gol.cells[i]?' alive':'')});
+    b = '<p class="small">Generation '+gol.gen+' · Tap cells to toggle life, then step.</p>'
+      + gridBtns(cells,10,'mgGol','tiny')
+      + '<div class="items grid3" style="display:grid;gap:8px">' + gBtn('Step','golStep',{primary:true}) + gBtn('Glider','golGlider') + gBtn('Clear','golClear') + '</div>';
+    return gameShell(id,'Zaya’s game of life: simple rules, surprising patterns.',b);
+  }
+  if (id==='alchemy'){
+    if (!s.alc) s.alc = {found:['water','fire','earth','air'], sel:'', log:'Combine two elements to discover new ones.'};
+    var alc = s.alc;
+    b = '<p class="small" role="status">'+esc(alc.log)+'</p>'
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + alc.found.map(function(e){ return gBtn(esc(e),'alc:'+e,{pressed:alc.sel===e}); }).join('') + '</div>'
+      + '<p class="small muted">Discovered '+alc.found.length+' elements. Try water + fire, earth + water, air + fire.</p>';
+    return gameShell(id,'Mix elements and discover what the world is made of.',b);
+  }
+  if (id==='pictionary'){
+    if (!s.pic) s.pic = {word:'lighthouse', pixels:{}, guesses:0, log:'Draw the word, then a friend guesses. Demo word is hidden below.'};
+    var pic = s.pic, pcells = [];
+    for (var j=0;j<64;j++) pcells.push({cls:pic.pixels[j]?'filled':'', label:'Draw pixel '+(j+1)});
+    b = '<p class="small" role="status">'+esc(pic.log)+'</p>'
+      + gridBtns(pcells,8,'mgPic','tiny')
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + ['lighthouse','teapot','dragon'].map(function(w){ return gBtn('Guess: '+w,'picGuess:'+w); }).join('') + '</div>'
+      + gBtn('Clear drawing','picClear');
+    return gameShell(id,'Draw it, guess it, pass the Kindle.',b);
+  }
+  if (id==='wyr'){
+    if (!s.wyr) s.wyr = {i:0, voted:'', custom:[]};
+    var qs = [['Always read the last page first','Never know how a book ends',412,388],
+      ['Live in a lighthouse library','Live in a treehouse bookshop',501,299],
+      ['Only read paper books','Only read on a Kindle',356,444],
+      ['Meet your favorite author','Visit your favorite fictional place',289,511]];
+    s.wyr.custom.forEach(function(c){ qs.push(c); });
+    var q = qs[s.wyr.i % qs.length], total = q[2]+q[3] + (s.wyr.voted?1:0);
+    var pa = Math.round(100*(q[2]+(s.wyr.voted==='a'?1:0))/total);
+    b = '<div class="items grid2" style="display:grid;gap:8px">'
+      + gBtn(esc(q[0])+(s.wyr.voted?' · '+pa+'%':''),'wyr:a',{pressed:s.wyr.voted==='a'})
+      + gBtn(esc(q[1])+(s.wyr.voted?' · '+(100-pa)+'%':''),'wyr:b',{pressed:s.wyr.voted==='b'}) + '</div>'
+      + '<p class="small muted">'+total.toLocaleString()+' site-wide votes · Question '+((s.wyr.i%qs.length)+1)+' of 200</p>'
+      + gBtn('Next question','wyrNext',{primary:true})
+      + '<form class="form" data-form="wyrCustom"><label>Founder custom question: option A<input name="a" class="field" required></label>'
+      + '<label>Option B<input name="b" class="field" required></label>'
+      + '<button type="submit" class="btn">Add question</button></form>';
+    return gameShell(id,'Would you rather? Vote and see how Readium splits.',b);
+  }
+  if (id==='critter'){
+    if (!s.crit) s.crit = {hp:40, foe:34, traps:2, caught:0, log:'A wild Tidalmane splashes in the shallows!'};
+    var cr = s.crit;
+    b = art(artFile('67eaee5057'),'Critter','height:90px;width:100%;border:1px solid var(--line);background:var(--panel)')
+      + '<p class="small" role="status">'+esc(cr.log)+'</p>'
+      + meter('Your critter HP',Math.max(0,cr.hp*2)) + meter('Wild critter HP',Math.max(0,cr.foe*2))
+      + '<p class="small">Traps: '+cr.traps+' · Caught: '+cr.caught+' · PvP ladder rank #12</p>'
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + gBtn('Attack','critAttack',{primary:true}) + gBtn('Throw trap','critTrap') + gBtn('Buy trap (50 XP)','critBuy') + '</div>'
+      + gBtn('Find new critter','critNew');
+    return gameShell(id,'Collect and battle critters, trade traps, climb PvP.',b);
+  }
+  if (id==='fishing'){
+    if (!s.fish) s.fish = {spot:'Pond', tension:0, state:'idle', caught:0, coins:120, log:'Pick a spot and cast your line.', order:'Order board: 3 perch for 90 coins'};
+    var fi = s.fish;
+    b = '<div class="items grid3" style="display:grid;gap:8px">'
+      + ['Pond','River','Ocean'].map(function(sp){ return gBtn(sp,'fishSpot:'+sp,{pressed:fi.spot===sp}); }).join('') + '</div>'
+      + '<p class="small" role="status">'+esc(fi.log)+'</p>' + meter('Line tension',fi.tension)
+      + '<p class="small">Caught: '+fi.caught+' · Coins: '+fi.coins+' · '+esc(fi.order)+'</p>'
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + gBtn('Cast','fishCast',{primary:true}) + gBtn('Reel','fishReel') + gBtn('Ease off','fishEase') + '</div>'
+      + '<div class="items grid2" style="display:grid;gap:8px">'
+      + gBtn('Sell catch','fishSell') + gBtn('Upgrade reel (200)','fishUpgrade') + '</div>';
+    return gameShell(id,'Pond, river, and ocean fishing with orders and gear.',b);
+  }
+  if (id==='cooking'){
+    if (!s.cook) s.cook = {order:['bun','patty','cheese'], plate:[], score:0, served:0, log:'Order up: a cheeseburger, please!'};
+    var ck = s.cook;
+    b = '<p class="small" role="status">'+esc(ck.log)+'</p>'
+      + '<p class="small">Ticket: '+ck.order.join(' + ')+' · On plate: '+(ck.plate.join(' + ')||'empty')+'</p>'
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + ['bun','patty','cheese','lettuce','tomato','fries'].map(function(ing){ return gBtn(ing,'cook:'+ing); }).join('') + '</div>'
+      + '<div class="items grid2" style="display:grid;gap:8px">'
+      + gBtn('Serve order','cookServe',{primary:true}) + gBtn('Clear plate','cookClear') + '</div>'
+      + '<p class="small muted">Score '+ck.score+' · Served '+ck.served+' · 50 second rounds on the real site, powerup shop with score.</p>';
+    return gameShell(id,'Orders up! Build each dish before the rush.',b);
+  }
+  if (id==='quiz'){
+    if (!s.quiz) s.quiz = {i:0, score:0, log:'Ten questions, bookish and otherwise.'};
+    var quizQ = [['Who wrote Pride and Prejudice?',['Jane Austen','Charlotte Bronte','Mary Shelley'],0],
+      ['What is the capital of Japan?',['Seoul','Tokyo','Kyoto'],1],
+      ['Which planet is the red planet?',['Venus','Jupiter','Mars'],2],
+      ['How many sides does a hexagon have?',['Five','Six','Seven'],1]];
+    var qq = quizQ[s.quiz.i % quizQ.length];
+    b = '<p class="small" role="status">'+esc(s.quiz.log)+'</p>'
+      + '<h2 class="serif">'+esc(qq[0])+'</h2>'
+      + '<div class="items" style="display:grid;gap:8px">'
+      + qq[1].map(function(a,i){ return gBtn(esc(a),'quiz:'+i); }).join('') + '</div>'
+      + '<p class="small muted">Score '+s.quiz.score+' · Question '+((s.quiz.i%quizQ.length)+1)+' · Make your own quizzes on the real site.</p>';
+    return gameShell(id,'Quick quizzes, made by readers.',b);
+  }
+  if (id==='outbreak'){
+    if (!s.out) s.out = {day:1, infected:4, cure:0, dna:3, log:'Your virus starts in one region.'};
+    var ou = s.out;
+    b = art('split/outbreak-logo.png','Outbreak','height:70px;width:100%;border:1px solid var(--line);background:var(--panel)')
+      + '<p class="small" role="status">'+esc(ou.log)+'</p>'
+      + meter('World infected',ou.infected) + meter('Cure progress',ou.cure)
+      + '<p class="small">Day '+ou.day+' · DNA points '+ou.dna+' · 8 regions</p>'
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + gBtn('Next day','outDay',{primary:true}) + gBtn('Upgrade spread (2 DNA)','outSpread') + gBtn('Slow the cure (2 DNA)','outSlow') + '</div>';
+    return gameShell(id,'Spread your virus to 100% before the cure does.',b);
+  }
+  if (id==='trail'){
+    if (!s.trail) s.trail = {miles:0, food:80, health:90, day:1, log:'The wagon rolls out at dawn.'};
+    var tr = s.trail;
+    b = art('split/covered-wagons-crossing-the-plains.jpg','Oregon trail','height:90px;width:100%;border:1px solid var(--line);background:var(--panel)')
+      + '<p class="small" role="status">'+esc(tr.log)+'</p>'
+      + meter('Journey to Oregon',Math.min(100,Math.round(tr.miles/20))) + meter('Party health',tr.health)
+      + '<p class="small">Day '+tr.day+' · '+tr.miles+' miles · Food '+tr.food+' lbs</p>'
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + gBtn('Travel on','trailGo',{primary:true}) + gBtn('Rest a day','trailRest') + gBtn('Hunt for food','trailHunt') + '</div>';
+    return gameShell(id,'Guide your wagon party west, choices and all.',b);
+  }
+  if (id==='starfall'){
+    if (!s.star) s.star = {hp:60, foe:45, potions:2, log:'A shadow sprite blocks the starlit path.'};
+    var st = s.star;
+    b = '<p class="small" role="status">'+esc(st.log)+'</p>'
+      + meter('Your HP',Math.max(0,st.hp)) + meter('Sprite HP',Math.max(0,st.foe*2))
+      + '<p class="small">Potions: '+st.potions+'</p>'
+      + '<div class="items grid3" style="display:grid;gap:8px">'
+      + gBtn('Attack','starAttack',{primary:true}) + gBtn('Star magic','starMagic') + gBtn('Use potion','starHeal') + '</div>'
+      + gBtn('Next battle','starNew');
+    return gameShell(id,'A small RPG under falling stars.',b);
+  }
+  if (id==='cookie'){
+    if (!s.cookie) s.cookie = {count:0, per:1, auto:0, upgrades:0};
+    var co = s.cookie;
+    b = '<button type="button" class="cookiebtn" data-act="mg" data-arg="cookieTap" aria-label="Tap the cookie">'
+      + art('split/cookie.png','Cookie','width:150px;height:150px') + '</button>'
+      + '<p class="small center" role="status"><strong>'+Math.floor(co.count)+' cookies</strong> · '+co.per+' per tap · '+co.auto+' per second</p>'
+      + '<div class="items grid2" style="display:grid;gap:8px">'
+      + gBtn('Better tap (50)','cookieTapUp') + gBtn('Helper baker (100)','cookieAutoUp') + '</div>'
+      + gBtn('Collect baker cookies','cookieCollect');
+    return gameShell(id,'Tap the cookie. Account-synced on the real site.',b);
+  }
+  if (id==='dino' || id==='crossy'){
+    var key = id, run = s[key] || (s[key] = {pos:0, score:0, log:id==='dino'?'Tap jump when the cactus is close.':'Hop across the lanes, mind the carts.'});
+    var track = '';
+    for (var t=0;t<10;t++){
+      var obstacle = (run.pos + t) % 7 === 5;
+      track += '<span class="mgcell '+(t===1?'filled':'')+'">'+(t===1?icon(id==='dino'?'pet':'arrow',16):obstacle?icon('spark',14):'')+'</span>';
+    }
+    b = '<p class="small" role="status">'+esc(run.log)+'</p>'
+      + '<div class="mggrid" style="grid-template-columns:repeat(10,1fr)">'+track+'</div>'
+      + '<p class="small">Score '+run.score+'</p>'
+      + '<div class="items grid2" style="display:grid;gap:8px">'
+      + gBtn(id==='dino'?'Jump':'Hop forward',key+'Jump',{primary:true}) + gBtn('Run on',key+'Run') + '</div>';
+    return gameShell(id, id==='dino'?'A tiny runner across the page margins.':'Hop the lanes one careful step at a time.', b);
+  }
+  if (id==='snake'){
+    if (!s.snake) s.snake = {body:[44,45,46], food:60, dir:1, score:0, over:false};
+    var sn = s.snake, scells = [];
+    for (var u=0;u<100;u++) scells.push({cls:sn.body.indexOf(u)>=0?'filled':u===sn.food?'disc you':'', label:'Snake cell '+(u+1)});
+    b = '<p class="small" role="status">'+(sn.over?'Game over. Score '+sn.score+'.':'Eat the dots, do not bite yourself. Score '+sn.score+'.')+'</p>'
+      + gridBtns(scells,10,'mgNoop','tiny')
+      + '<div class="items grid4" style="display:grid;gap:8px">'
+      + [['Left','snake:-1'],['Up','snake:-10'],['Down','snake:10'],['Right','snake:1']].map(function(d){ return gBtn(d[0],d[1]); }).join('') + '</div>'
+      + gBtn('New game','snakeReset');
+    return gameShell(id,'The classic, e-ink friendly.',b);
+  }
+  if (id==='luck'){
+    if (!s.luck) s.luck = {coins:100, log:'Flip a coin or roll the dice. Demo coins only.'};
+    b = '<p class="small" role="status">'+esc(s.luck.log)+'</p>'
+      + '<p class="small">Coins: '+s.luck.coins+'</p>'
+      + '<div class="items grid2" style="display:grid;gap:8px">'
+      + gBtn('Flip: heads (bet 10)','luck:heads') + gBtn('Flip: tails (bet 10)','luck:tails')
+      + gBtn('Roll dice, high wins','luck:dice') + gBtn('Reset coins','luck:reset') + '</div>';
+    return gameShell(id,'Play your luck with demo coins.',b);
+  }
+  return screenGame();
+}
+
+var ALC_RECIPES = {'fire+water':'steam','water+fire':'steam','earth+water':'mud','water+earth':'mud',
+  'air+fire':'energy','fire+air':'energy','earth+fire':'lava','fire+earth':'lava','air+water':'rain','water+air':'rain',
+  'earth+air':'dust','air+earth':'dust','lava+water':'stone','water+lava':'stone','mud+fire':'brick','fire+mud':'brick',
+  'rain+earth':'plant','earth+rain':'plant','energy+water':'life','water+energy':'life','stone+air':'sand','air+stone':'sand'};
+
+function mgAction(arg){
+  var s = mgState(), p = String(arg).split(':'), k = p[0], v = p[1];
+  function done(){ render(); }
+  if (k==='c4reset'){ s.c4 = null; return done(); }
+  if (k==='c4'){
+    var c4 = s.c4; if (!c4 || c4.over) return done();
+    function drop(col, who){
+      for (var r=5;r>=0;r--){ if (!c4.board[r*7+col]){ c4.board[r*7+col]=who; return r*7+col; } }
+      return -1;
+    }
+    function wins(who){
+      var bd=c4.board, dirs=[[1,0],[0,1],[1,1],[1,-1]];
+      for (var r=0;r<6;r++) for (var c=0;c<7;c++){
+        if (bd[r*7+c]!==who) continue;
+        for (var d=0;d<4;d++){
+          var ok=true;
+          for (var n=1;n<4;n++){
+            var rr=r+dirs[d][1]*n, cc=c+dirs[d][0]*n;
+            if (rr<0||rr>5||cc<0||cc>6||bd[rr*7+cc]!==who){ ok=false; break; }
+          }
+          if (ok) return true;
+        }
+      }
+      return false;
+    }
+    if (drop(Number(v),'Y')<0) return done();
+    if (wins('Y')){ c4.over='You win. +30 XP on the real site.'; return done(); }
+    var open=[0,1,2,3,4,5,6].filter(function(c){ return !c4.board[c]; });
+    if (open.length){ drop(open[Math.floor(Math.random()*open.length)],'B');
+      if (wins('B')) c4.over='Bot wins this one. Run it back?'; }
+    else c4.over='Draw.';
+    return done();
+  }
+  if (k==='solReset'){ s.sol=null; return done(); }
+  if (k==='solDraw'){ var sol=s.sol; if (sol.deck.length){ sol.waste=sol.deck.pop(); sol.moves++; } return done(); }
+  if (k==='solPlay'){ var so=s.sol;
+    if (so.waste && so.waste === (so.found % 13) + 1){ so.found++; so.waste=null; so.moves++; if (so.found>=26) doXp(40); }
+    else note('That card is not next in sequence yet.');
+    return done(); }
+  if (k==='g2reset'){ s.g2=null; return done(); }
+  if (k==='g2'){
+    var g2=s.g2, bd=g2.board.slice(), changed=false;
+    function line(idx){
+      var vals=idx.map(function(i){return bd[i];}).filter(function(x){return x;});
+      for (var i=0;i<vals.length-1;i++){ if (vals[i]===vals[i+1]){ vals[i]*=2; g2.score+=vals[i]; vals.splice(i+1,1); } }
+      while (vals.length<4) vals.push(0);
+      idx.forEach(function(pos,i){ if (bd[pos]!==vals[i]) changed=true; bd[pos]=vals[i]; });
+    }
+    for (var r2=0;r2<4;r2++){
+      if (v==='left') line([r2*4,r2*4+1,r2*4+2,r2*4+3]);
+      if (v==='right') line([r2*4+3,r2*4+2,r2*4+1,r2*4]);
+      if (v==='up') line([r2,r2+4,r2+8,r2+12]);
+      if (v==='down') line([r2+12,r2+8,r2+4,r2]);
+    }
+    if (changed){
+      var empty=bd.map(function(x,i){return x?null:i;}).filter(function(x){return x!==null;});
+      if (empty.length) bd[empty[Math.floor(Math.random()*empty.length)]] = Math.random()<0.9?2:4;
+      g2.board=bd;
+      g2.over = !bd.some(function(x){return !x;}) && !bd.some(function(x,i){
+        return (i%4<3 && bd[i+1]===x) || (i<12 && bd[i+4]===x); });
+    }
+    return done();
+  }
+  if (k==='lifeReset'){ s.life=null; return done(); }
+  if (k==='lifeChild'){ var old=s.life; s.life={age:0,happy:65,health:85,smarts:Math.min(90,old.smarts+10),money:Math.floor(old.money/2),log:'A new generation begins, with a little help from before.',over:false}; return done(); }
+  if (k==='life'){
+    var lf=s.life, evs=[['smarts',12,'happy',-6,'You ace your classes.'],['happy',12,'smarts',-4,'Your friends throw you a tiny party.'],
+      ['money',300,'happy',-8,'You save up from weekend shifts.'],['happy',15,'money',-200,'Salt air and new books.'],
+      ['health',12,'happy',4,'You feel stronger.'],['smarts',8,'money',120,'Your project finds an audience.']];
+    var e=evs[Number(v)%evs.length];
+    lf[e[0]] = e[0]==='money' ? lf.money+e[1] : Math.max(0,Math.min(100,lf[e[0]]+e[1]));
+    lf[e[2]] = e[2]==='money' ? lf.money+e[3] : Math.max(0,Math.min(100,lf[e[2]]+e[3]));
+    lf.age += lf.age<18 ? 6 : 10; lf.log=e[4];
+    if (lf.age>=90 || lf.health<=0){ lf.over=true; lf.log='At '+lf.age+', your story is complete. Ribbons: '+(lf.happy>70?'beloved, ':'')+(lf.smarts>70?'brilliant, ':'')+(lf.money>500?'prosperous.':'content.'); }
+    return done();
+  }
+  if (k==='golStep'){
+    var gol=s.gol, next={};
+    for (var i2=0;i2<100;i2++){
+      var x=i2%10,y=Math.floor(i2/10),n=0;
+      for (var dy=-1;dy<=1;dy++) for (var dx=-1;dx<=1;dx++){
+        if (!dx&&!dy) continue;
+        var xx=x+dx, yy=y+dy;
+        if (xx>=0&&xx<10&&yy>=0&&yy<10&&gol.cells[yy*10+xx]) n++;
+      }
+      if (gol.cells[i2] ? (n===2||n===3) : n===3) next[i2]=1;
+    }
+    gol.cells=next; gol.gen++; return done();
+  }
+  if (k==='golGlider'){ s.gol={cells:{12:1,23:1,31:1,32:1,33:1},gen:0}; return done(); }
+  if (k==='golClear'){ s.gol={cells:{},gen:0}; return done(); }
+  if (k==='alc'){
+    var alc=s.alc;
+    if (!alc.sel){ alc.sel=v; alc.log='Now tap a second element to mix with '+v+'.'; return done(); }
+    var made=ALC_RECIPES[alc.sel+'+'+v];
+    if (made){
+      if (alc.found.indexOf(made)<0){ alc.found.push(made); alc.log='Discovered '+made+'!'; doXp(5); }
+      else alc.log='You already know '+made+'.';
+    } else alc.log=alc.sel+' + '+v+' does nothing... yet.';
+    alc.sel=''; return done();
+  }
+  if (k==='picClear'){ s.pic.pixels={}; return done(); }
+  if (k==='picGuess'){
+    s.pic.guesses++;
+    if (v===s.pic.word){ s.pic.log='Correct: it was a '+v+'. +25 XP on the real site.'; doXp(25); }
+    else s.pic.log='Not a '+v+'. Keep drawing hints.';
+    return done();
+  }
+  if (k==='wyr'){ s.wyr.voted=v; return done(); }
+  if (k==='wyrNext'){ s.wyr.i++; s.wyr.voted=''; return done(); }
+  if (k==='critNew'){ s.crit.foe=30+Math.floor(Math.random()*20); s.crit.log='A wild critter appears!'; return done(); }
+  if (k==='critBuy'){ if (M.xp>=50){ doXp(-50); s.crit.traps++; s.crit.log='Trap bought.'; } else note('Not enough XP.'); return done(); }
+  if (k==='critAttack'||k==='critTrap'){
+    var cr=s.crit;
+    if (cr.foe<=0){ cr.log='Find a new critter first.'; return done(); }
+    if (k==='critTrap'){
+      if (!cr.traps){ cr.log='No traps left. Buy one or battle it down.'; return done(); }
+      cr.traps--;
+      if (Math.random() < (cr.foe<15?0.85:0.4)){ cr.caught++; cr.foe=0; cr.log='Caught it! Added to your collection.'; doXp(20); return done(); }
+      cr.log='It broke free of the trap!';
+    } else {
+      var dmg=6+Math.floor(Math.random()*8); cr.foe-=dmg;
+      cr.log='Your critter hits for '+dmg+'.';
+      if (cr.foe<=0){ cr.log='Wild critter fainted. +15 XP.'; doXp(15); return done(); }
+    }
+    var back=4+Math.floor(Math.random()*7); cr.hp-=back;
+    cr.log+=' It hits back for '+back+'.';
+    if (cr.hp<=0){ cr.hp=40; cr.log+=' Your critter rests and recovers.'; }
+    return done();
+  }
+  if (k==='fishSpot'){ s.fish.spot=v; s.fish.state='idle'; s.fish.tension=0; s.fish.log='You move to the '+v.toLowerCase()+'.'; return done(); }
+  if (k==='fishCast'){ s.fish.state='hooked'; s.fish.tension=35; s.fish.log='Something tugs the line. Reel carefully.'; return done(); }
+  if (k==='fishEase'){ s.fish.tension=Math.max(0,s.fish.tension-25); s.fish.log='You ease off. The fish tires a little.'; return done(); }
+  if (k==='fishReel'){
+    var fi=s.fish;
+    if (fi.state!=='hooked'){ fi.log='Cast first.'; return done(); }
+    fi.tension+=30;
+    if (fi.tension>=100){ fi.state='idle'; fi.tension=0; fi.log='The line snaps. Ease off sooner next time.'; return done(); }
+    if (Math.random()<0.55){
+      var species={Pond:'perch',River:'trout',Ocean:'speckled grouper'}[fi.spot];
+      fi.caught++; fi.state='idle'; fi.tension=0;
+      fi.log='Caught a '+species+'! +10 XP.';
+      doXp(10);
+    } else fi.log='It fights back. Tension rising.';
+    return done();
+  }
+  if (k==='fishSell'){ if (s.fish.caught){ s.fish.coins+=s.fish.caught*30; s.fish.log='Sold your catch for '+(s.fish.caught*30)+' coins.'; s.fish.caught=0; } return done(); }
+  if (k==='fishUpgrade'){ if (s.fish.coins>=200){ s.fish.coins-=200; s.fish.log='Reel upgraded. Tension builds slower.'; } else note('Need 200 coins.'); return done(); }
+  if (k==='cook'){ s.cook.plate.push(v); return done(); }
+  if (k==='cookClear'){ s.cook.plate=[]; return done(); }
+  if (k==='cookServe'){
+    var ck=s.cook, orders=[['bun','patty','cheese'],['bun','patty','lettuce','tomato'],['fries','patty','cheese'],['bun','cheese','tomato']];
+    if (ck.plate.join(',')===ck.order.join(',')){
+      ck.score+=100; ck.served++; ck.log='Perfect order. +100 points.';
+      ck.order=orders[Math.floor(Math.random()*orders.length)];
+      ck.log+=' Next ticket: '+ck.order.join(' + ')+'.';
+    } else ck.log='That is not the ticket. Check the order and clear the plate.';
+    ck.plate=[]; return done();
+  }
+  if (k==='quiz'){
+    var answers=[0,1,2,1], cur=s.quiz.i%4;
+    if (Number(v)===answers[cur]){ s.quiz.score+=10; s.quiz.log='Correct. +10 points.'; }
+    else s.quiz.log='Not quite. Next question.';
+    s.quiz.i++; return done();
+  }
+  if (k==='outDay'){
+    var ou=s.out; ou.day++;
+    ou.infected=Math.min(100,ou.infected+Math.ceil(ou.infected*0.35)+2);
+    ou.cure=Math.min(100,ou.cure+4+Math.floor(ou.day/3));
+    ou.dna+=2;
+    ou.log=ou.infected>=100?'The whole world is infected. You win. +25 XP.':ou.cure>=100?'The cure is complete. Your virus fades.':'It spreads to a new region.';
+    if (ou.infected>=100) doXp(25);
+    return done();
+  }
+  if (k==='outSpread'){ if (s.out.dna>=2){ s.out.dna-=2; s.out.infected=Math.min(100,s.out.infected+8); s.out.log='Transmission upgraded.'; } return done(); }
+  if (k==='outSlow'){ if (s.out.dna>=2){ s.out.dna-=2; s.out.cure=Math.max(0,s.out.cure-10); s.out.log='The cure research stalls.'; } return done(); }
+  if (k==='trailGo'){ var tr=s.trail; tr.day++; tr.miles+=60+Math.floor(Math.random()*40); tr.food-=12; tr.health-=Math.floor(Math.random()*8);
+    tr.log=tr.miles>=2000?'You reached Oregon. The party made it!':tr.food<=0?'Food is gone. Hunt or rest soon.':'Another day west. The river crossing goes well.';
+    if (tr.miles>=2000) doXp(50); return done(); }
+  if (k==='trailRest'){ s.trail.day++; s.trail.health=Math.min(100,s.trail.health+15); s.trail.food-=8; s.trail.log='The party rests and mends the wagon.'; return done(); }
+  if (k==='trailHunt'){ s.trail.day++; s.trail.food+=40; s.trail.log='A good hunt. Food stores grow.'; return done(); }
+  if (k==='starNew'){ s.star.foe=35+Math.floor(Math.random()*30); s.star.log='Another shadow sprite drifts in.'; return done(); }
+  if (k==='starHeal'){ if (s.star.potions){ s.star.potions--; s.star.hp=Math.min(60,s.star.hp+25); s.star.log='You drink a starlight potion.'; } return done(); }
+  if (k==='starAttack'||k==='starMagic'){
+    var st=s.star;
+    if (st.foe<=0){ st.log='Start the next battle.'; return done(); }
+    var sd=k==='starMagic'?12+Math.floor(Math.random()*10):7+Math.floor(Math.random()*8);
+    st.foe-=sd; st.log=(k==='starMagic'?'Star magic bursts for ':'You strike for ')+sd+'.';
+    if (st.foe<=0){ st.log+=' Sprite defeated. +30 XP.'; doXp(30); return done(); }
+    var sb=5+Math.floor(Math.random()*8); st.hp-=sb; st.log+=' It swipes back for '+sb+'.';
+    if (st.hp<=0){ st.hp=60; st.log+=' You wake under the stars, restored.'; }
+    return done();
+  }
+  if (k==='cookieTap'){ s.cookie.count+=s.cookie.per; return done(); }
+  if (k==='cookieTapUp'){ if (s.cookie.count>=50){ s.cookie.count-=50; s.cookie.per++; } else note('Need 50 cookies.'); return done(); }
+  if (k==='cookieAutoUp'){ if (s.cookie.count>=100){ s.cookie.count-=100; s.cookie.auto++; } else note('Need 100 cookies.'); return done(); }
+  if (k==='cookieCollect'){ s.cookie.count+=s.cookie.auto*10; return done(); }
+  if (k==='dinoJump'||k==='crossyJump'||k==='dinoRun'||k==='crossyRun'){
+    var key=k.indexOf('dino')===0?'dino':'crossy', run=s[key];
+    var obstacle=(run.pos+1)%7===5;
+    if (k.indexOf('Jump')>0){
+      run.pos+=2; run.score+=obstacle?5:1;
+      run.log=obstacle?'Clean jump over the obstacle. +5.':'You hop, just in case.';
+    } else {
+      run.pos+=1;
+      if (obstacle){ run.log='You bump the obstacle. Score resets.'; run.score=0; }
+      else { run.score+=1; run.log='Running on.'; }
+    }
+    return done();
+  }
+  if (k==='snakeReset'){ s.snake=null; return done(); }
+  if (k==='snake'){
+    var sn=s.snake; if (sn.over) return done();
+    sn.dir=Number(v);
+    var head=sn.body[0]+sn.dir;
+    if (head<0||head>99||sn.body.indexOf(head)>=0){ sn.over=true; return done(); }
+    sn.body.unshift(head);
+    if (head===sn.food){ sn.score+=10; sn.food=Math.floor(Math.random()*100); }
+    else sn.body.pop();
+    return done();
+  }
+  if (k==='luck'){
+    var lk=s.luck;
+    if (v==='reset'){ lk.coins=100; lk.log='Coins reset.'; return done(); }
+    if (lk.coins<10){ lk.log='Out of demo coins. Reset to play again.'; return done(); }
+    if (v==='dice'){
+      var roll=1+Math.floor(Math.random()*6);
+      lk.coins+=roll>=4?10:-10;
+      lk.log='You rolled a '+roll+(roll>=4?'. You win 10.':'. You lose 10.');
+    } else {
+      var flip=Math.random()<0.5?'heads':'tails';
+      lk.coins+=flip===v?10:-10;
+      lk.log='It landed '+flip+(flip===v?'. You win 10.':'. You lose 10.');
+    }
+    return done();
+  }
+  return done();
+}
+
 var PALETTE = ['#262622','#77766d','#bcbab0','#faf8ef','erase'];
 function screenStudio(profile){
   var key = profile ? 'avatar' : 'drawing';
@@ -1350,9 +1929,9 @@ function screenStudio(profile){
 
 /* ---------- shell + routing ---------- */
 var SOCIAL_IDS = 'rooms chat dms dm groups group mentions feed post comments socials blogs blog blogcomments'.split(' ');
-var COMMUNITY_IDS = 'leaderboard store pets petroom profile settings suggestions suggest invite changelog plus claim mod founder event countdown rewards quests spin'.split(' ');
+var COMMUNITY_IDS = 'leaderboard store pets petroom profile settings suggestions suggest invite changelog plus claim support mod founder event countdown rewards quests spin'.split(' ');
 var LIBRARY_IDS = 'docs doc notes poems poem publish assistant wiki weather news maps directions reddit pinterest connect pins mail'.split(' ');
-var ACTIVITY_IDS = 'games game chess poxel gallery pixel'.split(' ');
+var ACTIVITY_IDS = ('games game chess poxel gallery pixel ' + GAME_IDS.join(' ')).split(' ');
 
 function screenHtml(id){
   if (id==='home') return screenHome();
@@ -1425,6 +2004,18 @@ function doXp(delta){ M.xp = Math.max(0, M.xp + delta); }
 /* ---------- actions ---------- */
 var ACTIONS = {
   go: function(arg){ go(arg); },
+  mg: function(arg){ mgAction(arg); },
+  mgNoop: function(){},
+  mgGol: function(arg){ var s=mgState(); if(!s.gol) s.gol={cells:{},gen:0};
+    if (s.gol.cells[arg]) delete s.gol.cells[arg]; else s.gol.cells[arg]=1; render(); },
+  mgPic: function(arg){ var s=mgState(); if(!s.pic) s.pic={word:'lighthouse',pixels:{},guesses:0,log:''};
+    if (s.pic.pixels[arg]) delete s.pic.pixels[arg]; else s.pic.pixels[arg]=1; render(); },
+  showPass: function(){ L.showPass=!L.showPass; render(); },
+  logoutAsk: function(){ L.logoutAsk=true; render(); },
+  logoutYes: function(){ L.logoutAsk=false; note('Logged out of the demo. See you soon.'); go('login'); },
+  dmRequest: function(arg){ note('DM request sent to @'+arg+'. They accept before you can chat.'); },
+  petTrick: function(){ M.happiness=Math.min(100,M.happiness+6); note(PET_ART[M.pet][0]+' does a spin trick. Level '+(2+Math.floor(M.happiness/25))+'.'); },
+  taglineSave: function(){ note('Tagline saved for the home screen.'); },
   dismissNotice: function(){ notice=''; render(); },
   page: function(arg){
     var parts = arg.split(':'), key = parts[0], delta = Number(parts[1]);
@@ -1538,6 +2129,7 @@ var ACTIONS = {
     doXp(M.spins); render();
   },
   toggleClock: function(){ M.clock = !M.clock; render(); },
+  toggleOnline: function(){ L.onlineOff=!L.onlineOff; render(); },
   toggleLarge: function(){ M.large = !M.large; render(); },
   togglePc: function(){ M.pc = !M.pc; render(); },
   pinApp: function(arg){
@@ -1613,7 +2205,7 @@ var ACTIONS = {
     L.turn = L.turn || '×';
     if (L.cells[i]) return;
     L.cells[i] = L.turn;
-    L.turn = L.turn==='×' ? '○' : '×';
+    L.turn = L.turn==='×' ? 'O' : '×';
     render();
   },
   tttNew: function(){
