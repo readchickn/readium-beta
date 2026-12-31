@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Readium — Stage 3 Demo</title>
+<title>Readium — Stage 3 Demo (Real Art)</title>
+<link rel="icon" href="https://readium.ink/favicon.png">
 <style>
   :root {
     --bg: #ffffff;
@@ -35,7 +36,7 @@
     --inv-ink: #121212;
   }
 
-  /* Pastel mode (overrides surface/accent/ink using existing Readium colors) */
+  /* Pastel mode (exact Readium colors: #fff0f5, #f8dbe5, #974b66) */
   body.theme-pastel {
     --bg: #fff0f5;
     --surface: #f8dbe5;
@@ -252,13 +253,22 @@
   }
 
   .badge-pill {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     border: 1px solid var(--border);
-    padding: 1px 5px;
+    padding: 1px 6px;
     font-size: 0.76em;
     border-radius: 2px;
     background: var(--accent);
     margin-right: 3px;
+  }
+
+  .badge-img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    display: inline-block;
   }
 
   /* Grids */
@@ -277,7 +287,7 @@
   .tile {
     border: 1px solid var(--border);
     background: var(--surface);
-    padding: 8px 6px;
+    padding: 6px;
     text-align: center;
     cursor: pointer;
     display: flex;
@@ -288,25 +298,36 @@
     border-radius: 3px;
   }
 
-  .art-slot {
+  .tile-img {
     width: 100%;
-    height: 44px;
-    border: 1px dashed var(--border-soft);
+    height: 46px;
+    object-fit: cover;
+    border: 1px solid var(--border-soft);
     background: var(--bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.7em;
-    color: var(--muted);
-    text-align: center;
-    padding: 2px;
+  }
+
+  .app-icon-img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    padding: 1px;
   }
 
   .logo-box {
     border: 2px solid var(--border);
     background: var(--bg);
-    padding: 8px 10px;
+    padding: 6px 10px;
     text-align: center;
+  }
+
+  .logo-img {
+    max-height: 48px;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
   }
 
   /* Pagination bar */
@@ -429,14 +450,6 @@
     overflow: hidden;
   }
 
-  .status-line {
-    font-size: 0.78em;
-    color: var(--muted);
-    padding: 2px 6px;
-    border: 1px solid var(--border-soft);
-    background: var(--surface);
-  }
-
   /* Notice banner */
   #toast {
     position: absolute;
@@ -453,7 +466,6 @@
   }
   #toast.show { display: block; }
 
-  /* Spin wheel SVG */
   .wheel-wrap {
     display: flex;
     flex-direction: column;
@@ -493,12 +505,47 @@
 </div>
 
 <script>
-// Sample data mimicking the exact Firebase structure (demo only; no live network calls)
+const ROOT_URL = 'https://readium.ink/';
+const SPLIT_URL = 'https://readium.ink/split/';
+
+// Complete inventory of all 112 split/ files from readium-art-inventory.md
+const ALL_SPLIT_FILES = [
+  '2048.png', 'alchemy.png', 'art-0341dcbe3f.png', 'art-0a13b12a64.svg',
+  'art-0ac90a5cb9.png', 'art-0c277657a4.png', 'art-11d939c4ae.png', 'art-121fe41ff1.png',
+  'art-1468adfe45.png', 'art-18bce0586b.png', 'art-18c4bb1fb0.png', 'art-1a931200cf.png',
+  'art-1f0833639c.png', 'art-28998e7482.png', 'art-298d4df239.png', 'art-2e2badc17a.png',
+  'art-2f5076cd66.png', 'art-37b092d4f3.png', 'art-39a7d733bf.png', 'art-3a021358a6.png',
+  'art-3d976f2664.png', 'art-3ed844de18.png', 'art-4397cc4008.png', 'art-4862859d39.png',
+  'art-4a32750fe0.png', 'art-4b6ef48a3c.png', 'art-4f3d50c5d6.png', 'art-571dc769c4.png',
+  'art-5733368b9b.png', 'art-5763d77a9d.png', 'art-5c6fefd902.png', 'art-5cc43651a6.png',
+  'art-5f52e9c508.png', 'art-60ba7c6eb4.png', 'art-6106217cbb.png', 'art-67f45e044b.png',
+  'art-76cfec8442.png', 'art-771a135526.png', 'art-78140684f4.png', 'art-7a31e7a219.png',
+  'art-7a747e0f1a.png', 'art-7b85299402.png', 'art-7ccf0e1e57.png', 'art-7df0abbe6a.png',
+  'art-7e19b1a72b.png', 'art-83b531b053.png', 'art-88795131b1.png', 'art-88ada2fb42.png',
+  'art-8ae45e40e1.png', 'art-8cbe08416e.png', 'art-8d7abf6f4b.png', 'art-8e544567f0.png',
+  'art-907a94ac1d.png', 'art-95cf28ad83.png', 'art-9b813acb12.png', 'art-9de389e45e.png',
+  'art-9ee051aab8.png', 'art-a12fd0ff54.png', 'art-a1552d6fab.png', 'art-a293aa335a.png',
+  'art-a3e48db8ae.png', 'art-a400b6f9bc.png', 'art-a52da280a5.png', 'art-a5615cdd5e.png',
+  'art-a982412bc0.png', 'art-af7cf2ec0d.png', 'art-b25eee3e41.png', 'art-b4345865d9.png',
+  'art-bd8c05d2d8.png', 'art-bdb5d64480.png', 'art-bec898a75b.png', 'art-c07ad0ab63.png',
+  'art-c2be117e82.png', 'art-c7b845c069.png', 'art-c7d84a863c.png', 'art-cdfb746d1a.png',
+  'art-d881b7fa76.png', 'art-ddf391a03e.png', 'art-de54a34348.png', 'art-e05fc24252.png',
+  'art-e38824e599.png', 'art-e6da782937.png', 'art-e78e35bed4.png', 'art-e878ad3e84.png',
+  'art-e8e9f04064.png', 'art-eba20eee3f.png', 'art-ec7c908f94.png', 'art-ee3c0e20a6.png',
+  'art-f0b83452d2.png', 'art-f1a70248e6.png', 'art-f36c5f7825.png', 'art-f7cea016e0.png',
+  'art-fc553abace.png', 'chess.png', 'connect-four.png', 'cookie-clicker.png',
+  'cookie.png', 'covered-wagons-crossing-the-plains.jpg', 'critter-catch.png', 'img.png',
+  'life-sim.png', 'oregon-trail.jpg', 'outbreak-logo.png', 'outbreak.png',
+  'pictionary.png', 'play-your-luck.png', 'snake.png', 'solitaire.png',
+  'starfall.png', 'tic-tac-toe.png', 'would-you-rather.jpg', 'zaya-s-game-of-life.png'
+];
+
 const state = {
   screen: 'home',
   history: [],
   activeRoomId: 'main',
   selectedMsgId: null,
+  seasonalLogo: false,
   settings: {
     theme: 'light', // light | dark | pastel
     largeText: false,
@@ -509,13 +556,27 @@ const state = {
   },
   user: {
     username: 'juniper',
-    role: 'member', // demo viewer
+    role: 'member',
     xp: 1420,
     plusActive: true,
     plusExpiry: '2027-01-30',
     bio: 'Reading on a Paperwhite during study hall.',
-    badges: ['early-reader', 'readium+', 'winter-event'],
-    pet: { name: 'mochi', species: 'frog', level: 4, hunger: 72, happiness: 84, pose: 'sitting', bg: 'lilypad', bio: 'Likes rainy days.' },
+    badges: [
+      { id: 'early-reader', label: 'early-reader', art: SPLIT_URL + 'art-0341dcbe3f.png' },
+      { id: 'readium+', label: 'readium+', art: SPLIT_URL + 'art-0a13b12a64.svg' },
+      { id: 'winter-event', label: 'winter-event', art: SPLIT_URL + 'art-0ac90a5cb9.png' }
+    ],
+    pet: {
+      name: 'mochi',
+      species: 'frog',
+      level: 4,
+      hunger: 72,
+      happiness: 84,
+      pose: 'sitting',
+      bg: 'lilypad',
+      bio: 'Likes rainy days.',
+      art: SPLIT_URL + 'art-0c277657a4.png'
+    },
     joined: '2025-10-14'
   },
   rooms: [
@@ -554,52 +615,53 @@ const state = {
     ]}
   ],
   games: [
-    { id: 'tictactoe', name: 'Tic-tac-toe', art: 'tile_ttt.png', lb: true },
-    { id: 'connect4', name: 'Connect Four', art: 'tile_c4.png', lb: true },
-    { id: 'chess', name: 'Chess', art: 'tile_chess.png', lb: true },
-    { id: 'solitaire', name: 'Solitaire', art: 'tile_solitaire.png', lb: true },
-    { id: '2048', name: '2048', art: 'tile_2048.png', lb: true },
-    { id: 'lifesim', name: 'Life Sim', art: 'tile_lifesim.png', lb: false },
-    { id: 'gol', name: 'Game of Life', art: 'tile_gol.png', lb: false },
-    { id: 'alchemy', name: 'Alchemy', art: 'tile_alchemy.png', lb: false },
-    { id: 'pictionary', name: 'Pictionary', art: 'tile_pictionary.png', lb: true },
-    { id: 'wyr', name: 'Would You Rather', art: 'tile_wyr.png', lb: false },
-    { id: 'critter', name: 'Critter Catch', art: 'tile_critter.png', lb: true },
-    { id: 'fishing', name: 'Fishing', art: 'tile_fishing.png', lb: true },
-    { id: 'cooking', name: 'Cooking', art: 'tile_cooking.png', lb: true },
-    { id: 'quiz', name: 'Quiz', art: 'tile_quiz.png', lb: true },
-    { id: 'outbreak', name: 'Outbreak', art: 'tile_outbreak.png', lb: true },
-    { id: 'oregon', name: 'Oregon Trail', art: 'tile_oregon.png', lb: true },
-    { id: 'starfall', name: 'Starfall RPG', art: 'tile_starfall.png', lb: true },
-    { id: 'cookie', name: 'Cookie Clicker', art: 'tile_cookie.png', lb: true },
-    { id: 'runner', name: 'Dino / Crossy', art: 'tile_runner.png', lb: true },
-    { id: 'wheel', name: 'Spin wheel', art: 'tile_wheel.png', lb: false }
+    { id: 'tictactoe', name: 'Tic-tac-toe', art: SPLIT_URL + 'tic-tac-toe.png', lb: true },
+    { id: 'connect4', name: 'Connect Four', art: SPLIT_URL + 'connect-four.png', lb: true },
+    { id: 'chess', name: 'Chess', art: SPLIT_URL + 'chess.png', lb: true },
+    { id: 'solitaire', name: 'Solitaire', art: SPLIT_URL + 'solitaire.png', lb: true },
+    { id: '2048', name: '2048', art: SPLIT_URL + '2048.png', lb: true },
+    { id: 'lifesim', name: 'Life Sim', art: SPLIT_URL + 'life-sim.png', lb: false },
+    { id: 'gol', name: 'Game of Life', art: SPLIT_URL + 'zaya-s-game-of-life.png', lb: false },
+    { id: 'alchemy', name: 'Alchemy', art: SPLIT_URL + 'alchemy.png', lb: false },
+    { id: 'pictionary', name: 'Pictionary', art: SPLIT_URL + 'pictionary.png', lb: true },
+    { id: 'wyr', name: 'Would You Rather', art: SPLIT_URL + 'would-you-rather.jpg', lb: false },
+    { id: 'critter', name: 'Critter Catch', art: SPLIT_URL + 'critter-catch.png', lb: true },
+    { id: 'fishing', name: 'Fishing', art: SPLIT_URL + 'play-your-luck.png', lb: true },
+    { id: 'cooking', name: 'Cooking', art: SPLIT_URL + 'cookie.png', lb: true },
+    { id: 'quiz', name: 'Quiz', art: SPLIT_URL + 'img.png', lb: true },
+    { id: 'outbreak', name: 'Outbreak', art: SPLIT_URL + 'outbreak.png', lb: true },
+    { id: 'oregon', name: 'Oregon Trail', art: SPLIT_URL + 'oregon-trail.jpg', lb: true },
+    { id: 'starfall', name: 'Starfall RPG', art: SPLIT_URL + 'starfall.png', lb: true },
+    { id: 'cookie', name: 'Cookie Clicker', art: SPLIT_URL + 'cookie-clicker.png', lb: true },
+    { id: 'runner', name: 'Dino / Crossy', art: SPLIT_URL + 'snake.png', lb: true },
+    { id: 'wheel', name: 'Spin wheel', art: SPLIT_URL + 'outbreak-logo.png', lb: false }
   ],
   apps: [
-    { id: 'dms', name: 'DMs', group: 'socials', desc: 'Private chats & requests' },
-    { id: 'neighborhood', name: 'Neighborhood', group: 'socials', desc: 'Feed posts & comments' },
-    { id: 'suggestions', name: 'Suggestions', group: 'readium', desc: 'Ideas, bugs & voting' },
-    { id: 'blog', name: 'Blog', group: 'readium', desc: 'Flipbook posts' },
-    { id: 'docs', name: 'Docs', group: 'tools', desc: 'Autosave & share .txt' },
-    { id: 'notes', name: 'Notes', group: 'tools', desc: 'Quick notes' },
-    { id: 'poems', name: 'Poems / stories', group: 'lifestyle', desc: 'Publish & explore' },
-    { id: 'poxel', name: 'Poxel', group: 'tools', desc: 'Pixel-art studio' },
-    { id: 'ai', name: 'AI assistant', group: 'tools', desc: 'Daily limit chat' },
-    { id: 'wiki', name: 'Wikipedia', group: 'lifestyle', desc: 'Reader & saved' },
-    { id: 'weather', name: 'Weather', group: 'lifestyle', desc: 'Local forecast' },
-    { id: 'news', name: 'News', group: 'lifestyle', desc: 'Headlines reader' },
-    { id: 'maps', name: 'Maps (R+)', group: 'tools', desc: 'Text directions' },
-    { id: 'reddit', name: 'Reddit (R+)', group: 'socials', desc: 'Pending API approval' },
-    { id: 'pinterest', name: 'Pinterest', group: 'socials', desc: 'Connecting soon' },
-    { id: 'mail', name: 'Mail (beta)', group: 'tools', desc: 'Read-only shell' },
-    { id: 'changelog', name: 'Changelog', group: 'readium', desc: 'Recent updates' },
-    { id: 'store', name: 'Store', group: 'readium', desc: 'XP items & Readium+' },
-    { id: 'pets', name: 'Pets', group: 'lifestyle', desc: 'Care & pet room' },
-    { id: 'leaderboard', name: 'Leaderboard', group: 'readium', desc: 'XP rankings' },
-    { id: 'event', name: 'Event', group: 'readium', desc: 'Seasonal star hunt' },
-    { id: 'mod', name: 'Mod panel', group: 'readium', desc: 'Reports & bans' },
-    { id: 'settings', name: 'Settings', group: 'readium', desc: 'Themes & account' },
-    { id: 'invite', name: 'Invite friends', group: 'readium', desc: 'Share link & text' }
+    { id: 'dms', name: 'DMs', group: 'socials', desc: 'Private chats & requests', icon: SPLIT_URL + 'art-11d939c4ae.png' },
+    { id: 'neighborhood', name: 'Neighborhood', group: 'socials', desc: 'Feed posts & comments', icon: SPLIT_URL + 'art-121fe41ff1.png' },
+    { id: 'suggestions', name: 'Suggestions', group: 'readium', desc: 'Ideas, bugs & voting', icon: SPLIT_URL + 'art-1468adfe45.png' },
+    { id: 'blog', name: 'Blog', group: 'readium', desc: 'Flipbook posts', icon: SPLIT_URL + 'art-18bce0586b.png' },
+    { id: 'docs', name: 'Docs', group: 'tools', desc: 'Autosave & share .txt', icon: SPLIT_URL + 'art-18c4bb1fb0.png' },
+    { id: 'notes', name: 'Notes', group: 'tools', desc: 'Quick notes', icon: SPLIT_URL + 'art-1a931200cf.png' },
+    { id: 'poems', name: 'Poems / stories', group: 'lifestyle', desc: 'Publish & explore', icon: SPLIT_URL + 'art-1f0833639c.png' },
+    { id: 'poxel', name: 'Poxel', group: 'tools', desc: 'Pixel-art studio', icon: SPLIT_URL + 'art-28998e7482.png' },
+    { id: 'ai', name: 'AI assistant', group: 'tools', desc: 'Daily limit chat', icon: SPLIT_URL + 'art-298d4df239.png' },
+    { id: 'wiki', name: 'Wikipedia', group: 'lifestyle', desc: 'Reader & saved', icon: SPLIT_URL + 'art-2e2badc17a.png' },
+    { id: 'weather', name: 'Weather', group: 'lifestyle', desc: 'Local forecast', icon: SPLIT_URL + 'art-2f5076cd66.png' },
+    { id: 'news', name: 'News', group: 'lifestyle', desc: 'Headlines reader', icon: SPLIT_URL + 'art-37b092d4f3.png' },
+    { id: 'maps', name: 'Maps (R+)', group: 'tools', desc: 'Text directions', icon: SPLIT_URL + 'art-39a7d733bf.png' },
+    { id: 'reddit', name: 'Reddit (R+)', group: 'socials', desc: 'Pending API approval', icon: SPLIT_URL + 'art-3a021358a6.png' },
+    { id: 'pinterest', name: 'Pinterest', group: 'socials', desc: 'Connecting soon', icon: SPLIT_URL + 'art-3d976f2664.png' },
+    { id: 'mail', name: 'Mail (beta)', group: 'tools', desc: 'Read-only shell', icon: SPLIT_URL + 'art-3ed844de18.png' },
+    { id: 'changelog', name: 'Changelog', group: 'readium', desc: 'Recent updates', icon: SPLIT_URL + 'art-4397cc4008.png' },
+    { id: 'store', name: 'Store', group: 'readium', desc: 'XP items & Readium+', icon: SPLIT_URL + 'art-4862859d39.png' },
+    { id: 'pets', name: 'Pets', group: 'lifestyle', desc: 'Care & pet room', icon: SPLIT_URL + 'art-4a32750fe0.png' },
+    { id: 'leaderboard', name: 'Leaderboard', group: 'readium', desc: 'XP rankings', icon: SPLIT_URL + 'art-4b6ef48a3c.png' },
+    { id: 'event', name: 'Event', group: 'readium', desc: 'Seasonal star hunt', icon: SPLIT_URL + 'art-4f3d50c5d6.png' },
+    { id: 'mod', name: 'Mod panel', group: 'readium', desc: 'Reports & bans', icon: SPLIT_URL + 'art-571dc769c4.png' },
+    { id: 'settings', name: 'Settings', group: 'readium', desc: 'Themes & account', icon: SPLIT_URL + 'art-5733368b9b.png' },
+    { id: 'invite', name: 'Invite friends', group: 'readium', desc: 'Share link & text', icon: SPLIT_URL + 'art-5763d77a9d.png' },
+    { id: 'artgallery', name: 'Art gallery', group: 'readium', desc: 'All 112 split/ files', icon: SPLIT_URL + 'art-5c6fefd902.png' }
   ],
   neighborhood: [
     { id: 'n1', author: 'chickn', role: 'founder', time: '2h ago', text: 'Working on speeding up room switching for older Paperwhite models.', comments: 3 },
@@ -621,7 +683,7 @@ const state = {
     { user: 'pixelcat', role: 'member', pet: 'cat', today: 120, week: 760, month: 1950, all: 4100 },
     { user: 'paperclip', role: 'member', pet: 'dog', today: 90, week: 520, month: 1620, all: 3180 }
   ],
-  pages: { rooms: 0, apps: 0, games: 0, lb: 0, store: 0, mod: 0 },
+  pages: { rooms: 0, apps: 0, games: 0, lb: 0, store: 0, mod: 0, gallery: 0 },
   filters: { appsGroup: 'all', appsSearch: '', roomSearch: '', lbTab: 'all', sugTab: 'open', activeGame: 'tictactoe', activeDm: 'dm1', blogPage: 0 },
   poxelPixels: Array(64).fill('#ffffff'),
   poxelColor: '#974b66',
@@ -632,7 +694,6 @@ const state = {
   ]
 };
 
-// Utilities
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -686,13 +747,12 @@ function render() {
   const titleEl = document.getElementById('screen-title');
   const backBtn = document.getElementById('btn-back');
 
-  // Dock hidden inside Chat, Rooms, and Games (per prompt corrections)
+  // Dock hidden inside Chat, Rooms, and Games
   const hideDock = ['chat', 'rooms', 'games', 'game'].includes(state.screen);
   dock.classList.toggle('hidden', hideDock);
 
   // Only Chat scrolls; every other screen is zero-scroll/paged
   host.classList.toggle('allow-scroll', state.screen === 'chat');
-
   backBtn.style.visibility = state.screen === 'home' ? 'hidden' : 'visible';
 
   document.querySelectorAll('.dock-btn').forEach(b => {
@@ -731,7 +791,8 @@ function render() {
     pinterest: 'Pinterest',
     mail: 'Mail (beta)',
     changelog: 'Changelog',
-    invite: 'Invite friends'
+    invite: 'Invite friends',
+    artgallery: 'Art gallery (112 split)'
   };
   titleEl.textContent = titles[state.screen] || 'Readium';
 
@@ -767,7 +828,8 @@ function render() {
     pinterest: renderPinterest,
     mail: renderMail,
     changelog: renderChangelog,
-    invite: renderInvite
+    invite: renderInvite,
+    artgallery: renderArtGallery
   };
 
   host.innerHTML = (renderers[state.screen] || renderHome)();
@@ -777,20 +839,22 @@ function render() {
   }
 }
 
-// --- SCREENS ---
-
 function renderHome() {
+  const logoSrc = state.seasonalLogo ? ROOT_URL + 'christmas-logo.gif' : ROOT_URL + 'logo.png';
   return `
   <div class="screen">
     <div class="logo-box">
-      <div class="bold" style="font-size:1.35em; letter-spacing:1px;">[Readium logo — slot: readium_logo.png]</div>
+      <img class="logo-img" src="${logoSrc}" alt="Readium logo">
       <div class="muted" style="margin-top:2px;">welcome to readium! -chickn (the founder)</div>
     </div>
 
     <div class="card-plain row-between">
-      <div>
-        <div class="bold">${userLabel(state.user.username, state.user.role)} · ${state.user.xp} XP</div>
-        <div class="small muted">Pet: ${state.user.pet.name} (${state.user.pet.species}, Lv.${state.user.pet.level}) · Readium+ active</div>
+      <div class="row">
+        <img src="${state.user.pet.art}" alt="Pet" style="width:28px;height:28px;object-fit:contain;border:1px solid var(--border-soft);">
+        <div>
+          <div class="bold">${userLabel(state.user.username, state.user.role)} · ${state.user.xp} XP</div>
+          <div class="small muted">Pet: ${state.user.pet.name} (Lv.${state.user.pet.level}) · Readium+ active</div>
+        </div>
       </div>
       <button class="btn-sm" onclick="openScreen('event')">Event: Day 12</button>
     </div>
@@ -800,7 +864,7 @@ function renderHome() {
       <button class="tile" onclick="openScreen('rooms')"><strong>Chat rooms</strong><span class="muted">6 rooms live</span></button>
       <button class="tile" onclick="openScreen('dms')"><strong>DMs</strong><span class="muted">2 unread / 1 req</span></button>
       <button class="tile" onclick="openScreen('games')"><strong>Games</strong><span class="muted">20 games (3-across)</span></button>
-      <button class="tile" onclick="openScreen('apps')"><strong>All apps</strong><span class="muted">24 apps &amp; tools</span></button>
+      <button class="tile" onclick="openScreen('apps')"><strong>All apps</strong><span class="muted">25 apps &amp; gallery</span></button>
     </div>
 
     <div class="small bold">Shortcuts</div>
@@ -810,11 +874,11 @@ function renderHome() {
       <button class="btn-sm" onclick="openScreen('leaderboard')">Leaderboard</button>
       <button class="btn-sm" onclick="openScreen('settings')">Settings</button>
       <button class="btn-sm" onclick="openScreen('mod')">Mod panel</button>
-      <button class="btn-sm" onclick="openScreen('changelog')">Changelog</button>
+      <button class="btn-sm" onclick="openScreen('artgallery')">Art gallery</button>
     </div>
 
     <div class="pager">
-      <span class="small muted">Demo mode (sample data)</span>
+      <button class="btn-sm" onclick="state.seasonalLogo=!state.seasonalLogo;render()">Toggle seasonal logo</button>
       <button class="btn-sm" onclick="openScreen('invite')">Invite friends</button>
     </div>
   </div>`;
@@ -956,6 +1020,7 @@ function renderApps() {
     <div class="grid-3">
       ${slice.map(a => `
         <button class="tile" onclick="openScreen('${a.id}')">
+          <img class="app-icon-img" src="${a.icon}" alt="${a.name} icon">
           <strong class="small">${a.name}</strong>
           <span class="muted" style="font-size:0.72em;">${a.group}</span>
         </button>
@@ -970,7 +1035,7 @@ function renderApps() {
 }
 
 function renderGames() {
-  const perPage = 9; // 3-across x 3 rows
+  const perPage = 9;
   const totalPages = Math.max(1, Math.ceil(state.games.length / perPage));
   state.pages.games = Math.min(state.pages.games, totalPages - 1);
   const slice = state.games.slice(state.pages.games * perPage, state.pages.games * perPage + perPage);
@@ -984,7 +1049,7 @@ function renderGames() {
     <div class="grid-3">
       ${slice.map(g => `
         <button class="tile" onclick="openScreen('game', { activeGame: '${g.id}' })">
-          <div class="art-slot">[${g.art}]</div>
+          <img class="tile-img" src="${g.art}" alt="${g.name} tile">
           <strong class="small">${g.name}</strong>
           <span class="muted" style="font-size:0.7em;">${g.lb ? 'Cloud save + LB' : 'Play'}</span>
         </button>
@@ -1004,6 +1069,7 @@ function renderGameScreen() {
     return `
     <div class="screen">
       <div class="card wheel-wrap">
+        <img src="${g.art}" alt="Spin wheel art" style="width:56px;height:56px;object-fit:contain;">
         <div class="bold">Daily spin wheel (only allowed animation)</div>
         <div id="wheel-result" class="card-plain" style="width:100%; text-align:center;">Tap spin for daily XP or mystery reward.</div>
         <button class="btn-primary" onclick="document.getElementById('wheel-result').textContent='Landed on: +75 XP bonus!'; showToast('+75 XP earned');">Spin wheel</button>
@@ -1014,7 +1080,10 @@ function renderGameScreen() {
   return `
   <div class="screen">
     <div class="card row-between">
-      <div><strong>${g.name}</strong><div class="small muted">Founder art slot: ${g.art}</div></div>
+      <div class="row">
+        <img src="${g.art}" alt="${g.name}" style="width:40px;height:40px;object-fit:cover;border:1px solid var(--border-soft);">
+        <div><strong>${g.name}</strong><div class="small muted">Real game tile art active</div></div>
+      </div>
       <span class="badge-pill">${g.lb ? 'Leaderboard' : 'Solo'}</span>
     </div>
     <div class="card-plain" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center;">
@@ -1037,11 +1106,13 @@ function renderProfile() {
   return `
   <div class="screen">
     <div class="card row">
-      <div class="art-slot" style="width:52px; height:52px; flex-shrink:0;">[16x16 PFP]</div>
+      <img src="${SPLIT_URL}art-1a931200cf.png" alt="16x16 pixel PFP" style="width:52px;height:52px;object-fit:contain;border:1px solid var(--border);background:var(--bg);flex-shrink:0;">
       <div class="grow">
         <div class="bold">${userLabel(state.user.username, state.user.role)}</div>
         <div class="small muted">Joined ${state.user.joined} · ${state.user.xp} XP</div>
-        <div style="margin-top:3px;">${state.user.badges.map(b => `<span class="badge-pill">${b}</span>`).join('')}</div>
+        <div style="margin-top:3px;">
+          ${state.user.badges.map(b => `<span class="badge-pill"><img class="badge-img" src="${b.art}" alt="${b.label}">${b.label}</span>`).join('')}
+        </div>
       </div>
     </div>
     <div class="card-plain">
@@ -1049,7 +1120,10 @@ function renderProfile() {
       <div class="small">${state.user.bio}</div>
     </div>
     <div class="card-plain row-between">
-      <div><div class="small bold">Pet: ${state.user.pet.name}</div><div class="small muted">${state.user.pet.species} · Lv.${state.user.pet.level}</div></div>
+      <div class="row">
+        <img src="${state.user.pet.art}" alt="Pet" style="width:34px;height:34px;object-fit:contain;border:1px solid var(--border-soft);">
+        <div><div class="small bold">Pet: ${state.user.pet.name}</div><div class="small muted">${state.user.pet.species} · Lv.${state.user.pet.level}</div></div>
+      </div>
       <button class="btn-sm" onclick="openScreen('pets')">Open pet room</button>
     </div>
     <div class="grid-2">
@@ -1091,7 +1165,7 @@ function renderPets() {
   return `
   <div class="screen">
     <div class="card row">
-      <div class="art-slot" style="width:64px; height:64px; flex-shrink:0;">[pet_${p.species}.png]</div>
+      <img src="${p.art}" alt="${p.name}" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--border);background:var(--bg);flex-shrink:0;">
       <div class="grow">
         <div class="bold">${p.name} (${p.species}) · Lv.${p.level}</div>
         <div class="small muted">Pose: ${p.pose} · Bg: ${p.bg}</div>
@@ -1196,7 +1270,7 @@ function renderEvent() {
   return `
   <div class="screen">
     <div class="card row">
-      <div class="art-slot" style="width:60px;height:60px;">[event_banner.png]</div>
+      <img src="${SPLIT_URL}covered-wagons-crossing-the-plains.jpg" alt="Event art" style="width:68px;height:52px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;">
       <div>
         <div class="bold">Lunar New Year star hunt</div>
         <div class="small muted">Day 12 · 93 puzzles · 4 teams · daily cap</div>
@@ -1215,7 +1289,35 @@ function renderEvent() {
   </div>`;
 }
 
-// --- ALL APPS (real demo pages, no popups) ---
+function renderArtGallery() {
+  const perPage = 9;
+  const totalPages = Math.max(1, Math.ceil(ALL_SPLIT_FILES.length / perPage));
+  state.pages.gallery = Math.min(state.pages.gallery, totalPages - 1);
+  const slice = ALL_SPLIT_FILES.slice(state.pages.gallery * perPage, state.pages.gallery * perPage + perPage);
+
+  return `
+  <div class="screen">
+    <div class="row-between small muted">
+      <span>All 112 split/ art files</span>
+      <span>Root logos wired</span>
+    </div>
+    <div class="grid-3">
+      ${slice.map(f => `
+        <div class="tile" style="cursor:default;">
+          <img class="tile-img" src="${SPLIT_URL}${f}" alt="${f}">
+          <span class="muted" style="font-size:0.65em; word-break:break-all;">${f}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="pager">
+      <button class="btn-sm" onclick="state.pages.gallery=Math.max(0,state.pages.gallery-1);render()">&lt; Prev</button>
+      <span class="small">Page ${state.pages.gallery + 1} / ${totalPages}</span>
+      <button class="btn-sm" onclick="state.pages.gallery=Math.min(${totalPages - 1},state.pages.gallery+1);render()">Next &gt;</button>
+    </div>
+  </div>`;
+}
+
+// --- ALL OTHER APPS ---
 
 function renderDms() {
   const active = state.dms.find(d => d.id === state.filters.activeDm) || state.dms[0];
@@ -1456,7 +1558,7 @@ function renderChangelog() {
   return `
   <div class="screen">
     <div class="list-stack">
-      <div class="card"><div class="bold small">Stage 3 redesign demo</div><div class="small muted">Zero-scroll paged screens, scrolling Chat, hidden dock in Chat/Rooms/Games, Pastel #fff0f5/#f8dbe5/#974b66.</div></div>
+      <div class="card"><div class="bold small">Stage 3 real art wiring</div><div class="small muted">All 112 split/ files and root logos wired via https://readium.ink/ URLs.</div></div>
       <div class="card"><div class="bold small">Lunar New Year event</div><div class="small muted">Added 93-puzzle star hunt layout and team progress bar.</div></div>
     </div>
     <div class="pager"><span class="small muted">Readium updates</span><span class="small">Changelog</span></div>
@@ -1476,7 +1578,6 @@ function renderInvite() {
   </div>`;
 }
 
-// Initial render
 render();
 </script>
 </body>
