@@ -1,1750 +1,1565 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Readium — Stage 3 Demo (Clean E-Ink UI)</title>
-<link rel="icon" href="https://readium.ink/favicon.png">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Readium — Kindle e-ink founder demo</title>
 <style>
   :root {
-    --bg: #ffffff;
-    --surface: #ffffff;
-    --surface-tint: #f5f5f5;
-    --ink: #000000;
-    --muted: #3d3d3d;
-    --border: #000000;
-    --border-soft: #666666;
-    --inv-bg: #000000;
-    --inv-ink: #ffffff;
-    --font-base: 15px;
-    --shell-w: 536px;
-    --tap-min: 44px;
+    --paper: #f6f4ee;
+    --ink: #121211;
+    --muted: #4f4e49;
+    --line: #121211;
+    --soft: #c7c3b8;
+    --card: #fffefa;
+    --inv-bg: #121211;
+    --inv-fg: #f6f4ee;
   }
 
-  /* High-contrast dark mode (no gradients, no shadows) */
-  body.theme-dark {
-    --bg: #000000;
-    --surface: #000000;
-    --surface-tint: #171717;
-    --ink: #ffffff;
-    --muted: #c9c9c9;
-    --border: #ffffff;
-    --border-soft: #8c8c8c;
-    --inv-bg: #ffffff;
-    --inv-ink: #000000;
-  }
-
-  /* Pastel mode: light tint only, never needed to understand state */
-  body.theme-pastel {
-    --bg: #ffffff;
-    --surface: #fff0f5;
-    --surface-tint: #f8dbe5;
-    --ink: #974b66;
-    --muted: #7a3850;
-    --border: #974b66;
-    --border-soft: #b8748d;
-    --inv-bg: #974b66;
-    --inv-ink: #fff0f5;
-  }
-
-  body.large-text {
-    --font-base: 17px;
-  }
-
-  body.pc-mode {
-    --shell-w: 980px;
-  }
-
-  *, *::before, *::after {
+  * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    background-image: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     text-shadow: none !important;
-    transition: none !important;
-    animation: none !important;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  /* Only exception allowed by prompt: spin wheel animation when spinning */
-  .wheel-spinning {
-    animation: wheel-spin 0.9s linear 1 !important;
-  }
-  @keyframes wheel-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
   }
 
   html, body {
-    height: 100%;
-    background: var(--bg);
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: var(--paper);
     color: var(--ink);
     font-family: Georgia, "Times New Roman", serif;
-    font-size: var(--font-base);
+    font-size: 19px;
     line-height: 1.42;
-    overflow: hidden;
+    -webkit-font-smoothing: none;
   }
 
-  #app-shell {
+  .app-shell {
+    height: 100dvh;
     width: 100%;
-    max-width: var(--shell-w);
-    height: 100vh;
+    max-width: 780px;
     margin: 0 auto;
-    background: var(--bg);
-    border-left: 2px solid var(--border);
-    border-right: 2px solid var(--border);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    position: relative;
+    border-left: 1px solid var(--soft);
+    border-right: 1px solid var(--soft);
+    background: var(--paper);
   }
 
-  /* Top bar */
-  #topbar {
+  .app-shell.pc-wide {
+    max-width: 1060px;
+  }
+
+  /* Simple top bar */
+  .topbar {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
-    border-bottom: 2px solid var(--border);
-    background: var(--surface);
-    flex-shrink: 0;
     gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 2px solid var(--line);
+    background: var(--paper);
   }
 
-  .top-left, .top-right {
+  .brand-btn {
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 4px 10px;
+  }
+
+  .top-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 5px;
+    flex-wrap: nowrap;
   }
 
-  .top-title {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-weight: 700;
-    font-size: 1.05em;
+  /* Plain bordered controls */
+  button, input, select {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  button {
+    padding: 5px 10px;
+    cursor: pointer;
+    line-height: 1.25;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
-  /* Content host */
-  #screen-host {
-    flex: 1;
+  button.compact {
+    padding: 4px 8px;
+    font-size: 0.85rem;
+  }
+
+  button:hover, button:focus-visible {
+    background: #e9e5da;
+    outline: 2px solid var(--line);
+    outline-offset: -2px;
+  }
+
+  button.active, button[aria-pressed="true"] {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+    font-weight: 700;
+  }
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  input, select {
+    padding: 6px 8px;
+  }
+
+  input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--line);
+    outline-offset: -2px;
+  }
+
+  /* Single Kindle screen stage (zero scroll outside chat log) */
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    display: none;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  .screen-head {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .screen-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .screen-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .screen-body {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    padding: 12px;
+    gap: 8px;
   }
 
-  #screen-host.allow-scroll {
-    padding: 0;
-  }
-
-  /* Bottom dock */
-  #dock {
+  .pager {
+    flex: 0 0 auto;
     display: flex;
-    border-top: 2px solid var(--border);
-    background: var(--surface);
-    flex-shrink: 0;
-  }
-
-  #dock.hidden {
-    display: none;
-  }
-
-  .dock-btn {
-    flex: 1;
-    min-height: var(--tap-min);
-    background: var(--surface);
-    border: none;
-    border-right: 1px solid var(--border);
-    color: var(--ink);
-    padding: 8px 4px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 0.86em;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-  }
-  .dock-btn:last-child { border-right: none; }
-  .dock-btn.is-active {
-    background: var(--inv-bg);
-    color: var(--inv-ink);
-  }
-
-  /* Controls: big tap targets, no hover effects */
-  button, .btn {
-    min-height: var(--tap-min);
-    background: var(--surface);
-    color: var(--ink);
-    border: 1.5px solid var(--border);
-    padding: 8px 12px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 0.9em;
-    font-weight: 700;
-    cursor: pointer;
-    border-radius: 0;
-    display: inline-flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
+    gap: 8px;
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .pager-info {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  /* Plain bordered rows & grids */
+  .list-stack {
+    display: flex;
+    flex-direction: column;
     gap: 6px;
   }
 
-  .btn-primary, .is-selected {
-    background: var(--inv-bg);
-    color: var(--inv-ink);
-    border-color: var(--border);
-  }
-
-  .btn-compact {
-    min-height: 44px;
-    padding: 6px 10px;
-    font-size: 0.84em;
-  }
-
-  .btn-block {
-    width: 100%;
-    justify-content: space-between;
-    text-align: left;
-  }
-
-  input, select, textarea {
-    min-height: var(--tap-min);
-    background: var(--bg);
-    color: var(--ink);
-    border: 1.5px solid var(--border);
+  .row-box {
+    border: 1px solid var(--line);
+    background: var(--card);
     padding: 8px 10px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 0.92em;
-    border-radius: 0;
-    width: 100%;
-  }
-
-  textarea {
-    resize: none;
-    line-height: 1.4;
-  }
-
-  /* Typography & layout helpers */
-  .screen {
     display: flex;
-    flex-direction: column;
-    height: 100%;
-    gap: 10px;
-    overflow: hidden;
-  }
-
-  .sans {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-
-  .row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .row-between {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 8px;
   }
 
-  .wrap { flex-wrap: wrap; }
-  .grow { flex: 1; min-width: 0; }
-  .muted { color: var(--muted); font-size: 0.86em; }
-  .small { font-size: 0.84em; }
-  .bold { font-weight: 700; }
-
-  .card {
-    border: 1.5px solid var(--border);
-    background: var(--surface);
-    padding: 10px 12px;
+  .row-main {
+    min-width: 0;
   }
 
-  .card-tinted {
-    border: 1.5px solid var(--border);
-    background: var(--surface-tint);
-    padding: 8px 12px;
-  }
-
-  .mod-name {
+  .row-title {
     font-weight: 700;
-    text-decoration: underline;
+    font-size: 0.96rem;
   }
 
-  .badge-pill {
-    display: inline-flex;
-    align-items: center;
+  .row-meta {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .row-actions {
+    display: flex;
     gap: 5px;
-    border: 1px solid var(--border);
-    padding: 2px 7px;
-    font-size: 0.78em;
-    font-weight: 700;
-    background: var(--surface-tint);
-    margin-right: 4px;
-    margin-top: 2px;
+    flex-shrink: 0;
   }
 
-  .badge-img {
-    width: 16px;
-    height: 16px;
-    object-fit: contain;
-    display: inline-block;
-  }
-
-  /* Grids */
   .grid-2 {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
   }
 
   .grid-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 6px;
   }
 
-  .tile {
-    min-height: var(--tap-min);
-    border: 1.5px solid var(--border);
-    background: var(--surface);
-    color: var(--ink);
+  .panel {
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 8px 10px;
+  }
+
+  /* Chat centerpiece: ONLY scrollable container */
+  .chat-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .chat-sidebar {
+    display: none;
+    width: 190px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--card);
     padding: 8px;
-    text-align: center;
-    cursor: pointer;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .app-shell.pc-wide .chat-sidebar {
+    display: flex;
+  }
+
+  .chat-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+  }
+
+  .chat-bar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--soft);
+    padding-bottom: 5px;
+  }
+
+  .chat-log {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .msg {
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 8px 10px;
+  }
+
+  .msg.self {
+    background: var(--paper);
+    border-left: 4px solid var(--line);
+  }
+
+  .msg-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .msg-author {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .msg-text {
+    font-size: 0.96rem;
+    white-space: pre-wrap;
+  }
+
+  .quick-bar {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .composer {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 6px;
+  }
+
+  .composer input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Founder art & gallery */
+  .art-card {
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .art-visual {
+    border: 1px solid var(--soft);
+    background: var(--paper);
+    padding: 6px;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    min-height: 155px;
+    max-height: 210px;
+    overflow: hidden;
   }
 
-  .tile-img {
-    width: 100%;
-    height: 48px;
-    object-fit: cover;
-    border: 1px solid var(--border);
-    background: var(--bg);
-  }
-
-  .app-icon-img {
-    width: 26px;
-    height: 26px;
-    object-fit: contain;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    padding: 1px;
-  }
-
-  .logo-box {
-    border: 2px solid var(--border);
-    background: var(--surface);
-    padding: 8px 12px;
-    text-align: center;
-  }
-
-  .logo-img {
-    max-height: 50px;
+  .art-visual img {
     max-width: 100%;
-    object-fit: contain;
+    max-height: 190px;
+    width: auto;
+    height: auto;
     display: block;
-    margin: 0 auto;
+    image-rendering: pixelated;
   }
 
-  /* Line icon SVG helper */
-  .line-icon {
-    width: 18px;
-    height: 18px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.8;
-    flex-shrink: 0;
-  }
-
-  /* Pagination footer */
-  .pager {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 8px;
-    border-top: 1.5px solid var(--border);
-    margin-top: auto;
-    flex-shrink: 0;
-    gap: 8px;
-  }
-
-  /* Filter tabs */
-  .tabs {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    flex-shrink: 0;
-  }
-  .tab {
-    min-height: var(--tap-min);
-    padding: 6px 10px;
-    border: 1.5px solid var(--border);
-    background: var(--bg);
-    color: var(--ink);
-    font-size: 0.84em;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .tab.is-active {
-    background: var(--inv-bg);
-    color: var(--inv-ink);
-  }
-
-  /* Chat view (only scrollable view) */
-  .chat-layout {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-  }
-  .chat-meta {
-    padding: 8px 12px;
-    border-bottom: 1.5px solid var(--border);
-    background: var(--surface);
-    font-size: 0.88em;
-    flex-shrink: 0;
-  }
-  .chat-messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .msg {
-    border: 1.5px solid var(--border);
-    background: var(--bg);
-    padding: 8px 10px;
-    cursor: pointer;
-  }
-  .msg.is-selected {
-    border-width: 2px;
-    background: var(--surface-tint);
-  }
-  .msg-actions {
-    margin-top: 8px;
-    padding-top: 6px;
-    border-top: 1px dashed var(--border);
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .chat-composer {
-    padding: 8px 12px;
-    border-top: 2px solid var(--border);
-    background: var(--surface);
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  /* Poxel grid */
-  .poxel-grid {
-    display: grid;
-    grid-template-columns: repeat(8, 28px);
-    gap: 1px;
-    background: var(--border);
-    border: 1.5px solid var(--border);
-    width: fit-content;
-    margin: 0 auto;
-  }
-  .poxel-cell {
-    width: 28px;
-    height: 28px;
-    background: #ffffff;
-    cursor: pointer;
-  }
-
-  /* Progress meter */
-  .meter {
-    height: 12px;
-    border: 1.5px solid var(--border);
-    background: var(--bg);
+  .art-visual svg {
     width: 100%;
-    overflow: hidden;
-  }
-  .meter-fill {
-    height: 100%;
-    background: var(--inv-bg);
+    max-height: 190px;
+    height: auto;
+    display: block;
   }
 
-  .list-stack {
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .gallery-tile {
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 6px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    flex: 1;
-    overflow: hidden;
+    gap: 4px;
+    justify-content: space-between;
   }
 
-  #toast {
-    position: absolute;
-    bottom: 56px;
-    left: 12px;
-    right: 12px;
-    background: var(--inv-bg);
-    color: var(--inv-ink);
-    padding: 8px 12px;
-    font-size: 0.88em;
+  .gallery-tile img {
+    width: 100%;
+    height: 68px;
+    object-fit: contain;
+    background: var(--paper);
+    border: 1px solid var(--soft);
+    image-rendering: pixelated;
+  }
+
+  .gallery-label {
+    font-size: 0.8rem;
     font-weight: 700;
-    border: 1.5px solid var(--border);
-    display: none;
-    z-index: 20;
   }
-  #toast.is-open { display: block; }
 
-  .wheel-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    text-align: center;
+  .gallery-url {
+    font-size: 0.72rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    html, body {
+      font-size: 17px;
+    }
+    .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
+    }
+    .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .topbar {
+      padding: 6px 8px;
+    }
+    button.compact {
+      padding: 4px 6px;
+      font-size: 0.8rem;
+    }
   }
 </style>
 </head>
 <body>
-<div id="app-shell">
-  <header id="topbar">
-    <div class="top-left">
-      <button class="btn-compact" id="btn-back" onclick="goBack()">
-        <svg class="line-icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-        <span>Back</span>
-      </button>
-      <span class="top-title" id="screen-title">Readium</span>
-    </div>
-    <div class="top-right">
-      <button class="btn-compact" id="btn-mentions" onclick="openScreen('mentions')">@ (2)</button>
-      <button class="btn-compact" id="btn-online" onclick="toggleOnlineBanner()">Online (7)</button>
-    </div>
+<div class="app-shell" id="app-shell">
+  <header class="topbar">
+    <button type="button" class="brand-btn" onclick="openScreen('home')">Readium</button>
+    <nav class="top-actions" aria-label="Primary navigation">
+      <button type="button" class="compact active" id="nav-home" onclick="openScreen('home')">Home</button>
+      <button type="button" class="compact" id="nav-rooms" onclick="openScreen('rooms')">Rooms</button>
+      <button type="button" class="compact" id="nav-dms" onclick="openScreen('dms')">DMs</button>
+      <button type="button" class="compact" id="nav-apps" onclick="openScreen('apps')">All apps</button>
+      <button type="button" class="compact" id="nav-profile" onclick="openScreen('profile')">Profile</button>
+    </nav>
   </header>
 
-  <div id="online-bar" style="display:none; padding:6px 12px; border-bottom:1.5px solid var(--border); background:var(--surface-tint); font-size:0.84em;">
-    <strong>Active:</strong> <span class="mod-name">chickn</span> [founder], <span class="mod-name">moth</span> [mod], juniper, bookworm99, reed, pixelcat, paperclip
-  </div>
+  <main class="stage" id="stage">
+    <!-- 1. HOME (Chat centerpiece + quick entry) -->
+    <section id="screen-home" class="screen active" aria-label="Home and chat">
+      <div class="chat-layout">
+        <aside class="chat-sidebar" aria-label="Rooms and direct messages">
+          <div class="row-title">Rooms</div>
+          <div id="sidebar-rooms" class="list-stack"></div>
+          <div class="row-title" style="margin-top:4px;">Direct messages</div>
+          <div id="sidebar-dms" class="list-stack"></div>
+        </aside>
 
-  <main id="screen-host"></main>
+        <div class="chat-main">
+          <div class="chat-bar">
+            <span id="chat-context-label">Room: #quiet-common</span>
+            <span id="chat-online-label">Online: 14 · E-ink paged</span>
+          </div>
 
-  <nav id="dock" aria-label="Primary navigation">
-    <button class="dock-btn" data-screen="home" onclick="openScreen('home')">Home</button>
-    <button class="dock-btn" data-screen="rooms" onclick="openScreen('rooms')">Rooms</button>
-    <button class="dock-btn" data-screen="apps" onclick="openScreen('apps')">Apps</button>
-    <button class="dock-btn" data-screen="games" onclick="openScreen('games')">Games</button>
-    <button class="dock-btn" data-screen="profile" onclick="openScreen('profile')">Profile</button>
-  </nav>
+          <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
 
-  <div id="toast" role="status"></div>
+          <div class="quick-bar" aria-label="Quick actions">
+            <button type="button" class="compact" onclick="openScreen('rooms')">Rooms</button>
+            <button type="button" class="compact" onclick="openScreen('dms')">DMs</button>
+            <button type="button" class="compact" onclick="openScreen('apps')">All apps</button>
+            <button type="button" class="compact" onclick="openScreen('games')">Games</button>
+            <button type="button" class="compact" onclick="openScreen('art')">Founder art</button>
+            <button type="button" class="compact" onclick="openScreen('gallery-112')">112 gallery</button>
+            <button type="button" class="compact" onclick="openScreen('store')">Store</button>
+            <button type="button" class="compact" onclick="openScreen('pets')">Pets</button>
+            <button type="button" class="compact" onclick="openScreen('leaderboard')">Board</button>
+            <button type="button" class="compact" onclick="openScreen('settings')">Settings</button>
+            <button type="button" class="compact" onclick="openScreen('mod')">Mod</button>
+            <button type="button" class="compact" onclick="openScreen('event')">Event</button>
+          </div>
+
+          <form class="composer" onsubmit="handleChatSubmit(event)">
+            <label for="chat-input" style="position:absolute;left:-9999px;">Message</label>
+            <input id="chat-input" type="text" placeholder="Write a message or /help" autocomplete="off" />
+            <button type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ROOMS (Paged) -->
+    <section id="screen-rooms" class="screen" aria-label="Rooms">
+      <div class="screen-head">
+        <span class="screen-title">Chat rooms</span>
+        <span class="screen-sub" id="rooms-sub">Page 1</span>
+      </div>
+      <div class="screen-body" id="rooms-body"></div>
+      <div class="pager">
+        <button type="button" id="rooms-prev" onclick="stepPage('rooms', -1)">Prev page</button>
+        <span class="pager-info" id="rooms-pager">Page 1 / 1</span>
+        <button type="button" id="rooms-next" onclick="stepPage('rooms', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 3. DMS (Paged) -->
+    <section id="screen-dms" class="screen" aria-label="Direct messages">
+      <div class="screen-head">
+        <span class="screen-title">Direct messages</span>
+        <span class="screen-sub" id="dms-sub">Private threads</span>
+      </div>
+      <div class="screen-body" id="dms-body"></div>
+      <div class="pager">
+        <button type="button" id="dms-prev" onclick="stepPage('dms', -1)">Prev page</button>
+        <span class="pager-info" id="dms-pager">Page 1 / 1</span>
+        <button type="button" id="dms-next" onclick="stepPage('dms', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 4. ALL APPS (Paged) -->
+    <section id="screen-apps" class="screen" aria-label="All apps">
+      <div class="screen-head">
+        <span class="screen-title">All apps</span>
+        <span class="screen-sub">Readium mini-apps &amp; pages</span>
+      </div>
+      <div class="screen-body" id="apps-body"></div>
+      <div class="pager">
+        <button type="button" id="apps-prev" onclick="stepPage('apps', -1)">Prev page</button>
+        <span class="pager-info" id="apps-pager">Page 1 / 1</span>
+        <button type="button" id="apps-next" onclick="stepPage('apps', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 5. GAMES (Paged) -->
+    <section id="screen-games" class="screen" aria-label="Games">
+      <div class="screen-head">
+        <span class="screen-title">E-ink games</span>
+        <span class="screen-sub" id="games-score-sub">Ink points: 120</span>
+      </div>
+      <div class="screen-body" id="games-body"></div>
+      <div class="pager">
+        <button type="button" id="games-prev" onclick="stepPage('games', -1)">Prev page</button>
+        <span class="pager-info" id="games-pager">Page 1 / 1</span>
+        <button type="button" id="games-next" onclick="stepPage('games', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 6. PROFILE (Paged) -->
+    <section id="screen-profile" class="screen" aria-label="Profile">
+      <div class="screen-head">
+        <span class="screen-title">Reader profile</span>
+        <span class="screen-sub" id="profile-badge">Member #108</span>
+      </div>
+      <div class="screen-body" id="profile-body"></div>
+      <div class="pager">
+        <button type="button" id="profile-prev" onclick="stepPage('profile', -1)">Prev page</button>
+        <span class="pager-info" id="profile-pager">Page 1 / 1</span>
+        <button type="button" id="profile-next" onclick="stepPage('profile', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 7. STORE (Paged) -->
+    <section id="screen-store" class="screen" aria-label="Store">
+      <div class="screen-head">
+        <span class="screen-title">Ink coin store</span>
+        <span class="screen-sub" id="store-balance">Balance: 240 coins</span>
+      </div>
+      <div class="screen-body" id="store-body"></div>
+      <div class="pager">
+        <button type="button" id="store-prev" onclick="stepPage('store', -1)">Prev page</button>
+        <span class="pager-info" id="store-pager">Page 1 / 1</span>
+        <button type="button" id="store-next" onclick="stepPage('store', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 8. PETS (Paged) -->
+    <section id="screen-pets" class="screen" aria-label="Pets">
+      <div class="screen-head">
+        <span class="screen-title">Reading companions (pets)</span>
+        <span class="screen-sub" id="pets-mood-sub">Active: Pip the owl</span>
+      </div>
+      <div class="screen-body" id="pets-body"></div>
+      <div class="pager">
+        <button type="button" id="pets-prev" onclick="stepPage('pets', -1)">Prev page</button>
+        <span class="pager-info" id="pets-pager">Page 1 / 1</span>
+        <button type="button" id="pets-next" onclick="stepPage('pets', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 9. LEADERBOARD (Paged) -->
+    <section id="screen-leaderboard" class="screen" aria-label="Leaderboard">
+      <div class="screen-head">
+        <span class="screen-title">Weekly leaderboard</span>
+        <span class="screen-sub">Pages &amp; quiet chat</span>
+      </div>
+      <div class="screen-body" id="leaderboard-body"></div>
+      <div class="pager">
+        <button type="button" id="leaderboard-prev" onclick="stepPage('leaderboard', -1)">Prev page</button>
+        <span class="pager-info" id="leaderboard-pager">Page 1 / 1</span>
+        <button type="button" id="leaderboard-next" onclick="stepPage('leaderboard', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 10. SETTINGS (Paged) -->
+    <section id="screen-settings" class="screen" aria-label="Settings">
+      <div class="screen-head">
+        <span class="screen-title">Appearance &amp; e-ink settings</span>
+        <span class="screen-sub">Kindle &amp; PC mode</span>
+      </div>
+      <div class="screen-body" id="settings-body"></div>
+      <div class="pager">
+        <button type="button" id="settings-prev" onclick="stepPage('settings', -1)">Prev page</button>
+        <span class="pager-info" id="settings-pager">Page 1 / 1</span>
+        <button type="button" id="settings-next" onclick="stepPage('settings', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 11. MOD (Paged) -->
+    <section id="screen-mod" class="screen" aria-label="Moderator tools">
+      <div class="screen-head">
+        <span class="screen-title">Moderator desk</span>
+        <span class="screen-sub">Room hygiene &amp; queue</span>
+      </div>
+      <div class="screen-body" id="mod-body"></div>
+      <div class="pager">
+        <button type="button" id="mod-prev" onclick="stepPage('mod', -1)">Prev page</button>
+        <span class="pager-info" id="mod-pager">Page 1 / 1</span>
+        <button type="button" id="mod-next" onclick="stepPage('mod', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 12. EVENT (Paged) -->
+    <section id="screen-event" class="screen" aria-label="Community event">
+      <div class="screen-head">
+        <span class="screen-title">Readathon &amp; founder event</span>
+        <span class="screen-sub">Live schedule</span>
+      </div>
+      <div class="screen-body" id="event-body"></div>
+      <div class="pager">
+        <button type="button" id="event-prev" onclick="stepPage('event', -1)">Prev page</button>
+        <span class="pager-info" id="event-pager">Page 1 / 1</span>
+        <button type="button" id="event-next" onclick="stepPage('event', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 13. FOUNDER ART (Paged: readium.ink + /split/ URLs) -->
+    <section id="screen-art" class="screen" aria-label="Founder art">
+      <div class="screen-head">
+        <span class="screen-title">Founder art</span>
+        <span class="screen-sub">readium.ink &amp; /split/</span>
+      </div>
+      <div class="screen-body" id="art-body"></div>
+      <div class="pager">
+        <button type="button" id="art-prev" onclick="stepPage('art', -1)">Prev page</button>
+        <span class="pager-info" id="art-pager">Page 1 / 1</span>
+        <button type="button" id="art-next" onclick="stepPage('art', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 14. 112-FILE GALLERY (Paged 1..112 via /split/) -->
+    <section id="screen-gallery-112" class="screen" aria-label="112-file founder art gallery">
+      <div class="screen-head">
+        <span class="screen-title">112-file split gallery</span>
+        <span class="screen-sub">112 real files at https://readium.ink/split/</span>
+      </div>
+      <div class="screen-body" id="gallery-112-body"></div>
+      <div class="pager">
+        <button type="button" id="gallery-112-prev" onclick="stepPage('gallery-112', -1)">Prev page</button>
+        <span class="pager-info" id="gallery-112-pager">Page 1 / 14</span>
+        <button type="button" id="gallery-112-next" onclick="stepPage('gallery-112', 1)">Next page</button>
+      </div>
+    </section>
+
+    <!-- 15. INDIVIDUAL APP PAGES (Paged) -->
+    <section id="screen-app-page" class="screen" aria-label="App page">
+      <div class="screen-head">
+        <span class="screen-title" id="app-page-title">App page</span>
+        <button type="button" class="compact" onclick="openScreen('apps')">Back to all apps</button>
+      </div>
+      <div class="screen-body" id="app-page-body"></div>
+      <div class="pager">
+        <button type="button" id="app-page-prev" onclick="stepPage('app-page', -1)">Prev page</button>
+        <span class="pager-info" id="app-page-pager">Page 1 / 1</span>
+        <button type="button" id="app-page-next" onclick="stepPage('app-page', 1)">Next page</button>
+      </div>
+    </section>
+  </main>
 </div>
 
 <script>
-const ROOT_URL = 'https://readium.ink/';
-const SPLIT_URL = 'https://readium.ink/split/';
+  const BASE_SITE = "https://readium.ink/";
+  const SPLIT_BASE = "https://readium.ink/split/";
+  const SPLIT_FILES = [
+    "https://readium.ink/split/2048.png",
+    "https://readium.ink/split/alchemy.png",
+    "https://readium.ink/split/art-0341dcbe3f.png",
+    "https://readium.ink/split/art-0a13b12a64.svg",
+    "https://readium.ink/split/art-0ac90a5cb9.png",
+    "https://readium.ink/split/art-0c277657a4.png",
+    "https://readium.ink/split/art-11d939c4ae.png",
+    "https://readium.ink/split/art-121fe41ff1.png",
+    "https://readium.ink/split/art-1468adfe45.png",
+    "https://readium.ink/split/art-18bce0586b.png",
+    "https://readium.ink/split/art-18c4bb1fb0.png",
+    "https://readium.ink/split/art-1a931200cf.png",
+    "https://readium.ink/split/art-1f0833639c.png",
+    "https://readium.ink/split/art-28998e7482.png",
+    "https://readium.ink/split/art-298d4df239.png",
+    "https://readium.ink/split/art-2e2badc17a.png",
+    "https://readium.ink/split/art-2f5076cd66.png",
+    "https://readium.ink/split/art-37b092d4f3.png",
+    "https://readium.ink/split/art-39a7d733bf.png",
+    "https://readium.ink/split/art-3a021358a6.png",
+    "https://readium.ink/split/art-3d976f2664.png",
+    "https://readium.ink/split/art-3ed844de18.png",
+    "https://readium.ink/split/art-4397cc4008.png",
+    "https://readium.ink/split/art-4862859d39.png",
+    "https://readium.ink/split/art-4a32750fe0.png",
+    "https://readium.ink/split/art-4b6ef48a3c.png",
+    "https://readium.ink/split/art-4f3d50c5d6.png",
+    "https://readium.ink/split/art-571dc769c4.png",
+    "https://readium.ink/split/art-5733368b9b.png",
+    "https://readium.ink/split/art-5763d77a9d.png",
+    "https://readium.ink/split/art-5c6fefd902.png",
+    "https://readium.ink/split/art-5cc43651a6.png",
+    "https://readium.ink/split/art-5f52e9c508.png",
+    "https://readium.ink/split/art-60ba7c6eb4.png",
+    "https://readium.ink/split/art-6106217cbb.png",
+    "https://readium.ink/split/art-67f45e044b.png",
+    "https://readium.ink/split/art-76cfec8442.png",
+    "https://readium.ink/split/art-771a135526.png",
+    "https://readium.ink/split/art-78140684f4.png",
+    "https://readium.ink/split/art-7a31e7a219.png",
+    "https://readium.ink/split/art-7a747e0f1a.png",
+    "https://readium.ink/split/art-7b85299402.png",
+    "https://readium.ink/split/art-7ccf0e1e57.png",
+    "https://readium.ink/split/art-7df0abbe6a.png",
+    "https://readium.ink/split/art-7e19b1a72b.png",
+    "https://readium.ink/split/art-83b531b053.png",
+    "https://readium.ink/split/art-88795131b1.png",
+    "https://readium.ink/split/art-88ada2fb42.png",
+    "https://readium.ink/split/art-8ae45e40e1.png",
+    "https://readium.ink/split/art-8cbe08416e.png",
+    "https://readium.ink/split/art-8d7abf6f4b.png",
+    "https://readium.ink/split/art-8e544567f0.png",
+    "https://readium.ink/split/art-907a94ac1d.png",
+    "https://readium.ink/split/art-95cf28ad83.png",
+    "https://readium.ink/split/art-9b813acb12.png",
+    "https://readium.ink/split/art-9de389e45e.png",
+    "https://readium.ink/split/art-9ee051aab8.png",
+    "https://readium.ink/split/art-a12fd0ff54.png",
+    "https://readium.ink/split/art-a1552d6fab.png",
+    "https://readium.ink/split/art-a293aa335a.png",
+    "https://readium.ink/split/art-a3e48db8ae.png",
+    "https://readium.ink/split/art-a400b6f9bc.png",
+    "https://readium.ink/split/art-a52da280a5.png",
+    "https://readium.ink/split/art-a5615cdd5e.png",
+    "https://readium.ink/split/art-a982412bc0.png",
+    "https://readium.ink/split/art-af7cf2ec0d.png",
+    "https://readium.ink/split/art-b25eee3e41.png",
+    "https://readium.ink/split/art-b4345865d9.png",
+    "https://readium.ink/split/art-bd8c05d2d8.png",
+    "https://readium.ink/split/art-bdb5d64480.png",
+    "https://readium.ink/split/art-bec898a75b.png",
+    "https://readium.ink/split/art-c07ad0ab63.png",
+    "https://readium.ink/split/art-c2be117e82.png",
+    "https://readium.ink/split/art-c7b845c069.png",
+    "https://readium.ink/split/art-c7d84a863c.png",
+    "https://readium.ink/split/art-cdfb746d1a.png",
+    "https://readium.ink/split/art-d881b7fa76.png",
+    "https://readium.ink/split/art-ddf391a03e.png",
+    "https://readium.ink/split/art-de54a34348.png",
+    "https://readium.ink/split/art-e05fc24252.png",
+    "https://readium.ink/split/art-e38824e599.png",
+    "https://readium.ink/split/art-e6da782937.png",
+    "https://readium.ink/split/art-e78e35bed4.png",
+    "https://readium.ink/split/art-e878ad3e84.png",
+    "https://readium.ink/split/art-e8e9f04064.png",
+    "https://readium.ink/split/art-eba20eee3f.png",
+    "https://readium.ink/split/art-ec7c908f94.png",
+    "https://readium.ink/split/art-ee3c0e20a6.png",
+    "https://readium.ink/split/art-f0b83452d2.png",
+    "https://readium.ink/split/art-f1a70248e6.png",
+    "https://readium.ink/split/art-f36c5f7825.png",
+    "https://readium.ink/split/art-f7cea016e0.png",
+    "https://readium.ink/split/art-fc553abace.png",
+    "https://readium.ink/split/chess.png",
+    "https://readium.ink/split/connect-four.png",
+    "https://readium.ink/split/cookie-clicker.png",
+    "https://readium.ink/split/cookie.png",
+    "https://readium.ink/split/covered-wagons-crossing-the-plains.jpg",
+    "https://readium.ink/split/critter-catch.png",
+    "https://readium.ink/split/img.png",
+    "https://readium.ink/split/life-sim.png",
+    "https://readium.ink/split/oregon-trail.jpg",
+    "https://readium.ink/split/outbreak-logo.png",
+    "https://readium.ink/split/outbreak.png",
+    "https://readium.ink/split/pictionary.png",
+    "https://readium.ink/split/play-your-luck.png",
+    "https://readium.ink/split/snake.png",
+    "https://readium.ink/split/solitaire.png",
+    "https://readium.ink/split/starfall.png",
+    "https://readium.ink/split/tic-tac-toe.png",
+    "https://readium.ink/split/would-you-rather.jpg",
+    "https://readium.ink/split/zaya-s-game-of-life.png"
+  ];
+  const TOTAL_SPLIT_FILES = SPLIT_FILES.length;
 
-const ALL_SPLIT_FILES = [
-  '2048.png', 'alchemy.png', 'art-0341dcbe3f.png', 'art-0a13b12a64.svg',
-  'art-0ac90a5cb9.png', 'art-0c277657a4.png', 'art-11d939c4ae.png', 'art-121fe41ff1.png',
-  'art-1468adfe45.png', 'art-18bce0586b.png', 'art-18c4bb1fb0.png', 'art-1a931200cf.png',
-  'art-1f0833639c.png', 'art-28998e7482.png', 'art-298d4df239.png', 'art-2e2badc17a.png',
-  'art-2f5076cd66.png', 'art-37b092d4f3.png', 'art-39a7d733bf.png', 'art-3a021358a6.png',
-  'art-3d976f2664.png', 'art-3ed844de18.png', 'art-4397cc4008.png', 'art-4862859d39.png',
-  'art-4a32750fe0.png', 'art-4b6ef48a3c.png', 'art-4f3d50c5d6.png', 'art-571dc769c4.png',
-  'art-5733368b9b.png', 'art-5763d77a9d.png', 'art-5c6fefd902.png', 'art-5cc43651a6.png',
-  'art-5f52e9c508.png', 'art-60ba7c6eb4.png', 'art-6106217cbb.png', 'art-67f45e044b.png',
-  'art-76cfec8442.png', 'art-771a135526.png', 'art-78140684f4.png', 'art-7a31e7a219.png',
-  'art-7a747e0f1a.png', 'art-7b85299402.png', 'art-7ccf0e1e57.png', 'art-7df0abbe6a.png',
-  'art-7e19b1a72b.png', 'art-83b531b053.png', 'art-88795131b1.png', 'art-88ada2fb42.png',
-  'art-8ae45e40e1.png', 'art-8cbe08416e.png', 'art-8d7abf6f4b.png', 'art-8e544567f0.png',
-  'art-907a94ac1d.png', 'art-95cf28ad83.png', 'art-9b813acb12.png', 'art-9de389e45e.png',
-  'art-9ee051aab8.png', 'art-a12fd0ff54.png', 'art-a1552d6fab.png', 'art-a293aa335a.png',
-  'art-a3e48db8ae.png', 'art-a400b6f9bc.png', 'art-a52da280a5.png', 'art-a5615cdd5e.png',
-  'art-a982412bc0.png', 'art-af7cf2ec0d.png', 'art-b25eee3e41.png', 'art-b4345865d9.png',
-  'art-bd8c05d2d8.png', 'art-bdb5d64480.png', 'art-bec898a75b.png', 'art-c07ad0ab63.png',
-  'art-c2be117e82.png', 'art-c7b845c069.png', 'art-c7d84a863c.png', 'art-cdfb746d1a.png',
-  'art-d881b7fa76.png', 'art-ddf391a03e.png', 'art-de54a34348.png', 'art-e05fc24252.png',
-  'art-e38824e599.png', 'art-e6da782937.png', 'art-e78e35bed4.png', 'art-e878ad3e84.png',
-  'art-e8e9f04064.png', 'art-eba20eee3f.png', 'art-ec7c908f94.png', 'art-ee3c0e20a6.png',
-  'art-f0b83452d2.png', 'art-f1a70248e6.png', 'art-f36c5f7825.png', 'art-f7cea016e0.png',
-  'art-fc553abace.png', 'chess.png', 'connect-four.png', 'cookie-clicker.png',
-  'cookie.png', 'covered-wagons-crossing-the-plains.jpg', 'critter-catch.png', 'img.png',
-  'life-sim.png', 'oregon-trail.jpg', 'outbreak-logo.png', 'outbreak.png',
-  'pictionary.png', 'play-your-luck.png', 'snake.png', 'solitaire.png',
-  'starfall.png', 'tic-tac-toe.png', 'would-you-rather.jpg', 'zaya-s-game-of-life.png'
-];
+  function splitUrl(index1Based) {
+    return SPLIT_FILES[index1Based - 1];
+  }
 
-const state = {
-  screen: 'home',
-  history: [],
-  activeRoomId: 'main',
-  selectedMsgId: null,
-  seasonalLogo: false,
-  wheelSpinning: false,
-  settings: {
-    theme: 'light',
-    largeText: false,
+  const state = {
+    screen: "home",
+    activeChannelType: "room", // "room" | "dm"
+    activeChannelId: "quiet-common",
     pcMode: false,
-    clock24: false,
-    showOnline: true,
-    pinnedApps: ['chat', 'dms', 'games', 'docs']
-  },
-  user: {
-    username: 'juniper',
-    role: 'member',
-    xp: 1420,
-    plusActive: true,
-    plusExpiry: '2027-01-30',
-    bio: 'Reading on a Paperwhite during study hall.',
-    badges: [
-      { id: 'early-reader', label: 'early-reader', art: SPLIT_URL + 'art-0341dcbe3f.png' },
-      { id: 'readium+', label: 'readium+', art: SPLIT_URL + 'art-0a13b12a64.svg' },
-      { id: 'winter-event', label: 'winter-event', art: SPLIT_URL + 'art-0ac90a5cb9.png' }
+    fontScale: "19px",
+    contrastBoost: false,
+    coins: 240,
+    gamePoints: 120,
+    activePet: "Pip the owl",
+    petHunger: 80,
+    petMood: "Calm",
+    wordGuessTarget: "INK",
+    wordGuessStatus: "Guess the 3-letter word (try INK, OWL, PAGE, READ).",
+    diceRoll: "1d6: 4",
+    triviaIndex: 0,
+    triviaStatus: "Pick an answer for trivia.",
+    activeAppId: "reader-app",
+    savedNotes: [
+      "Keep chrome minimal so the words stay front and center.",
+      "Every non-chat screen fits one Kindle viewport with page turns."
     ],
-    pet: {
-      name: 'mochi',
-      species: 'frog',
-      level: 4,
-      hunger: 72,
-      happiness: 84,
-      pose: 'sitting',
-      bg: 'lilypad',
-      bio: 'Likes rainy days.',
-      art: SPLIT_URL + 'art-0c277657a4.png'
-    },
-    joined: '2025-10-14'
-  },
-  rooms: [
-    { id: 'main', name: 'Main lounge', type: 'public', starred: true, online: 14, topic: 'General chat — keep it kind.' },
-    { id: 'books', name: 'Book club', type: 'public', starred: true, online: 6, topic: 'Currently reading: dystopian picks.' },
-    { id: 'art', name: 'Pixel & doodles', type: 'public', starred: false, online: 3, topic: 'Share Poxel codes and art.' },
-    { id: 'study', name: 'Study hall', type: 'public', starred: false, online: 5, topic: 'Quiet check-ins and homework.' },
-    { id: 'lounge-plus', name: 'Readium+ club', type: 'private', starred: false, online: 4, topic: 'Supporters room.' },
-    { id: 'event-lny', name: 'Star hunt HQ', type: 'public', starred: true, online: 9, topic: 'Team lantern clues.' }
-  ],
-  messages: {
-    main: [
-      { id: 'm1', author: 'chickn', role: 'founder', pet: 'dragon', time: '1:12 pm', text: 'Welcome everyone! Reminder that the winter countdown switches over soon.', pinned: true, reactions: { '<3': 4, '++': 2 } },
-      { id: 'm2', author: 'moth', role: 'mod', pet: 'cat', time: '1:18 pm', text: 'New poll is up in the Suggestions tab for the next mini game.', reactions: { 'ok': 3 } },
-      { id: 'm3', author: 'bookworm99', role: 'member', pet: 'penguin', time: '1:24 pm', text: 'Does anyone have a good sci-fi recommendation for tonight?', reactions: {} },
-      { id: 'm4', author: 'juniper', role: 'member', pet: 'frog', time: '1:29 pm', text: '@bookworm99 try The Giver or Project Hail Mary if you have not read them.', reactions: { '++': 1 } },
-      { id: 'm5', author: 'reed', role: 'member', pet: 'dog', time: '1:33 pm', text: 'Just beat my 2048 score by 400 points.', reactions: { 'nice': 2 } },
-      { id: 'm6', author: 'pixelcat', role: 'member', pet: 'cat', time: '1:40 pm', text: 'Posted a new 16x16 frog avatar in Poxel if anyone wants to look.', reactions: {} },
-      { id: 'm7', author: 'paperclip', role: 'member', pet: 'dog', time: '1:44 pm', text: 'Testing the Kindle layout — super easy to tap!', reactions: { '++': 2 } }
+    poems: [
+      { title: "Warm glass & paper", lines: "Gray slate on warm cream,\nOne leaf turned at a time,\nQuiet room, steady pulse." },
+      { title: "Late lamp", lines: "Low light by the shelf,\nNo badge asks for a glance,\nJust the next clear line." }
+    ],
+    blogs: [
+      { title: "Why paged screens suit e-ink", date: "Dec 2026", excerpt: "Scrolling redraws half a page at once; explicit page turns keep contrast crisp and calm." },
+      { title: "Bringing Rekindle simplicity to Readium", date: "Dec 2026", excerpt: "Plain borders, readable serif type, and chat right at the center." }
+    ],
+    modQueue: [
+      { id: "m1", item: "Link check in #poetry-corner", status: "Pending" },
+      { id: "m2", item: "Welcome banner for new Kindle readers", status: "Approved" }
+    ],
+    eventRsvp: true,
+    pages: {
+      rooms: 0,
+      dms: 0,
+      apps: 0,
+      games: 0,
+      profile: 0,
+      store: 0,
+      pets: 0,
+      leaderboard: 0,
+      settings: 0,
+      mod: 0,
+      event: 0,
+      art: 0,
+      "gallery-112": 0,
+      "app-page": 0
+    }
+  };
+
+  const rooms = [
+    { id: "quiet-common", name: "#quiet-common", topic: "Everyday reading chat & welcomes", members: 14 },
+    { id: "poetry-corner", name: "#poetry-corner", topic: "Short verse & stanza swaps", members: 9 },
+    { id: "founder-desk", name: "#founder-desk", topic: "Build notes, art & feedback", members: 7 },
+    { id: "late-readers", name: "#late-readers", topic: "Night owl chapters on low light", members: 6 }
+  ];
+
+  const dms = [
+    { id: "ry", name: "Ry (founder)", status: "Online", preview: "All 112 real split art files are wired into the gallery." },
+    { id: "maren", name: "Maren", status: "Reading", preview: "Page turns on the Kindle paperwhite feel super clean." },
+    { id: "tomas", name: "Tomas", status: "Away", preview: "Saved a note from #poetry-corner." }
+  ];
+
+  const allApps = [
+    { id: "reader-app", name: "Book reader", kind: "Reading", desc: "Paged chapters with large serif type." },
+    { id: "notes-app", name: "Notes & clips", kind: "Writing", desc: "Save and review short reading notes." },
+    { id: "poems-app", name: "Poem folio", kind: "Literature", desc: "Short poems formatted for one screen." },
+    { id: "blog-app", name: "Founder blog", kind: "Journal", desc: "Release logs and product essays." },
+    { id: "art-app", name: "Founder art", kind: "Gallery", desc: "readium.ink & /split/ founder artwork." },
+    { id: "gallery-112-app", name: "112 split gallery", kind: "Archive", desc: "All 112 /split/ files paged cleanly." },
+    { id: "games-app", name: "Word & dice games", kind: "Play", desc: "Lightweight turn-based games." },
+    { id: "store-app", name: "Ink coin store", kind: "Shop", desc: "Spend coins on badges and pet treats." },
+    { id: "pets-app", name: "Companion pets", kind: "Pets", desc: "Feed and check on your reading pet." },
+    { id: "board-app", name: "Leaderboard", kind: "Ranks", desc: "Weekly pages and chat standings." },
+    { id: "mod-app", name: "Mod desk", kind: "Moderation", desc: "Review room flags and notices." },
+    { id: "event-app", name: "Readathon event", kind: "Events", desc: "Community reading sprint & schedule." }
+  ];
+
+  const messagesByChannel = {
+    "room:quiet-common": [
+      { author: "Ry", time: "09:02", text: "Welcome to Readium. Chat stays at the center and every other view turns cleanly by page." },
+      { author: "Maren", time: "09:05", text: "Love how plain borders and sentence case make the whole screen feel calm." },
+      { author: "You", time: "09:08", text: "Checking out the 112 split art gallery and paged rooms next." }
+    ],
+    "room:poetry-corner": [
+      { author: "Tomas", time: "08:40", text: "Shared a new short stanza in the Poem folio app." }
+    ],
+    "room:founder-desk": [
+      { author: "Ry", time: "08:15", text: "Base site: https://readium.ink/ — split art assets are the 112 real files at https://readium.ink/split/." }
+    ],
+    "room:late-readers": [
+      { author: "Maren", time: "22:10", text: "Warm paper tone + crisp ink is easy on tired eyes." }
+    ],
+    "dm:ry": [
+      { author: "Ry", time: "09:12", text: "All previous screens and app pages are restored here in sentence case." }
+    ],
+    "dm:maren": [
+      { author: "Maren", time: "08:50", text: "Only this chat log scrolls; everything else fits one Kindle screen." }
+    ],
+    "dm:tomas": [
+      { author: "Tomas", time: "08:20", text: "See you on the weekly leaderboard." }
     ]
-  },
-  mentions: [
-    { id: 'mn1', from: 'bookworm99', room: 'main', time: '1:31 pm', text: 'Thanks @juniper! Adding those to my list.' },
-    { id: 'mn2', from: 'chickn', room: 'main', time: '1:05 pm', text: '@juniper nice badge from the event!' }
-  ],
-  dms: [
-    { id: 'dm1', user: 'moth', role: 'mod', status: 'accepted', unread: 1, seen: true, last: 'Can you test the new docs share?', messages: [
-      { from: 'moth', text: 'Can you test the new docs share?', time: '1:15 pm', seen: true },
-      { from: 'juniper', text: 'Sure, checking it now.', time: '1:16 pm', seen: true }
-    ]},
-    { id: 'dm2', user: 'reed', role: 'member', status: 'accepted', unread: 0, seen: false, last: 'Want to play Connect Four later?', messages: [
-      { from: 'reed', text: 'Want to play Connect Four later?', time: '12:50 pm', seen: false }
-    ]},
-    { id: 'dm3', user: 'newreader', role: 'member', status: 'request', unread: 1, seen: false, last: 'Hey, I saw your poem!', messages: [
-      { from: 'newreader', text: 'Hey, I saw your poem!', time: '12:10 pm', seen: false }
-    ]}
-  ],
-  games: [
-    { id: 'tictactoe', name: 'Tic-tac-toe', art: SPLIT_URL + 'tic-tac-toe.png', lb: true },
-    { id: 'connect4', name: 'Connect Four', art: SPLIT_URL + 'connect-four.png', lb: true },
-    { id: 'chess', name: 'Chess', art: SPLIT_URL + 'chess.png', lb: true },
-    { id: 'solitaire', name: 'Solitaire', art: SPLIT_URL + 'solitaire.png', lb: true },
-    { id: '2048', name: '2048', art: SPLIT_URL + '2048.png', lb: true },
-    { id: 'lifesim', name: 'Life Sim', art: SPLIT_URL + 'life-sim.png', lb: false },
-    { id: 'gol', name: 'Game of Life', art: SPLIT_URL + 'zaya-s-game-of-life.png', lb: false },
-    { id: 'alchemy', name: 'Alchemy', art: SPLIT_URL + 'alchemy.png', lb: false },
-    { id: 'pictionary', name: 'Pictionary', art: SPLIT_URL + 'pictionary.png', lb: true },
-    { id: 'wyr', name: 'Would You Rather', art: SPLIT_URL + 'would-you-rather.jpg', lb: false },
-    { id: 'critter', name: 'Critter Catch', art: SPLIT_URL + 'critter-catch.png', lb: true },
-    { id: 'fishing', name: 'Fishing', art: SPLIT_URL + 'play-your-luck.png', lb: true },
-    { id: 'cooking', name: 'Cooking', art: SPLIT_URL + 'cookie.png', lb: true },
-    { id: 'quiz', name: 'Quiz', art: SPLIT_URL + 'img.png', lb: true },
-    { id: 'outbreak', name: 'Outbreak', art: SPLIT_URL + 'outbreak.png', lb: true },
-    { id: 'oregon', name: 'Oregon Trail', art: SPLIT_URL + 'oregon-trail.jpg', lb: true },
-    { id: 'starfall', name: 'Starfall RPG', art: SPLIT_URL + 'starfall.png', lb: true },
-    { id: 'cookie', name: 'Cookie Clicker', art: SPLIT_URL + 'cookie-clicker.png', lb: true },
-    { id: 'runner', name: 'Dino / Crossy', art: SPLIT_URL + 'snake.png', lb: true },
-    { id: 'wheel', name: 'Spin wheel', art: SPLIT_URL + 'outbreak-logo.png', lb: false }
-  ],
-  apps: [
-    { id: 'dms', name: 'DMs', group: 'socials', desc: 'Private chats & requests', icon: SPLIT_URL + 'art-11d939c4ae.png' },
-    { id: 'neighborhood', name: 'Neighborhood', group: 'socials', desc: 'Feed posts & comments', icon: SPLIT_URL + 'art-121fe41ff1.png' },
-    { id: 'suggestions', name: 'Suggestions', group: 'readium', desc: 'Ideas, bugs & voting', icon: SPLIT_URL + 'art-1468adfe45.png' },
-    { id: 'blog', name: 'Blog', group: 'readium', desc: 'Flipbook posts', icon: SPLIT_URL + 'art-18bce0586b.png' },
-    { id: 'docs', name: 'Docs', group: 'tools', desc: 'Autosave & share .txt', icon: SPLIT_URL + 'art-18c4bb1fb0.png' },
-    { id: 'notes', name: 'Notes', group: 'tools', desc: 'Quick notes', icon: SPLIT_URL + 'art-1a931200cf.png' },
-    { id: 'poems', name: 'Poems / stories', group: 'lifestyle', desc: 'Publish & explore', icon: SPLIT_URL + 'art-1f0833639c.png' },
-    { id: 'poxel', name: 'Poxel', group: 'tools', desc: 'Pixel-art studio', icon: SPLIT_URL + 'art-28998e7482.png' },
-    { id: 'ai', name: 'AI assistant', group: 'tools', desc: 'Daily limit chat', icon: SPLIT_URL + 'art-298d4df239.png' },
-    { id: 'wiki', name: 'Wikipedia', group: 'lifestyle', desc: 'Reader & saved', icon: SPLIT_URL + 'art-2e2badc17a.png' },
-    { id: 'weather', name: 'Weather', group: 'lifestyle', desc: 'Local forecast', icon: SPLIT_URL + 'art-2f5076cd66.png' },
-    { id: 'news', name: 'News', group: 'lifestyle', desc: 'Headlines reader', icon: SPLIT_URL + 'art-37b092d4f3.png' },
-    { id: 'maps', name: 'Maps (R+)', group: 'tools', desc: 'Text directions', icon: SPLIT_URL + 'art-39a7d733bf.png' },
-    { id: 'reddit', name: 'Reddit (R+)', group: 'socials', desc: 'Pending API approval', icon: SPLIT_URL + 'art-3a021358a6.png' },
-    { id: 'pinterest', name: 'Pinterest', group: 'socials', desc: 'Connecting soon', icon: SPLIT_URL + 'art-3d976f2664.png' },
-    { id: 'mail', name: 'Mail (beta)', group: 'tools', desc: 'Read-only shell', icon: SPLIT_URL + 'art-3ed844de18.png' },
-    { id: 'changelog', name: 'Changelog', group: 'readium', desc: 'Recent updates', icon: SPLIT_URL + 'art-4397cc4008.png' },
-    { id: 'store', name: 'Store', group: 'readium', desc: 'XP items & Readium+', icon: SPLIT_URL + 'art-4862859d39.png' },
-    { id: 'pets', name: 'Pets', group: 'lifestyle', desc: 'Care & pet room', icon: SPLIT_URL + 'art-4a32750fe0.png' },
-    { id: 'leaderboard', name: 'Leaderboard', group: 'readium', desc: 'XP rankings', icon: SPLIT_URL + 'art-4b6ef48a3c.png' },
-    { id: 'event', name: 'Event', group: 'readium', desc: 'Seasonal star hunt', icon: SPLIT_URL + 'art-4f3d50c5d6.png' },
-    { id: 'mod', name: 'Mod panel', group: 'readium', desc: 'Reports & bans', icon: SPLIT_URL + 'art-571dc769c4.png' },
-    { id: 'settings', name: 'Settings', group: 'readium', desc: 'Themes & account', icon: SPLIT_URL + 'art-5733368b9b.png' },
-    { id: 'invite', name: 'Invite friends', group: 'readium', desc: 'Share link & text', icon: SPLIT_URL + 'art-5763d77a9d.png' },
-    { id: 'artgallery', name: 'Art gallery', group: 'readium', desc: 'All 112 split/ files', icon: SPLIT_URL + 'art-5c6fefd902.png' }
-  ],
-  neighborhood: [
-    { id: 'n1', author: 'chickn', role: 'founder', time: '2h ago', text: 'Working on speeding up room switching for older Paperwhite models.', comments: 3 },
-    { id: 'n2', author: 'bookworm99', role: 'member', time: '4h ago', text: 'Library haul today: three mysteries and a cookbook.', comments: 2 },
-    { id: 'n3', author: 'pixelcat', role: 'member', time: '6h ago', text: 'Does anyone else draw their pet in Poxel every week?', comments: 5 }
-  ],
-  suggestions: [
-    { id: 's1', status: 'open', votes: 18, author: 'reed', title: 'Add keyboard shortcut for next page', comments: 4 },
-    { id: 's2', status: 'open', votes: 12, author: 'paperclip', title: 'More backgrounds in the pet room', comments: 2 },
-    { id: 's3', status: 'completed', votes: 25, author: 'moth', title: 'Dark mode toggle that persists', comments: 6 },
-    { id: 's4', status: 'rejected', votes: 3, author: 'guest22', title: 'Auto-playing video backgrounds', comments: 1 }
-  ],
-  leaderboard: [
-    { user: 'chickn', role: 'founder', pet: 'dragon', today: 320, week: 1840, month: 6100, all: 28400 },
-    { user: 'moth', role: 'mod', pet: 'cat', today: 240, week: 1410, month: 4900, all: 19200 },
-    { user: 'bookworm99', role: 'member', pet: 'penguin', today: 195, week: 1220, month: 4100, all: 12450 },
-    { user: 'juniper', role: 'member', pet: 'frog', today: 180, week: 940, month: 2850, all: 1420 },
-    { user: 'reed', role: 'member', pet: 'dog', today: 150, week: 810, month: 2400, all: 5300 },
-    { user: 'pixelcat', role: 'member', pet: 'cat', today: 120, week: 760, month: 1950, all: 4100 },
-    { user: 'paperclip', role: 'member', pet: 'dog', today: 90, week: 520, month: 1620, all: 3180 }
-  ],
-  pages: { rooms: 0, apps: 0, games: 0, lb: 0, store: 0, mod: 0, gallery: 0 },
-  filters: { appsGroup: 'all', appsSearch: '', roomSearch: '', lbTab: 'all', sugTab: 'open', activeGame: 'tictactoe', activeDm: 'dm1', blogPage: 0 },
-  poxelPixels: Array(64).fill('#ffffff'),
-  poxelColor: '#000000',
-  docsText: 'My reading notes\n- Finished chapter 4\n- Next: check out the new event story day.',
-  notesText: 'Remember to feed mochi tonight.\nCode idea: clean border.',
-  aiMessages: [
-    { from: 'ai', text: 'Hi! Demo AI assistant ready (daily limit: 15 messages).' }
-  ]
-};
-
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('is-open');
-}
-
-function userLabel(name, role) {
-  if (role === 'founder') return `<span class="mod-name">${name}</span> [✓ founder]`;
-  if (role === 'mod') return `<span class="mod-name">${name}</span> [mod]`;
-  return `<span>${name}</span>`;
-}
-
-function applyTheme() {
-  document.body.classList.remove('theme-dark', 'theme-pastel', 'large-text', 'pc-mode');
-  if (state.settings.theme === 'dark') document.body.classList.add('theme-dark');
-  if (state.settings.theme === 'pastel') document.body.classList.add('theme-pastel');
-  if (state.settings.largeText) document.body.classList.add('large-text');
-  if (state.settings.pcMode) document.body.classList.add('pc-mode');
-  document.getElementById('btn-online').style.display = state.settings.showOnline ? 'inline-flex' : 'none';
-}
-
-function toggleOnlineBanner() {
-  const b = document.getElementById('online-bar');
-  b.style.display = b.style.display === 'none' ? 'block' : 'none';
-}
-
-function openScreen(screen, opts = {}) {
-  if (opts.activeGame) state.filters.activeGame = opts.activeGame;
-  if (opts.roomId) state.activeRoomId = opts.roomId;
-  if (opts.dmId) state.filters.activeDm = opts.dmId;
-  if (state.screen !== screen) state.history.push(state.screen);
-  state.screen = screen;
-  state.selectedMsgId = null;
-  document.getElementById('toast').classList.remove('is-open');
-  render();
-}
-
-function goBack() {
-  if (state.history.length > 0) {
-    state.screen = state.history.pop();
-  } else {
-    state.screen = 'home';
-  }
-  document.getElementById('toast').classList.remove('is-open');
-  render();
-}
-
-function render() {
-  applyTheme();
-  const host = document.getElementById('screen-host');
-  const dock = document.getElementById('dock');
-  const titleEl = document.getElementById('screen-title');
-  const backBtn = document.getElementById('btn-back');
-
-  // Dock hidden inside Chat, Rooms, and Games
-  const hideDock = ['chat', 'rooms', 'games', 'game'].includes(state.screen);
-  dock.classList.toggle('hidden', hideDock);
-
-  // Only Chat scrolls; every other screen is zero-scroll/paged
-  host.classList.toggle('allow-scroll', state.screen === 'chat');
-  backBtn.style.visibility = state.screen === 'home' ? 'hidden' : 'visible';
-
-  document.querySelectorAll('.dock-btn').forEach(b => {
-    b.classList.toggle('is-active', b.dataset.screen === state.screen);
-  });
-
-  const titles = {
-    home: 'Readium',
-    rooms: 'Rooms',
-    chat: (state.rooms.find(r => r.id === state.activeRoomId) || { name: 'Chat' }).name,
-    mentions: '@Mentions inbox',
-    apps: 'All apps',
-    games: 'Games',
-    game: (state.games.find(g => g.id === state.filters.activeGame) || { name: 'Game' }).name,
-    profile: 'Profile',
-    store: 'Store',
-    pets: 'Pets',
-    leaderboard: 'Leaderboard',
-    settings: 'Settings',
-    mod: 'Mod dashboard',
-    event: 'Seasonal event',
-    dms: 'Direct messages',
-    neighborhood: 'Neighborhood',
-    suggestions: 'Suggestions',
-    blog: 'Blog',
-    docs: 'Docs',
-    notes: 'Notes',
-    poems: 'Poems / stories',
-    poxel: 'Poxel studio',
-    ai: 'AI assistant',
-    wiki: 'Wikipedia',
-    weather: 'Weather',
-    news: 'News',
-    maps: 'Maps (Readium+)',
-    reddit: 'Reddit (Readium+)',
-    pinterest: 'Pinterest',
-    mail: 'Mail (beta)',
-    changelog: 'Changelog',
-    invite: 'Invite friends',
-    artgallery: 'Art gallery (112 split)'
-  };
-  titleEl.textContent = titles[state.screen] || 'Readium';
-
-  const renderers = {
-    home: renderHome,
-    rooms: renderRooms,
-    chat: renderChat,
-    mentions: renderMentions,
-    apps: renderApps,
-    games: renderGames,
-    game: renderGameScreen,
-    profile: renderProfile,
-    store: renderStore,
-    pets: renderPets,
-    leaderboard: renderLeaderboard,
-    settings: renderSettings,
-    mod: renderMod,
-    event: renderEvent,
-    dms: renderDms,
-    neighborhood: renderNeighborhood,
-    suggestions: renderSuggestions,
-    blog: renderBlog,
-    docs: renderDocs,
-    notes: renderNotes,
-    poems: renderPoems,
-    poxel: renderPoxel,
-    ai: renderAi,
-    wiki: renderWiki,
-    weather: renderWeather,
-    news: renderNews,
-    maps: renderMaps,
-    reddit: renderReddit,
-    pinterest: renderPinterest,
-    mail: renderMail,
-    changelog: renderChangelog,
-    invite: renderInvite,
-    artgallery: renderArtGallery
   };
 
-  host.innerHTML = (renderers[state.screen] || renderHome)();
-  if (state.screen === 'chat') {
-    const box = document.getElementById('chat-scroll-box');
-    if (box) box.scrollTop = box.scrollHeight;
+  const founderArtItems = [
+    {
+      title: "Readium logo — readium.ink/logo.png",
+      src: BASE_SITE + "logo.png",
+      fallbackSvg: `<svg viewBox="0 0 480 150" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="472" height="142" fill="#fffefa" stroke="#121211" stroke-width="2"/><text x="20" y="34" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#121211">https://readium.ink/</text><text x="20" y="64" font-family="Georgia,serif" font-size="14" fill="#4f4e49">Cozy e-ink chat room for Kindle browsers — chat, games, blogs, poems &amp; art.</text><line x1="20" y1="84" x2="460" y2="84" stroke="#121211" stroke-width="1"/><text x="20" y="112" font-family="Georgia,serif" font-size="14" fill="#121211">Founder art source: https://readium.ink/ and 112 real files at https://readium.ink/split/</text></svg>`,
+      note: "Founder logo: https://readium.ink/logo.png (with local e-ink fallback frame if offline/blocked)."
+    },
+    {
+      title: "Split art — 2048.png",
+      src: splitUrl(1),
+      fallbackSvg: `<svg viewBox="0 0 480 150" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="472" height="142" fill="#fffefa" stroke="#121211" stroke-width="2"/><rect x="24" y="24" width="100" height="100" fill="#f6f4ee" stroke="#121211" stroke-width="2"/><line x1="24" y1="24" x2="124" y2="124" stroke="#121211" stroke-width="1.5"/><text x="144" y="54" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#121211">2048.png</text><text x="144" y="82" font-family="Georgia,serif" font-size="14" fill="#4f4e49">https://readium.ink/split/2048.png</text></svg>`,
+      note: "First of the 112 real split files: 2048.png."
+    },
+    {
+      title: "Split art — art-7b85299402.png",
+      src: splitUrl(42),
+      fallbackSvg: `<svg viewBox="0 0 480 150" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="472" height="142" fill="#fffefa" stroke="#121211" stroke-width="2"/><circle cx="74" cy="74" r="42" fill="#f6f4ee" stroke="#121211" stroke-width="2"/><text x="144" y="54" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#121211">art-7b85299402.png</text><text x="144" y="82" font-family="Georgia,serif" font-size="14" fill="#4f4e49">https://readium.ink/split/art-7b85299402.png</text></svg>`,
+      note: "Real split file 42 of 112: art-7b85299402.png."
+    },
+    {
+      title: "Split art — zaya-s-game-of-life.png",
+      src: splitUrl(112),
+      fallbackSvg: `<svg viewBox="0 0 480 150" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="472" height="142" fill="#fffefa" stroke="#121211" stroke-width="2"/><rect x="24" y="34" width="100" height="80" fill="#121211"/><text x="144" y="54" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#121211">zaya-s-game-of-life.png</text><text x="144" y="82" font-family="Georgia,serif" font-size="14" fill="#4f4e49">https://readium.ink/split/zaya-s-game-of-life.png</text></svg>`,
+      note: "Final real split file, 112 of 112: zaya-s-game-of-life.png."
+    }
+  ];
+
+  const leaderboardRows = [
+    { rank: 1, name: "Maren", pages: 184, coins: 420 },
+    { rank: 2, name: "Tomas", pages: 152, coins: 365 },
+    { rank: 3, name: "You", pages: 129, coins: 240 },
+    { rank: 4, name: "Ry", pages: 118, coins: 310 },
+    { rank: 5, name: "Nora", pages: 96, coins: 195 },
+    { rank: 6, name: "Devon", pages: 81, coins: 160 }
+  ];
+
+  const triviaQuestions = [
+    { q: "What makes paged screens friendly on e-ink?", options: ["Fewer full-screen scroll flashes", "Heavy drop shadows"], ans: 0 },
+    { q: "Where does scrolling happen in this demo?", options: ["Only inside the chat log", "Across every screen"], ans: 0 }
+  ];
+
+  function channelKey() {
+    return `${state.activeChannelType}:${state.activeChannelId}`;
   }
-}
 
-function renderHome() {
-  const logoSrc = state.seasonalLogo ? ROOT_URL + 'christmas-logo.gif' : ROOT_URL + 'logo.png';
-  return `
-  <div class="screen">
-    <div class="logo-box">
-      <img class="logo-img" src="${logoSrc}" alt="Readium logo">
-      <div class="muted" style="margin-top:4px;">welcome to readium! -chickn (the founder)</div>
-    </div>
+  function currentChannelTitle() {
+    if (state.activeChannelType === "room") {
+      const r = rooms.find((x) => x.id === state.activeChannelId) || rooms[0];
+      return `Room: ${r.name}`;
+    }
+    const d = dms.find((x) => x.id === state.activeChannelId) || dms[0];
+    return `DM: ${d.name}`;
+  }
 
-    <div class="card-tinted row-between">
-      <div class="row">
-        <img src="${state.user.pet.art}" alt="Pet" style="width:32px;height:32px;object-fit:contain;border:1px solid var(--border);background:var(--bg);">
-        <div>
-          <div class="bold sans">${userLabel(state.user.username, state.user.role)} · ${state.user.xp} XP</div>
-          <div class="small muted sans">Pet: ${state.user.pet.name} (Lv.${state.user.pet.level}) · Readium+: active</div>
+  function openScreen(name) {
+    state.screen = name;
+    document.querySelectorAll(".screen").forEach((el) => {
+      el.classList.toggle("active", el.id === `screen-${name}`);
+    });
+    const topNavMap = {
+      home: "nav-home",
+      rooms: "nav-rooms",
+      dms: "nav-dms",
+      apps: "nav-apps",
+      profile: "nav-profile"
+    };
+    ["nav-home", "nav-rooms", "nav-dms", "nav-apps", "nav-profile"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const isActive = topNavMap[name] === id;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+    renderScreen(name);
+  }
+
+  function stepPage(screenName, delta) {
+    const total = getTotalPages(screenName);
+    const next = (state.pages[screenName] || 0) + delta;
+    if (next >= 0 && next < total) {
+      state.pages[screenName] = next;
+      renderScreen(screenName);
+    }
+  }
+
+  function setPager(screenName, pageIdx, totalPages) {
+    const safeTotal = Math.max(1, totalPages);
+    const safePage = Math.min(Math.max(0, pageIdx), safeTotal - 1);
+    state.pages[screenName] = safePage;
+    const info = document.getElementById(`${screenName}-pager`);
+    const prev = document.getElementById(`${screenName}-prev`);
+    const next = document.getElementById(`${screenName}-next`);
+    if (info) info.textContent = `Page ${safePage + 1} / ${safeTotal}`;
+    if (prev) prev.disabled = safePage === 0;
+    if (next) next.disabled = safePage >= safeTotal - 1;
+  }
+
+  function getTotalPages(screenName) {
+    if (screenName === "rooms") return Math.ceil(rooms.length / 3);
+    if (screenName === "dms") return Math.ceil(dms.length / 3);
+    if (screenName === "apps") return Math.ceil(allApps.length / 4);
+    if (screenName === "games") return 2;
+    if (screenName === "profile") return 2;
+    if (screenName === "store") return 2;
+    if (screenName === "pets") return 2;
+    if (screenName === "leaderboard") return Math.ceil(leaderboardRows.length / 3);
+    if (screenName === "settings") return 2;
+    if (screenName === "mod") return 2;
+    if (screenName === "event") return 2;
+    if (screenName === "art") return founderArtItems.length;
+    if (screenName === "gallery-112") return Math.ceil(TOTAL_SPLIT_FILES / 8);
+    if (screenName === "app-page") return 2;
+    return 1;
+  }
+
+  function renderScreen(name) {
+    if (name === "home") renderChat();
+    else if (name === "rooms") renderRooms();
+    else if (name === "dms") renderDms();
+    else if (name === "apps") renderApps();
+    else if (name === "games") renderGames();
+    else if (name === "profile") renderProfile();
+    else if (name === "store") renderStore();
+    else if (name === "pets") renderPets();
+    else if (name === "leaderboard") renderLeaderboard();
+    else if (name === "settings") renderSettings();
+    else if (name === "mod") renderMod();
+    else if (name === "event") renderEvent();
+    else if (name === "art") renderArt();
+    else if (name === "gallery-112") renderGallery112();
+    else if (name === "app-page") renderAppPage();
+  }
+
+  function renderChat() {
+    document.getElementById("chat-context-label").textContent = currentChannelTitle();
+    document.getElementById("chat-online-label").textContent = `Coins: ${state.coins} · Pet: ${state.activePet}`;
+
+    const sideRooms = document.getElementById("sidebar-rooms");
+    if (sideRooms) {
+      sideRooms.innerHTML = rooms.map((r) => {
+        const active = state.activeChannelType === "room" && state.activeChannelId === r.id;
+        return `<button type="button" class="compact ${active ? "active" : ""}" onclick="selectChannel('room','${r.id}')">${escapeHtml(r.name)}</button>`;
+      }).join("");
+    }
+
+    const sideDms = document.getElementById("sidebar-dms");
+    if (sideDms) {
+      sideDms.innerHTML = dms.map((d) => {
+        const active = state.activeChannelType === "dm" && state.activeChannelId === d.id;
+        return `<button type="button" class="compact ${active ? "active" : ""}" onclick="selectChannel('dm','${d.id}')">${escapeHtml(d.name)}</button>`;
+      }).join("");
+    }
+
+    const key = channelKey();
+    if (!messagesByChannel[key]) messagesByChannel[key] = [];
+    const log = document.getElementById("chat-log");
+    log.innerHTML = messagesByChannel[key].map((m) => `
+      <div class="msg ${m.author === "You" ? "self" : ""}">
+        <div class="msg-head">
+          <span class="msg-author">${escapeHtml(m.author)}</span>
+          <span>${escapeHtml(m.time)}</span>
         </div>
+        <div class="msg-text">${escapeHtml(m.text)}</div>
       </div>
-      <button class="btn-compact" onclick="openScreen('event')">Event: day 12</button>
-    </div>
+    `).join("");
+    log.scrollTop = log.scrollHeight;
+  }
 
-    <div class="small bold sans">Primary destinations</div>
-    <div class="grid-2">
-      <button class="tile" onclick="openScreen('rooms')">
-        <span class="bold sans">Chat rooms</span>
-        <span class="muted small sans">6 rooms · paged list</span>
-      </button>
-      <button class="tile" onclick="openScreen('dms')">
-        <span class="bold sans">Direct messages</span>
-        <span class="muted small sans">2 unread · 1 request</span>
-      </button>
-      <button class="tile" onclick="openScreen('games')">
-        <span class="bold sans">Games</span>
-        <span class="muted small sans">20 games · 3-across</span>
-      </button>
-      <button class="tile" onclick="openScreen('apps')">
-        <span class="bold sans">All apps</span>
-        <span class="muted small sans">25 apps &amp; art gallery</span>
-      </button>
-    </div>
+  function selectChannel(type, id) {
+    state.activeChannelType = type;
+    state.activeChannelId = id;
+    openScreen("home");
+  }
 
-    <div class="small bold sans">More screens</div>
-    <div class="grid-3">
-      <button class="btn-compact" onclick="openScreen('store')">Store</button>
-      <button class="btn-compact" onclick="openScreen('pets')">Pets</button>
-      <button class="btn-compact" onclick="openScreen('leaderboard')">Leaderboard</button>
-      <button class="btn-compact" onclick="openScreen('settings')">Settings</button>
-      <button class="btn-compact" onclick="openScreen('mod')">Mod panel</button>
-      <button class="btn-compact" onclick="openScreen('artgallery')">Art gallery</button>
-    </div>
+  function addChatMessage(author, text) {
+    const key = channelKey();
+    if (!messagesByChannel[key]) messagesByChannel[key] = [];
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    messagesByChannel[key].push({ author, time: `${hh}:${mm}`, text });
+    renderChat();
+  }
 
-    <div class="pager">
-      <button class="btn-compact" onclick="state.seasonalLogo=!state.seasonalLogo;render()">Seasonal logo: ${state.seasonalLogo?'on':'off'}</button>
-      <button class="btn-compact" onclick="openScreen('invite')">Invite friends</button>
-    </div>
-  </div>`;
-}
+  function handleChatSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById("chat-input");
+    const val = input.value.trim();
+    if (!val) return;
+    input.value = "";
+    addChatMessage("You", val);
 
-function renderRooms() {
-  const perPage = 4;
-  const q = state.filters.roomSearch.toLowerCase();
-  const list = state.rooms.filter(r => r.name.toLowerCase().includes(q));
-  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
-  state.pages.rooms = Math.min(state.pages.rooms, totalPages - 1);
-  const slice = list.slice(state.pages.rooms * perPage, state.pages.rooms * perPage + perPage);
+    const lower = val.toLowerCase();
+    if (lower === "/help") {
+      addChatMessage("Readium", "Commands: /rooms, /dms, /apps, /games, /art, /gallery, /store, /pets, /board, /settings, /mod, /event, or /note <text>.");
+    } else if (lower === "/rooms") {
+      openScreen("rooms");
+    } else if (lower === "/dms") {
+      openScreen("dms");
+    } else if (lower === "/apps") {
+      openScreen("apps");
+    } else if (lower === "/games") {
+      openScreen("games");
+    } else if (lower === "/art") {
+      openScreen("art");
+    } else if (lower === "/gallery") {
+      openScreen("gallery-112");
+    } else if (lower === "/store") {
+      openScreen("store");
+    } else if (lower === "/pets") {
+      openScreen("pets");
+    } else if (lower === "/board") {
+      openScreen("leaderboard");
+    } else if (lower === "/settings") {
+      openScreen("settings");
+    } else if (lower === "/mod") {
+      openScreen("mod");
+    } else if (lower === "/event") {
+      openScreen("event");
+    } else if (lower.startsWith("/note ")) {
+      const note = val.slice(6).trim();
+      if (note) {
+        state.savedNotes.unshift(note);
+        addChatMessage("Readium", `Saved note: "${note}".`);
+      }
+    } else {
+      addChatMessage("Readium", `Noted in ${currentChannelTitle()}. Type /help to jump to any screen or /note <text> to save a note.`);
+    }
+  }
 
-  return `
-  <div class="screen">
-    <div class="row">
-      <input type="text" placeholder="Search rooms..." value="${state.filters.roomSearch}" oninput="state.filters.roomSearch=this.value; state.pages.rooms=0; render();">
-      <button class="btn-compact" onclick="showToast('New room form ready for Firebase rooms node')">+ New</button>
-    </div>
-    <div class="list-stack">
-      ${slice.map(r => `
-        <button class="card btn-block" onclick="openScreen('chat', { roomId: '${r.id}' })">
-          <div>
-            <div class="bold sans">${r.starred ? '[starred] ' : ''}${r.name}</div>
-            <div class="small muted">${r.topic}</div>
+  function renderRooms() {
+    const perPage = 3;
+    const total = Math.ceil(rooms.length / perPage);
+    const p = Math.min(state.pages.rooms, total - 1);
+    setPager("rooms", p, total);
+    document.getElementById("rooms-sub").textContent = `${rooms.length} rooms · paged`;
+    const slice = rooms.slice(p * perPage, p * perPage + perPage);
+    document.getElementById("rooms-body").innerHTML = `<div class="list-stack">${
+      slice.map((r) => `
+        <div class="row-box">
+          <div class="row-main">
+            <div class="row-title">${escapeHtml(r.name)}</div>
+            <div class="row-meta">${escapeHtml(r.topic)} · ${r.members} online</div>
           </div>
-          <span class="small bold sans">${r.type} · ${r.online}</span>
-        </button>
-      `).join('') || '<div class="card muted">No rooms match.</div>'}
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="state.pages.rooms=Math.max(0,state.pages.rooms-1);render()">Previous</button>
-      <span class="small sans bold">Page ${state.pages.rooms + 1} of ${totalPages}</span>
-      <button class="btn-compact" onclick="state.pages.rooms=Math.min(${totalPages - 1},state.pages.rooms+1);render()">Next</button>
-    </div>
-  </div>`;
-}
-
-function renderChat() {
-  const room = state.rooms.find(r => r.id === state.activeRoomId) || state.rooms[0];
-  const msgs = state.messages[room.id] || state.messages.main;
-  const pinned = msgs.find(m => m.pinned);
-
-  return `
-  <div class="chat-layout">
-    <div class="chat-meta row-between">
-      <span class="sans"><strong>${room.name}</strong> · ${room.online} active</span>
-      <button class="btn-compact" onclick="openScreen('rooms')">Rooms list</button>
-    </div>
-    ${pinned ? `<div class="card-tinted small sans"><strong>Pinned:</strong> ${pinned.author} — ${pinned.text}</div>` : ''}
-    <div class="chat-messages" id="chat-scroll-box">
-      ${msgs.map(m => {
-        const isSel = state.selectedMsgId === m.id;
-        const reacts = Object.entries(m.reactions || {}).map(([k,v]) => `<span class="badge-pill">${k} (${v})</span>`).join('');
-        return `
-        <div class="msg ${isSel ? 'is-selected' : ''}" onclick="state.selectedMsgId = (state.selectedMsgId === '${m.id}' ? null : '${m.id}'); render();">
-          <div class="row-between">
-            <span class="small sans">${userLabel(m.author, m.role)} <span class="muted">[${m.pet}]</span></span>
-            <span class="small muted sans">${m.time}</span>
+          <div class="row-actions">
+            <button type="button" class="compact" onclick="selectChannel('room','${r.id}')">Join chat</button>
           </div>
-          <div style="margin-top:4px;">${m.text}</div>
-          ${reacts ? `<div style="margin-top:4px;">${reacts}</div>` : ''}
-          ${isSel ? `
-            <div class="msg-actions" onclick="event.stopPropagation()">
-              <button class="btn-compact" onclick="showToast('Replying to ${m.author}')">Reply</button>
-              <button class="btn-compact" onclick="showToast('Added ++ reaction')">React ++</button>
-              <button class="btn-compact" onclick="showToast('Added <3 reaction')">React &lt;3</button>
-              <button class="btn-compact" onclick="showToast('Sent report to mod queue')">Report</button>
+        </div>
+      `).join("")
+    }</div>`;
+  }
+
+  function renderDms() {
+    const perPage = 3;
+    const total = Math.ceil(dms.length / perPage);
+    const p = Math.min(state.pages.dms, total - 1);
+    setPager("dms", p, total);
+    const slice = dms.slice(p * perPage, p * perPage + perPage);
+    document.getElementById("dms-body").innerHTML = `<div class="list-stack">${
+      slice.map((d) => `
+        <div class="row-box">
+          <div class="row-main">
+            <div class="row-title">${escapeHtml(d.name)} · <span class="row-meta">${escapeHtml(d.status)}</span></div>
+            <div class="row-meta">${escapeHtml(d.preview)}</div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="compact" onclick="selectChannel('dm','${d.id}')">Open DM</button>
+          </div>
+        </div>
+      `).join("")
+    }</div>`;
+  }
+
+  function renderApps() {
+    const perPage = 4;
+    const total = Math.ceil(allApps.length / perPage);
+    const p = Math.min(state.pages.apps, total - 1);
+    setPager("apps", p, total);
+    const slice = allApps.slice(p * perPage, p * perPage + perPage);
+    document.getElementById("apps-body").innerHTML = `<div class="grid-2">${
+      slice.map((a) => `
+        <div class="panel">
+          <div class="row-title">${escapeHtml(a.name)}</div>
+          <div class="row-meta">${escapeHtml(a.kind)} — ${escapeHtml(a.desc)}</div>
+          <div style="margin-top:6px;">
+            <button type="button" class="compact" onclick="launchApp('${a.id}')">Open app</button>
+          </div>
+        </div>
+      `).join("")
+    }</div>`;
+  }
+
+  function launchApp(appId) {
+    if (appId === "art-app") return openScreen("art");
+    if (appId === "gallery-112-app") return openScreen("gallery-112");
+    if (appId === "games-app") return openScreen("games");
+    if (appId === "store-app") return openScreen("store");
+    if (appId === "pets-app") return openScreen("pets");
+    if (appId === "board-app") return openScreen("leaderboard");
+    if (appId === "mod-app") return openScreen("mod");
+    if (appId === "event-app") return openScreen("event");
+    state.activeAppId = appId;
+    state.pages["app-page"] = 0;
+    openScreen("app-page");
+  }
+
+  function renderAppPage() {
+    const total = 2;
+    const p = Math.min(state.pages["app-page"], total - 1);
+    setPager("app-page", p, total);
+    const appObj = allApps.find((a) => a.id === state.activeAppId) || allApps[0];
+    document.getElementById("app-page-title").textContent = appObj.name;
+
+    if (state.activeAppId === "notes-app") {
+      document.getElementById("app-page-body").innerHTML = p === 0
+        ? `<div class="list-stack">${state.savedNotes.slice(0, 3).map((n) => `<div class="row-box"><span class="row-title">${escapeHtml(n)}</span></div>`).join("")}</div>`
+        : `<div class="panel"><div class="row-title">Add quick note</div><div style="margin-top:6px;display:flex;gap:6px;"><input id="new-note-input" type="text" placeholder="Write note" style="flex:1;" /><button type="button" class="compact" onclick="saveNoteFromApp()">Save</button></div></div>`;
+    } else if (state.activeAppId === "poems-app") {
+      const poem = state.poems[p] || state.poems[0];
+      document.getElementById("app-page-body").innerHTML = `<div class="panel"><div class="row-title">${escapeHtml(poem.title)}</div><div class="msg-text" style="margin-top:8px;">${escapeHtml(poem.lines)}</div></div>`;
+    } else if (state.activeAppId === "blog-app") {
+      const blog = state.blogs[p] || state.blogs[0];
+      document.getElementById("app-page-body").innerHTML = `<div class="panel"><div class="row-title">${escapeHtml(blog.title)}</div><div class="row-meta">${escapeHtml(blog.date)}</div><p style="margin:8px 0 0 0;">${escapeHtml(blog.excerpt)}</p></div>`;
+    } else {
+      document.getElementById("app-page-body").innerHTML = p === 0
+        ? `<div class="panel"><div class="row-title">Quiet e-ink reading mode</div><p style="margin:8px 0 0 0;">Large serif lines, crisp borders, and zero scrolling inside reading pages. Turn to page 2 for quick actions.</p></div>`
+        : `<div class="panel"><div class="row-title">Quick actions</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="compact" onclick="openScreen('home')">Return to chat</button><button type="button" class="compact" onclick="openScreen('art')">View founder art</button></div></div>`;
+    }
+  }
+
+  function saveNoteFromApp() {
+    const inp = document.getElementById("new-note-input");
+    if (!inp) return;
+    const txt = inp.value.trim();
+    if (!txt) return;
+    state.savedNotes.unshift(txt);
+    inp.value = "";
+    state.pages["app-page"] = 0;
+    renderAppPage();
+  }
+
+  function renderGames() {
+    const total = 2;
+    const p = Math.min(state.pages.games, total - 1);
+    setPager("games", p, total);
+    document.getElementById("games-score-sub").textContent = `Ink points: ${state.gamePoints}`;
+
+    if (p === 0) {
+      document.getElementById("games-body").innerHTML = `
+        <div class="panel">
+          <div class="row-title">Word guess (3 letters)</div>
+          <div class="row-meta" style="margin-top:4px;">${escapeHtml(state.wordGuessStatus)}</div>
+          <div class="quick-bar" style="margin-top:8px;">
+            ${["INK", "OWL", "PAGE", "READ"].map((w) => `<button type="button" class="compact" onclick="tryWordGuess('${w}')">${w}</button>`).join("")}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="row-title">E-ink die roll</div>
+          <div class="row-meta" style="margin-top:4px;">Current roll: ${escapeHtml(state.diceRoll)}</div>
+          <div style="margin-top:8px;"><button type="button" class="compact" onclick="rollInkDie()">Roll 1d6 (+10 pts)</button></div>
+        </div>
+      `;
+    } else {
+      const tq = triviaQuestions[state.triviaIndex % triviaQuestions.length];
+      document.getElementById("games-body").innerHTML = `
+        <div class="panel">
+          <div class="row-title">Reader trivia</div>
+          <div class="row-meta" style="margin-top:4px;">${escapeHtml(tq.q)}</div>
+          <div class="quick-bar" style="margin-top:8px;">
+            ${tq.options.map((opt, idx) => `<button type="button" class="compact" onclick="answerTrivia(${idx})">${escapeHtml(opt)}</button>`).join("")}
+          </div>
+          <div class="row-meta" style="margin-top:8px;">${escapeHtml(state.triviaStatus)}</div>
+        </div>
+      `;
+    }
+  }
+
+  function tryWordGuess(guess) {
+    if (guess === state.wordGuessTarget) {
+      state.gamePoints += 25;
+      state.coins += 15;
+      state.wordGuessStatus = `Matched "${guess}". +25 points and +15 coins.`;
+    } else {
+      state.wordGuessStatus = `"${guess}" is not the target word yet. Try another.`;
+    }
+    renderGames();
+  }
+
+  function rollInkDie() {
+    const n = Math.floor(Math.random() * 6) + 1;
+    state.diceRoll = `1d6: ${n}`;
+    state.gamePoints += 10;
+    renderGames();
+  }
+
+  function answerTrivia(choiceIdx) {
+    const tq = triviaQuestions[state.triviaIndex % triviaQuestions.length];
+    if (choiceIdx === tq.ans) {
+      state.gamePoints += 20;
+      state.triviaStatus = "Correct. +20 ink points.";
+    } else {
+      state.triviaStatus = "Not quite — try the other option.";
+    }
+    state.triviaIndex += 1;
+    renderGames();
+  }
+
+  function renderProfile() {
+    const total = 2;
+    const p = Math.min(state.pages.profile, total - 1);
+    setPager("profile", p, total);
+    document.getElementById("profile-body").innerHTML = p === 0
+      ? `<div class="panel"><div class="row-title">Reader handle: @kindle_reader</div><div class="row-meta" style="margin-top:4px;">Coins: ${state.coins} · Game points: ${state.gamePoints} · Companion: ${escapeHtml(state.activePet)}</div><p style="margin:8px 0 0 0;">Prefers single-screen paged views, sentence case, and low-glare reading sessions.</p></div>`
+      : `<div class="panel"><div class="row-title">Earned stamps</div><div class="row-meta" style="margin-top:4px;">First paged turn · Founder art explorer · Quiet room regular</div></div>`;
+  }
+
+  function renderStore() {
+    const total = 2;
+    const p = Math.min(state.pages.store, total - 1);
+    setPager("store", p, total);
+    document.getElementById("store-balance").textContent = `Balance: ${state.coins} coins`;
+
+    const items = p === 0
+      ? [
+          { name: "Warm paper bookmark", cost: 40, desc: "Marks your active chapter." },
+          { name: "Owl seed treat", cost: 30, desc: "Boosts companion pet mood." }
+        ]
+      : [
+          { name: "Founder supporter badge", cost: 80, desc: "Shows support on profile." },
+          { name: "Extra trivia hint", cost: 25, desc: "Handy for game rounds." }
+        ];
+
+    document.getElementById("store-body").innerHTML = `<div class="list-stack">${
+      items.map((it) => `
+        <div class="row-box">
+          <div class="row-main">
+            <div class="row-title">${escapeHtml(it.name)} (${it.cost} coins)</div>
+            <div class="row-meta">${escapeHtml(it.desc)}</div>
+          </div>
+          <button type="button" class="compact" onclick="buyStoreItem('${escapeJs(it.name)}', ${it.cost})">Buy</button>
+        </div>
+      `).join("")
+    }</div>`;
+  }
+
+  function buyStoreItem(name, cost) {
+    if (state.coins < cost) {
+      state.storeNotice = "Not enough coins yet.";
+    } else {
+      state.coins -= cost;
+      state.storeNotice = `Purchased ${name}. Remaining: ${state.coins} coins.`;
+    }
+    renderStore();
+    document.getElementById("store-balance").textContent = state.storeNotice || `Balance: ${state.coins} coins`;
+  }
+
+  function renderPets() {
+    const total = 2;
+    const p = Math.min(state.pages.pets, total - 1);
+    setPager("pets", p, total);
+    document.getElementById("pets-mood-sub").textContent = `Active: ${state.activePet} · ${state.petMood}`;
+
+    document.getElementById("pets-body").innerHTML = p === 0
+      ? `<div class="panel"><div class="row-title">${escapeHtml(state.activePet)}</div><div class="row-meta" style="margin-top:4px;">Fullness: ${state.petHunger}% · Mood: ${escapeHtml(state.petMood)}</div><div class="quick-bar" style="margin-top:8px;"><button type="button" class="compact" onclick="feedPet()">Feed companion</button><button type="button" class="compact" onclick="switchPet('Pip the owl')">Choose Pip the owl</button><button type="button" class="compact" onclick="switchPet('Moss the tortoise')">Choose Moss the tortoise</button></div></div>`
+      : `<div class="panel"><div class="row-title">Pet notes</div><p style="margin:8px 0 0 0;">Companions sit quietly beside your reading status and never animate or distract.</p></div>`;
+  }
+
+  function feedPet() {
+    state.petHunger = Math.min(100, state.petHunger + 15);
+    state.petMood = "Content";
+    renderPets();
+  }
+
+  function switchPet(petName) {
+    state.activePet = petName;
+    renderPets();
+  }
+
+  function renderLeaderboard() {
+    const perPage = 3;
+    const total = Math.ceil(leaderboardRows.length / perPage);
+    const p = Math.min(state.pages.leaderboard, total - 1);
+    setPager("leaderboard", p, total);
+    const slice = leaderboardRows.slice(p * perPage, p * perPage + perPage);
+    document.getElementById("leaderboard-body").innerHTML = `<div class="list-stack">${
+      slice.map((r) => `
+        <div class="row-box">
+          <div class="row-main">
+            <div class="row-title">#${r.rank} ${escapeHtml(r.name)}</div>
+            <div class="row-meta">${r.pages} pages read · ${r.coins} coins</div>
+          </div>
+          <span class="row-meta">Rank ${r.rank}</span>
+        </div>
+      `).join("")
+    }</div>`;
+  }
+
+  function renderSettings() {
+    const total = 2;
+    const p = Math.min(state.pages.settings, total - 1);
+    setPager("settings", p, total);
+
+    document.getElementById("settings-body").innerHTML = p === 0
+      ? `<div class="list-stack">
+          <div class="row-box">
+            <div class="row-main"><div class="row-title">PC wide mode</div><div class="row-meta">Shows rooms &amp; DMs alongside chat on wide screens</div></div>
+            <button type="button" class="compact ${state.pcMode ? "active" : ""}" onclick="togglePcMode()">${state.pcMode ? "On" : "Off"}</button>
+          </div>
+          <div class="row-box">
+            <div class="row-main"><div class="row-title">Type size</div><div class="row-meta">Current: ${escapeHtml(state.fontScale)}</div></div>
+            <button type="button" class="compact" onclick="cycleFontSize()">Cycle size</button>
+          </div>
+        </div>`
+      : `<div class="panel"><div class="row-title">E-ink rules</div><p style="margin:8px 0 0 0;">Zero scrollbars outside the chat log, sentence case throughout, and plain 1px/2px borders.</p></div>`;
+  }
+
+  function togglePcMode() {
+    state.pcMode = !state.pcMode;
+    document.getElementById("app-shell").classList.toggle("pc-wide", state.pcMode);
+    renderSettings();
+  }
+
+  function cycleFontSize() {
+    const sizes = ["18px", "19px", "21px"];
+    const idx = sizes.indexOf(state.fontScale);
+    state.fontScale = sizes[(idx + 1) % sizes.length];
+    document.documentElement.style.fontSize = state.fontScale;
+    renderSettings();
+  }
+
+  function renderMod() {
+    const total = 2;
+    const p = Math.min(state.pages.mod, total - 1);
+    setPager("mod", p, total);
+
+    document.getElementById("mod-body").innerHTML = p === 0
+      ? `<div class="list-stack">${
+          state.modQueue.map((m, idx) => `
+            <div class="row-box">
+              <div class="row-main"><div class="row-title">${escapeHtml(m.item)}</div><div class="row-meta">Status: ${escapeHtml(m.status)}</div></div>
+              <button type="button" class="compact" onclick="toggleModStatus(${idx})">Toggle</button>
             </div>
-          ` : ''}
-        </div>`;
-      }).join('')}
-    </div>
-    <div class="chat-composer">
-      <div class="row">
-        <input id="chat-input" type="text" placeholder="Write a message (tap any message for actions)...">
-        <button class="btn-primary" onclick="sendChatMsg('${room.id}')">Send</button>
-      </div>
-      <div class="row-between small muted sans">
-        <span>Word filter &amp; spam mute active</span>
-        <span>Dock hidden in chat</span>
-      </div>
-    </div>
-  </div>`;
-}
-
-function sendChatMsg(roomId) {
-  const inp = document.getElementById('chat-input');
-  const text = (inp.value || '').trim();
-  if (!text) return;
-  if (!state.messages[roomId]) state.messages[roomId] = [];
-  state.messages[roomId].push({
-    id: 'm' + Date.now(),
-    author: state.user.username,
-    role: state.user.role,
-    pet: state.user.pet.species,
-    time: '2:11 pm',
-    text,
-    reactions: {}
-  });
-  inp.value = '';
-  render();
-}
-
-function renderMentions() {
-  return `
-  <div class="screen">
-    <div class="small muted sans">Tap an entry to jump to the room.</div>
-    <div class="list-stack">
-      ${state.mentions.map(mn => `
-        <button class="card btn-block" onclick="openScreen('chat', { roomId: '${mn.room}' })">
-          <div>
-            <div class="bold sans">@${mn.from} · <span class="muted small">${mn.time}</span></div>
-            <div class="small" style="margin-top:2px;">${mn.text}</div>
-          </div>
-          <span class="small bold sans">Open</span>
-        </button>
-      `).join('')}
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="goBack()">Back</button>
-      <span class="small sans bold">2 mentions</span>
-    </div>
-  </div>`;
-}
-
-function renderApps() {
-  const perPage = 9;
-  const groups = ['all', 'socials', 'tools', 'lifestyle', 'readium'];
-  const q = state.filters.appsSearch.toLowerCase();
-  const filtered = state.apps.filter(a =>
-    (state.filters.appsGroup === 'all' || a.group === state.filters.appsGroup) &&
-    (a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q))
-  );
-  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-  state.pages.apps = Math.min(state.pages.apps, totalPages - 1);
-  const slice = filtered.slice(state.pages.apps * perPage, state.pages.apps * perPage + perPage);
-
-  return `
-  <div class="screen">
-    <input type="text" placeholder="Search apps..." value="${state.filters.appsSearch}" oninput="state.filters.appsSearch=this.value; state.pages.apps=0; render();">
-    <div class="tabs">
-      ${groups.map(g => `<button class="tab ${state.filters.appsGroup===g?'is-active':''}" onclick="state.filters.appsGroup='${g}';state.pages.apps=0;render()">${g}</button>`).join('')}
-    </div>
-    <div class="grid-3">
-      ${slice.map(a => `
-        <button class="tile" onclick="openScreen('${a.id}')">
-          <img class="app-icon-img" src="${a.icon}" alt="${a.name} icon">
-          <span class="bold small sans">${a.name}</span>
-          <span class="muted sans" style="font-size:0.72em;">${a.group}</span>
-        </button>
-      `).join('')}
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="state.pages.apps=Math.max(0,state.pages.apps-1);render()">Previous</button>
-      <span class="small sans bold">Page ${state.pages.apps + 1} of ${totalPages}</span>
-      <button class="btn-compact" onclick="state.pages.apps=Math.min(${totalPages - 1},state.pages.apps+1);render()">Next</button>
-    </div>
-  </div>`;
-}
-
-function renderGames() {
-  const perPage = 9;
-  const totalPages = Math.max(1, Math.ceil(state.games.length / perPage));
-  state.pages.games = Math.min(state.pages.games, totalPages - 1);
-  const slice = state.games.slice(state.pages.games * perPage, state.pages.games * perPage + perPage);
-
-  return `
-  <div class="screen">
-    <div class="row-between small muted sans">
-      <span>3-across grid · dock hidden</span>
-      <span>${state.games.length} games</span>
-    </div>
-    <div class="grid-3">
-      ${slice.map(g => `
-        <button class="tile" onclick="openScreen('game', { activeGame: '${g.id}' })">
-          <img class="tile-img" src="${g.art}" alt="${g.name} tile">
-          <span class="bold small sans">${g.name}</span>
-          <span class="muted sans" style="font-size:0.72em;">${g.lb ? 'Cloud save + LB' : 'Play'}</span>
-        </button>
-      `).join('')}
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="state.pages.games=Math.max(0,state.pages.games-1);render()">Previous</button>
-      <span class="small sans bold">Page ${state.pages.games + 1} of ${totalPages}</span>
-      <button class="btn-compact" onclick="state.pages.games=Math.min(${totalPages - 1},state.pages.games+1);render()">Next</button>
-    </div>
-  </div>`;
-}
-
-function renderGameScreen() {
-  const g = state.games.find(x => x.id === state.filters.activeGame) || state.games[0];
-  if (g.id === 'wheel') {
-    return `
-    <div class="screen">
-      <div class="card wheel-wrap">
-        <img id="wheel-art" class="${state.wheelSpinning ? 'wheel-spinning' : ''}" src="${g.art}" alt="Spin wheel art" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--border);">
-        <div class="bold sans">Daily spin wheel</div>
-        <div id="wheel-result" class="card-tinted" style="width:100%;">Tap spin for daily XP or mystery reward.</div>
-        <button class="btn-primary" onclick="state.wheelSpinning=true;render();setTimeout(()=>{state.wheelSpinning=false;document.getElementById('wheel-result').textContent='Result: +75 XP bonus';showToast('+75 XP earned');render();},900)">Spin wheel</button>
-      </div>
-      <div class="pager">
-        <button class="btn-compact" onclick="openScreen('games')">All games</button>
-        <span class="small sans">Dock hidden</span>
-      </div>
-    </div>`;
+          `).join("")
+        }</div>`
+      : `<div class="panel"><div class="row-title">Room guidelines</div><p style="margin:8px 0 0 0;">Keep rooms calm, readable, and welcoming across all age groups.</p></div>`;
   }
-  return `
-  <div class="screen">
-    <div class="card row-between">
-      <div class="row">
-        <img src="${g.art}" alt="${g.name}" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--border);">
-        <div>
-          <div class="bold sans">${g.name}</div>
-          <div class="small muted sans">Founder tile art active</div>
+
+  function toggleModStatus(idx) {
+    const cur = state.modQueue[idx].status;
+    state.modQueue[idx].status = cur === "Pending" ? "Approved" : "Pending";
+    renderMod();
+  }
+
+  function renderEvent() {
+    const total = 2;
+    const p = Math.min(state.pages.event, total - 1);
+    setPager("event", p, total);
+
+    document.getElementById("event-body").innerHTML = p === 0
+      ? `<div class="panel"><div class="row-title">Weekend quiet readathon</div><div class="row-meta" style="margin-top:4px;">Paged chapters + founder art showcase on readium.ink/split/</div><div style="margin-top:8px;"><button type="button" class="compact ${state.eventRsvp ? "active" : ""}" onclick="toggleEventRsvp()">${state.eventRsvp ? "RSVP confirmed" : "RSVP to join"}</button></div></div>`
+      : `<div class="panel"><div class="row-title">How to join</div><p style="margin:8px 0 0 0;">Pick a room, turn pages in the reader, and share one takeaway in #quiet-common.</p></div>`;
+  }
+
+  function toggleEventRsvp() {
+    state.eventRsvp = !state.eventRsvp;
+    renderEvent();
+  }
+
+  function renderArt() {
+    const total = founderArtItems.length;
+    const p = Math.min(state.pages.art, total - 1);
+    setPager("art", p, total);
+    const item = founderArtItems[p];
+    const fbId = `art-fb-${p}`;
+
+    document.getElementById("art-body").innerHTML = `
+      <div class="art-card">
+        <div class="row-title">${escapeHtml(item.title)}</div>
+        <div class="art-visual">
+          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" onerror="this.style.display='none';document.getElementById('${fbId}').style.display='block';" />
+          <div id="${fbId}" style="display:none;width:100%;">${item.fallbackSvg}</div>
         </div>
+        <div class="row-meta">${escapeHtml(item.note)}</div>
+        <div><button type="button" class="compact" onclick="openScreen('gallery-112')">Open 112-file split gallery</button></div>
       </div>
-      <span class="badge-pill">${g.lb ? 'Leaderboard' : 'Solo'}</span>
-    </div>
-    <div class="card-tinted" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;">
-      <div class="bold sans">${g.name} — Kindle board</div>
-      <div class="small muted">Large tap targets · state saved to Firebase game node in Stage 4.</div>
-      <div class="grid-3" style="width:220px;">
-        <button onclick="showToast('Action 1 recorded')">Spot 1</button>
-        <button onclick="showToast('Action 2 recorded')">Spot 2</button>
-        <button onclick="showToast('Action 3 recorded')">Spot 3</button>
-      </div>
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="openScreen('games')">All games</button>
-      <button class="btn-compact" onclick="showToast('Score synced to leaderboard')">Save score</button>
-    </div>
-  </div>`;
-}
+    `;
+  }
 
-function renderProfile() {
-  return `
-  <div class="screen">
-    <div class="card row">
-      <img src="${SPLIT_URL}art-1a931200cf.png" alt="16x16 pixel PFP" style="width:56px;height:56px;object-fit:contain;border:1.5px solid var(--border);background:var(--bg);flex-shrink:0;">
-      <div class="grow">
-        <div class="bold sans">${userLabel(state.user.username, state.user.role)}</div>
-        <div class="small muted sans">Joined ${state.user.joined} · ${state.user.xp} XP</div>
-        <div style="margin-top:4px;">
-          ${state.user.badges.map(b => `<span class="badge-pill"><img class="badge-img" src="${b.art}" alt="${b.label}">${b.label}</span>`).join('')}
+  function renderGallery112() {
+    const perPage = 8;
+    const total = Math.ceil(TOTAL_SPLIT_FILES / perPage);
+    const p = Math.min(state.pages["gallery-112"], total - 1);
+    setPager("gallery-112", p, total);
+
+    const start = p * perPage + 1;
+    const end = Math.min(TOTAL_SPLIT_FILES, start + perPage - 1);
+    const tiles = [];
+    for (let i = start; i <= end; i++) {
+      const url = splitUrl(i);
+      const pad = String(i).padStart(3, "0");
+      const fileName = url.split("/").pop();
+      tiles.push(`
+        <div class="gallery-tile">
+          <img src="${url}" alt="${fileName}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div style="display:none;height:68px;align-items:center;justify-content:center;border:1px solid #c7c3b8;background:#f6f4ee;font-size:0.82rem;font-weight:700;">#${pad}</div>
+          <div class="gallery-label">${fileName}</div>
+          <div class="gallery-url">${url}</div>
         </div>
-      </div>
-    </div>
-    <div class="card-tinted">
-      <div class="small bold sans">Bio</div>
-      <div class="small" style="margin-top:2px;">${state.user.bio}</div>
-    </div>
-    <div class="card row-between">
-      <div class="row">
-        <img src="${state.user.pet.art}" alt="Pet" style="width:36px;height:36px;object-fit:contain;border:1px solid var(--border);background:var(--bg);">
-        <div>
-          <div class="small bold sans">Pet: ${state.user.pet.name}</div>
-          <div class="small muted sans">${state.user.pet.species} · Level ${state.user.pet.level}</div>
-        </div>
-      </div>
-      <button class="btn-compact" onclick="openScreen('pets')">Pet room</button>
-    </div>
-    <div class="grid-2">
-      <button class="btn-compact" onclick="openScreen('poxel')">Pixel studio</button>
-      <button class="btn-compact" onclick="openScreen('settings')">Settings</button>
-      <button class="btn-compact" onclick="showToast('Transfer code: RDM9-4K2L-X7 (15 min)')">Device transfer</button>
-      <button class="btn-compact" onclick="showToast('Log out confirmation ready')">Log out</button>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Unique username</span>
-      <span class="small sans bold">Profile</span>
-    </div>
-  </div>`;
-}
+      `);
+    }
 
-function renderStore() {
-  const items = [
-    { name: '2x XP boost (24h)', price: '500 XP', desc: 'Doubles activity & game XP' },
-    { name: 'Mystery box', price: '300 XP', desc: 'Random badge or pet item' },
-    { name: 'Pastel profile theme', price: '400 XP', desc: 'Soft tint border & header' },
-    { name: 'Readium+ (30 days)', price: '$3 Venmo', desc: 'Maps, Reddit, badges, games' },
-    { name: 'Beta-site access', price: '$2 once', desc: 'Early features via Venmo claim' },
-    { name: 'XP pack (small)', price: '$1 Venmo', desc: 'Founder-approved claim' }
-  ];
-  return `
-  <div class="screen">
-    <div class="row-between small card-tinted sans">
-      <span>Balance: <strong>${state.user.xp} XP</strong></span>
-      <span>Readium+: ${state.user.plusExpiry}</span>
-    </div>
-    <div class="list-stack">
-      ${items.map(it => `
-        <div class="card row-between">
-          <div>
-            <div class="small bold sans">${it.name}</div>
-            <div class="small muted">${it.desc}</div>
-          </div>
-          <button class="btn-compact" onclick="showToast('Selected ${it.name}')">${it.price}</button>
-        </div>
-      `).join('')}
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="showToast('Donations link ready')">Support / donate</button>
-      <span class="small sans bold">Store</span>
-    </div>
-  </div>`;
-}
+    document.getElementById("gallery-112-body").innerHTML = `<div class="gallery-grid">${tiles.join("")}</div>`;
+  }
 
-function renderPets() {
-  const p = state.user.pet;
-  return `
-  <div class="screen">
-    <div class="card row">
-      <img src="${p.art}" alt="${p.name}" style="width:64px;height:64px;object-fit:contain;border:1.5px solid var(--border);background:var(--bg);flex-shrink:0;">
-      <div class="grow">
-        <div class="bold sans">${p.name} (${p.species}) · Level ${p.level}</div>
-        <div class="small muted sans">Pose: ${p.pose} · Background: ${p.bg}</div>
-        <div class="small" style="margin-top:2px;">${p.bio}</div>
-      </div>
-    </div>
-    <div class="card-tinted">
-      <div class="row-between small sans"><span>Hunger</span><strong>${p.hunger}%</strong></div>
-      <div class="meter"><div class="meter-fill" style="width:${p.hunger}%"></div></div>
-      <div class="row-between small sans" style="margin-top:8px;"><span>Happiness</span><strong>${p.happiness}%</strong></div>
-      <div class="meter"><div class="meter-fill" style="width:${p.happiness}%"></div></div>
-    </div>
-    <div class="grid-3">
-      <button class="btn-compact" onclick="state.user.pet.hunger=Math.min(100,state.user.pet.hunger+10);render()">Feed</button>
-      <button class="btn-compact" onclick="state.user.pet.happiness=Math.min(100,state.user.pet.happiness+10);render()">Play</button>
-      <button class="btn-compact" onclick="showToast('${p.name} performed a trick (+5 XP)')">Trick</button>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">First pet free</span>
-      <button class="btn-compact" onclick="showToast('Pet room customization open')">Edit room</button>
-    </div>
-  </div>`;
-}
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
 
-function renderLeaderboard() {
-  const tab = state.filters.lbTab;
-  const rows = [...state.leaderboard].sort((a,b) => b[tab] - a[tab]);
-  return `
-  <div class="screen">
-    <div class="tabs">
-      ${['today','week','month','all'].map(t => `<button class="tab ${tab===t?'is-active':''}" onclick="state.filters.lbTab='${t}';render()">${t==='all'?'All-time':t}</button>`).join('')}
-    </div>
-    <div class="list-stack">
-      ${rows.map((r, i) => {
-        const isMe = r.user === state.user.username;
-        return `
-        <div class="${isMe ? 'card' : 'card-tinted'} row-between" style="${isMe ? 'border-width:2px;' : ''}">
-          <span class="small sans">${isMe ? '[you] ' : ''}<strong>#${i+1}</strong> ${userLabel(r.user, r.role)} <span class="muted">[${r.pet}]</span></span>
-          <strong class="small sans">${r[tab]} XP</strong>
-        </div>`;
-      }).join('')}
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Top 20 rankings</span>
-      <span class="small sans bold">${tab === 'all' ? 'All-time' : tab}</span>
-    </div>
-  </div>`;
-}
+  function escapeJs(str) {
+    return String(str).replaceAll("\\", "\\\\").replaceAll("'", "\\'");
+  }
 
-function renderSettings() {
-  const s = state.settings;
-  return `
-  <div class="screen">
-    <div class="card list-stack" style="flex:0;">
-      <div class="row-between wrap">
-        <span class="bold sans">Theme</span>
-        <div class="row">
-          <button class="btn-compact ${s.theme==='light'?'is-selected':''}" onclick="state.settings.theme='light';render()">Light</button>
-          <button class="btn-compact ${s.theme==='dark'?'is-selected':''}" onclick="state.settings.theme='dark';render()">Dark</button>
-          <button class="btn-compact ${s.theme==='pastel'?'is-selected':''}" onclick="state.settings.theme='pastel';render()">Pastel tint</button>
-        </div>
-      </div>
-      <div class="row-between">
-        <span class="sans">Large text</span>
-        <button class="btn-compact ${s.largeText?'is-selected':''}" onclick="state.settings.largeText=!state.settings.largeText;render()">${s.largeText?'On':'Off'}</button>
-      </div>
-      <div class="row-between">
-        <span class="sans">PC mode (wide column)</span>
-        <button class="btn-compact ${s.pcMode?'is-selected':''}" onclick="state.settings.pcMode=!state.settings.pcMode;render()">${s.pcMode?'On':'Off'}</button>
-      </div>
-      <div class="row-between">
-        <span class="sans">Clock format</span>
-        <button class="btn-compact ${s.clock24?'is-selected':''}" onclick="state.settings.clock24=!state.settings.clock24;render()">${s.clock24?'24-hour':'12-hour'}</button>
-      </div>
-      <div class="row-between">
-        <span class="sans">Online-now button</span>
-        <button class="btn-compact ${s.showOnline?'is-selected':''}" onclick="state.settings.showOnline=!state.settings.showOnline;render()">${s.showOnline?'Shown':'Hidden'}</button>
-      </div>
-    </div>
-    <div class="grid-2">
-      <button class="btn-compact" onclick="showToast('Password update ready')">Change password</button>
-      <button class="btn-compact" onclick="showToast('Pinned apps saved')">Pinned apps</button>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Synced across devices</span>
-      <span class="small sans bold">Settings</span>
-    </div>
-  </div>`;
-}
-
-function renderMod() {
-  return `
-  <div class="screen">
-    <div class="card">
-      <div class="bold sans">Reports queue (1 pending)</div>
-      <div class="small" style="margin-top:2px;">guest12 in Main lounge — "repeated caps"</div>
-      <div class="row wrap" style="margin-top:8px;">
-        <button class="btn-compact" onclick="showToast('Message removed')">Delete message</button>
-        <button class="btn-compact" onclick="showToast('Manual ban options: 10m to forever')">Manual ban</button>
-        <button class="btn-compact" onclick="showToast('Report dismissed')">Dismiss</button>
-      </div>
-    </div>
-    <div class="card-tinted">
-      <div class="bold sans">Moderation actions (manual only)</div>
-      <div class="grid-2" style="margin-top:6px;">
-        <button class="btn-compact" onclick="showToast('Banned list & unban')">Banned list</button>
-        <button class="btn-compact" onclick="showToast('Device ban manager')">Device bans</button>
-      </div>
-    </div>
-    <div class="card-tinted">
-      <div class="bold sans">Founder tools (exact UID)</div>
-      <div class="grid-2" style="margin-top:6px;">
-        <button class="btn-compact" onclick="showToast('XP give/take ready')">XP give / take</button>
-        <button class="btn-compact" onclick="showToast('Badge awards ready')">Award badge</button>
-        <button class="btn-compact" onclick="showToast('Venmo payment claims')">Payment claims</button>
-        <button class="btn-compact" onclick="showToast('Founder command panel')">Command panel</button>
-      </div>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">No automatic bans</span>
-      <span class="small sans bold">Moderation</span>
-    </div>
-  </div>`;
-}
-
-function renderEvent() {
-  return `
-  <div class="screen">
-    <div class="card row">
-      <img src="${SPLIT_URL}covered-wagons-crossing-the-plains.jpg" alt="Event art" style="width:72px;height:54px;object-fit:cover;border:1.5px solid var(--border);flex-shrink:0;">
-      <div>
-        <div class="bold sans">Lunar New Year star hunt</div>
-        <div class="small muted sans">Day 12 · 93 puzzles · 4 teams · daily cap</div>
-      </div>
-    </div>
-    <div class="card-tinted">
-      <div class="row-between small sans"><strong>Team Lantern progress</strong><strong>42 / 93 stars</strong></div>
-      <div class="meter" style="margin-top:6px;"><div class="meter-fill" style="width:45%"></div></div>
-      <div class="small muted" style="margin-top:6px;">Personalized codes prevent sharing; hiding spots claim on tap.</div>
-    </div>
-    <div class="grid-2">
-      <button class="btn-compact" onclick="showToast('Hiding spot claimed')">Claim spot</button>
-      <button class="btn-compact" onclick="showToast('Personal code entry ready')">Enter code</button>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Seasonal logo reverts automatically</span>
-      <span class="small sans bold">Event</span>
-    </div>
-  </div>`;
-}
-
-function renderArtGallery() {
-  const perPage = 9;
-  const totalPages = Math.max(1, Math.ceil(ALL_SPLIT_FILES.length / perPage));
-  state.pages.gallery = Math.min(state.pages.gallery, totalPages - 1);
-  const slice = ALL_SPLIT_FILES.slice(state.pages.gallery * perPage, state.pages.gallery * perPage + perPage);
-
-  return `
-  <div class="screen">
-    <div class="row-between small muted sans">
-      <span>All 112 split/ art files</span>
-      <span>Root logos wired</span>
-    </div>
-    <div class="grid-3">
-      ${slice.map(f => `
-        <div class="tile" style="cursor:default;">
-          <img class="tile-img" src="${SPLIT_URL}${f}" alt="${f}">
-          <span class="muted sans" style="font-size:0.66em; word-break:break-all;">${f}</span>
-        </div>
-      `).join('')}
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="state.pages.gallery=Math.max(0,state.pages.gallery-1);render()">Previous</button>
-      <span class="small sans bold">Page ${state.pages.gallery + 1} of ${totalPages}</span>
-      <button class="btn-compact" onclick="state.pages.gallery=Math.min(${totalPages - 1},state.pages.gallery+1);render()">Next</button>
-    </div>
-  </div>`;
-}
-
-function renderDms() {
-  const active = state.dms.find(d => d.id === state.filters.activeDm) || state.dms[0];
-  return `
-  <div class="screen">
-    <div class="tabs">
-      ${state.dms.map(d => `<button class="tab ${d.id===active.id?'is-active':''}" onclick="state.filters.activeDm='${d.id}';render()">${d.user}${d.status==='request'?' [req]':''}</button>`).join('')}
-    </div>
-    <div class="card list-stack">
-      <div class="row-between small sans">
-        <span>${userLabel(active.user, active.role)}</span>
-        <strong>${active.seen ? 'Read [eye]' : 'Unread'}</strong>
-      </div>
-      ${active.messages.map(m => `<div class="card-tinted small"><strong>${m.from}:</strong> ${m.text} <span class="muted">(${m.time})</span></div>`).join('')}
-    </div>
-    <div class="row">
-      <input type="text" placeholder="Message ${active.user}...">
-      <button class="btn-primary" onclick="showToast('DM demo sent')">Send</button>
-    </div>
-  </div>`;
-}
-
-function renderNeighborhood() {
-  return `
-  <div class="screen">
-    <div class="row">
-      <input type="text" placeholder="Share a post (rate-limited)...">
-      <button class="btn-primary" onclick="showToast('Neighborhood post added')">Post</button>
-    </div>
-    <div class="list-stack">
-      ${state.neighborhood.map(n => `
-        <div class="card">
-          <div class="row-between small sans"><span>${userLabel(n.author, n.role)}</span><span class="muted">${n.time}</span></div>
-          <div class="small" style="margin:4px 0;">${n.text}</div>
-          <button class="btn-compact" onclick="showToast('${n.comments} comments on post')">Comments (${n.comments})</button>
-        </div>
-      `).join('')}
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Neighborhood feed</span>
-      <span class="small sans bold">Page 1 of 1</span>
-    </div>
-  </div>`;
-}
-
-function renderSuggestions() {
-  const tab = state.filters.sugTab;
-  const list = state.suggestions.filter(s => s.status === tab);
-  return `
-  <div class="screen">
-    <div class="tabs">
-      ${['open','completed','rejected'].map(t => `<button class="tab ${tab===t?'is-active':''}" onclick="state.filters.sugTab='${t}';render()">${t}</button>`).join('')}
-    </div>
-    <div class="list-stack">
-      ${list.map(s => `
-        <div class="card row-between">
-          <div>
-            <div class="small bold sans">${s.title}</div>
-            <div class="small muted">by ${s.author} · ${s.comments} comments</div>
-          </div>
-          <button class="btn-compact" onclick="showToast('Vote recorded')">Vote (${s.votes})</button>
-        </div>
-      `).join('') || '<div class="card muted">No items in this tab.</div>'}
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="showToast('New suggestion form ready')">New idea</button>
-      <span class="small sans bold">${tab}</span>
-    </div>
-  </div>`;
-}
-
-function renderBlog() {
-  const pages = [
-    { title: 'Designing for e-ink screens', body: 'Page 1 of 2: Slow refresh rates favor clear borders, high contrast text, and zero background motion.' },
-    { title: 'Designing for e-ink screens', body: 'Page 2 of 2: Keeping the exact Firebase node names preserves every existing account, pet, and XP bucket.' }
-  ];
-  const p = pages[state.filters.blogPage];
-  return `
-  <div class="screen">
-    <div class="card" style="flex:1;">
-      <div class="bold sans" style="font-size:1.1em;">${p.title}</div>
-      <div class="small muted sans" style="margin:4px 0 8px;">by <span class="mod-name">chickn</span> [✓ founder]</div>
-      <p>${p.body}</p>
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="state.filters.blogPage=0;render()">Previous page</button>
-      <span class="small sans bold">Page ${state.filters.blogPage+1} of 2</span>
-      <button class="btn-compact" onclick="state.filters.blogPage=1;render()">Next page</button>
-    </div>
-  </div>`;
-}
-
-function renderDocs() {
-  return `
-  <div class="screen">
-    <div class="row-between small sans"><strong>Reading notes</strong><span class="muted">Autosave active</span></div>
-    <textarea style="flex:1;" oninput="state.docsText=this.value">${state.docsText}</textarea>
-    <div class="row">
-      <button class="btn-compact" onclick="showToast('Share by username ready')">Share</button>
-      <button class="btn-compact" onclick="showToast('Exported .txt')">Download .txt</button>
-    </div>
-  </div>`;
-}
-
-function renderNotes() {
-  return `
-  <div class="screen">
-    <div class="small muted sans">Personal notes</div>
-    <textarea style="flex:1;" oninput="state.notesText=this.value">${state.notesText}</textarea>
-    <div class="pager">
-      <span class="small muted sans">Notes</span>
-      <button class="btn-compact" onclick="showToast('Note saved')">Save</button>
-    </div>
-  </div>`;
-}
-
-function renderPoems() {
-  return `
-  <div class="screen">
-    <div class="card">
-      <div class="bold sans">Ink and paper</div>
-      <div class="small muted sans">by bookworm99 · 4 comments</div>
-      <p style="margin-top:8px;">Quiet words on a crisp screen,<br>small rooms where friends are seen.</p>
-      <div class="row" style="margin-top:10px;">
-        <button class="btn-compact" onclick="showToast('Downloaded .txt')">Download .txt</button>
-        <button class="btn-compact" onclick="showToast('Comments opened')">Comments</button>
-      </div>
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="showToast('Publish poem or story')">Publish</button>
-      <span class="small sans bold">Poems / stories</span>
-    </div>
-  </div>`;
-}
-
-function renderPoxel() {
-  return `
-  <div class="screen">
-    <div class="row-between small sans">
-      <span>Poxel 8x8 canvas (16x16 / 32x32 in full)</span>
-      <button class="btn-compact" onclick="state.poxelPixels.fill('#ffffff');render()">Clear</button>
-    </div>
-    <div class="poxel-grid">
-      ${state.poxelPixels.map((c,i) => `<div class="poxel-cell" style="background:${c}" onclick="state.poxelPixels[${i}]=state.poxelColor;render()"></div>`).join('')}
-    </div>
-    <div class="row wrap" style="justify-content:center;">
-      ${['#000000','#666666','#974b66','#f8dbe5','#ffffff'].map(col => `<button class="btn-compact ${state.poxelColor===col?'is-selected':''}" style="background:${col};color:${col==='#ffffff'||col==='#f8dbe5'?'#000':'#fff'}" onclick="state.poxelColor='${col}';render()">${col}</button>`).join('')}
-    </div>
-    <div class="pager">
-      <button class="btn-compact" onclick="showToast('Saved to gallery')">Save</button>
-      <button class="btn-primary" onclick="showToast('Set as profile picture')">Set as PFP</button>
-    </div>
-  </div>`;
-}
-
-function renderAi() {
-  return `
-  <div class="screen">
-    <div class="small muted sans">Daily limit: 14 / 15 left · optional on-device API key</div>
-    <div class="list-stack">
-      ${state.aiMessages.map(m => `<div class="card-tinted small"><strong>${m.from}:</strong> ${m.text}</div>`).join('')}
-    </div>
-    <div class="row">
-      <input id="ai-in" type="text" placeholder="Ask a question...">
-      <button class="btn-primary" onclick="const v=document.getElementById('ai-in').value.trim(); if(v){state.aiMessages.push({from:'you',text:v},{from:'ai',text:'Demo reply: '+v});render();}">Ask</button>
-    </div>
-  </div>`;
-}
-
-function renderWiki() {
-  return `
-  <div class="screen">
-    <div class="row">
-      <input type="text" placeholder="Search Wikipedia...">
-      <button class="btn-compact" onclick="showToast('Article search ready')">Search</button>
-    </div>
-    <div class="card">
-      <div class="bold sans">Featured: Electronic paper</div>
-      <p style="margin-top:4px;">Display technology that reflects light like paper, comfortable to read in bright light without glare.</p>
-    </div>
-    <div class="grid-3">
-      <button class="btn-compact" onclick="showToast('On this day')">On this day</button>
-      <button class="btn-compact" onclick="showToast('Random article')">Random</button>
-      <button class="btn-compact" onclick="showToast('Saved articles')">Saved</button>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Wikipedia</span>
-      <span class="small sans bold">Reader</span>
-    </div>
-  </div>`;
-}
-
-function renderWeather() {
-  return `
-  <div class="screen">
-    <div class="card">
-      <div class="bold sans">Navarre, FL (demo)</div>
-      <div class="sans" style="font-size:1.45em; font-weight:700; margin-top:2px;">64 F · Clear</div>
-      <div class="small muted sans">Humidity: 48% · Wind: 7 mph</div>
-    </div>
-    <div class="grid-3">
-      <div class="card-tinted small sans"><strong>Fri</strong><br>66 / 50 F</div>
-      <div class="card-tinted small sans"><strong>Sat</strong><br>68 / 52 F</div>
-      <div class="card-tinted small sans"><strong>Sun</strong><br>65 / 49 F</div>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Static forecast</span>
-      <span class="small sans bold">Weather</span>
-    </div>
-  </div>`;
-}
-
-function renderNews() {
-  return `
-  <div class="screen">
-    <div class="list-stack">
-      <div class="card"><div class="bold small sans">Libraries expand e-reader lending programs</div><div class="small muted sans">2h ago</div></div>
-      <div class="card"><div class="bold small sans">Minimal web apps gain fans on school devices</div><div class="small muted sans">5h ago</div></div>
-      <div class="card"><div class="bold small sans">New winter reading challenge announced</div><div class="small muted sans">1d ago</div></div>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">News</span>
-      <span class="small sans bold">Page 1 of 1</span>
-    </div>
-  </div>`;
-}
-
-function renderMaps() {
-  return `
-  <div class="screen">
-    <div class="card-tinted small sans">Readium+ feature: step-by-step text directions</div>
-    <div class="row">
-      <input type="text" placeholder="Origin...">
-      <input type="text" placeholder="Destination...">
-    </div>
-    <div class="card list-stack" style="flex:0;">
-      <div class="small">1. Head north on Main St (0.4 mi)</div>
-      <div class="small">2. Turn right onto Oak Ave (0.8 mi)</div>
-      <div class="small">3. Arrive on the left</div>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Readium+ active</span>
-      <span class="small sans bold">Maps</span>
-    </div>
-  </div>`;
-}
-
-function renderReddit() {
-  return `
-  <div class="screen">
-    <div class="card">
-      <div class="bold sans">Reddit reader (Readium+)</div>
-      <div class="small muted sans">Pending API approval · sample items shown</div>
-    </div>
-    <div class="card-tinted small"><strong>r/books:</strong> Favorite short reads under 200 pages?</div>
-    <div class="card-tinted small"><strong>r/kindle:</strong> Best fonts for bright daylight reading.</div>
-    <div class="pager">
-      <span class="small muted sans">Readium+</span>
-      <span class="small sans bold">Reddit</span>
-    </div>
-  </div>`;
-}
-
-function renderPinterest() {
-  return `
-  <div class="screen">
-    <div class="card" style="text-align:center;">
-      <div class="bold sans">Pinterest</div>
-      <div class="small muted" style="margin-top:4px;">Connecting soon — dedicated screen ready.</div>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Connecting soon</span>
-      <span class="small sans bold">Pinterest</span>
-    </div>
-  </div>`;
-}
-
-function renderMail() {
-  return `
-  <div class="screen">
-    <div class="small muted sans">Read-only mail shell (beta)</div>
-    <div class="card"><div class="bold small sans">Welcome to Readium</div><div class="small muted sans">from: chickn — Glad you are here.</div></div>
-    <div class="card"><div class="bold small sans">Event day 12 note</div><div class="small muted sans">from: system — New puzzle available.</div></div>
-    <div class="pager">
-      <span class="small muted sans">Beta · read-only</span>
-      <span class="small sans bold">Mail</span>
-    </div>
-  </div>`;
-}
-
-function renderChangelog() {
-  return `
-  <div class="screen">
-    <div class="list-stack">
-      <div class="card"><div class="bold sans">Clean e-ink UI pass</div><div class="small muted sans">High-contrast borders, 44px tap targets, no hover or motion clutter.</div></div>
-      <div class="card"><div class="bold sans">Full split/ art gallery</div><div class="small muted sans">All 112 split/ assets and root logos wired via readium.ink URLs.</div></div>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Readium updates</span>
-      <span class="small sans bold">Changelog</span>
-    </div>
-  </div>`;
-}
-
-function renderInvite() {
-  return `
-  <div class="screen">
-    <div class="card">
-      <div class="bold sans">Invite friends</div>
-      <div class="small muted sans">Link: https://readium.ink</div>
-      <div class="card-tinted small" style="margin-top:8px;">"Join me on Readium — a chat and reading space built for Kindle screens."</div>
-      <button class="btn-primary" style="margin-top:8px;" onclick="showToast('Invite text copied')">Copy invite text</button>
-    </div>
-    <div class="pager">
-      <span class="small muted sans">Shareable link</span>
-      <span class="small sans bold">Invite</span>
-    </div>
-  </div>`;
-}
-
-render();
+  renderChat();
 </script>
 </body>
 </html>
