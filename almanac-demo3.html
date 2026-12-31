@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Readium — Stage 3 Kindle Demo</title>
+  <link rel="icon" href="favicon.ico" />
+  <style>
+    :root {
+      --paper: #FFFFFF;
+      --ink: #000000;
+      --muted: #E6E6E6;
+      --accent: #000000;
+      --accent-text: #FFFFFF;
+      --font-size: 15px;
+      --tap-min: 42px;
+      --max-w: 536px;
+    }
+
+    html.theme-dark {
+      --paper: #111111;
+      --ink: #F4F4F4;
+      --muted: #262626;
+      --accent: #F4F4F4;
+      --accent-text: #111111;
+    }
+
+    html.theme-pastel {
+      --paper: #fff0f5;
+      --ink: #974b66;
+      --muted: #f8dbe5;
+      --accent: #974b66;
+      --accent-text: #fff0f5;
+    }
+
+    html.theme-dark.theme-pastel {
+      --paper: #1B1216;
+      --ink: #f8dbe5;
+      --muted: #38212B;
+      --accent: #f8dbe5;
+      --accent-text: #1B1216;
+    }
+
+    html.text-large {
+      --font-size: 18px;
+      --tap-min: 48px;
+    }
+
+    html.mode-pc {
+      --max-w: 1080px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0 auto;
+      max-width: var(--max-w);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Amazon Ember", Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    body.zero-scroll {
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.scroll-chat {
+      min-height: 100dvh;
+      overflow-y: auto;
+    }
+
+    .mono {
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .mod-name {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .view-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 8px 10px;
+      gap: 8px;
+    }
+
+    .panel {
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 2px 2px 0 var(--ink);
+      padding: 8px 10px;
+    }
+
+    .panel-muted {
+      background: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: var(--tap-min);
+      padding: 4px 8px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92em;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 3px 7px;
+      font-size: 0.85em;
+    }
+
+    .btn.active, .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    input[type="text"] {
+      min-height: 36px;
+      padding: 4px 8px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92em;
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 44px;
+      padding: 4px 8px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper);
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 0.92em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .dock {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 48px;
+      border-top: 2px solid var(--ink);
+      background: var(--paper);
+      flex-shrink: 0;
+    }
+
+    .dock button {
+      border: 0;
+      border-right: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 0.9em;
+      cursor: pointer;
+    }
+
+    .dock button:last-child {
+      border-right: 0;
+    }
+
+    .dock button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .logo-img {
+      max-height: 46px;
+      max-width: 240px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .logo-fallback {
+      display: inline-block;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      padding: 3px 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+    }
+
+    .game-tile {
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.78em;
+      font-weight: 700;
+      min-height: 74px;
+    }
+
+    .game-tile img {
+      width: 36px;
+      height: 36px;
+      object-fit: cover;
+      border: 1px solid var(--ink);
+      background: var(--muted);
+    }
+
+    .game-art-code {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--ink);
+      background: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85em;
+    }
+
+    .chat-scroll-feed {
+      flex: 1;
+      overflow-y: auto;
+      border: 2px solid var(--ink);
+      padding: 6px;
+      background: var(--paper);
+    }
+
+    .msg-item {
+      border: 1px solid var(--ink);
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .msg-item.selected {
+      background: var(--muted);
+      border-width: 2px;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dotted var(--ink);
+    }
+
+    .pfp-box {
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--ink);
+      background: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.72em;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-bottom: 1px dotted var(--ink);
+      font-size: 0.9em;
+    }
+
+    .lb-row.you {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      border-bottom: 0;
+    }
+
+    html.mode-pc .home-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="zero-scroll">
+
+  <!-- Top Utility Bar -->
+  <header class="topbar">
+    <button class="btn btn-sm mono" id="topLeftBtn" onclick="navigate('home')">&lt; HOME</button>
+    <div class="topbar-title" id="screenTitle">READIUM // HOME</div>
+    <div style="display:flex;gap:4px;">
+      <button class="btn btn-sm mono" onclick="showStatus('@Inbox (sample): @alex_mod mentioned you in #main.')">@2</button>
+      <button class="btn btn-sm mono" onclick="navigate('settings')">CFG</button>
+    </div>
+  </header>
+
+  <!-- Status Strip -->
+  <div class="panel panel-muted hidden" id="statusBar" style="margin:6px 10px 0;font-size:0.85em;" onclick="this.classList.add('hidden')">
+    <span id="statusText"></span> <span class="mono">[TAP TO CLOSE]</span>
+  </div>
+
+  <!-- ================= 1. HOME (Zero-scroll, Dock ON) ================= -->
+  <main id="screenHome" class="view-shell hidden">
+    <div class="panel panel-muted">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <img id="brandLogoImg" class="logo-img" src="logo.png" alt="Readium Logo" onerror="this.classList.add('hidden');document.getElementById('brandLogoFallback').classList.remove('hidden');" />
+        <span id="brandLogoFallback" class="logo-fallback hidden">[ READIUM ]</span>
+        <button class="btn btn-sm mono" id="seasonLogoBtn" onclick="toggleSeasonalLogo()">LOGO: STD</button>
+      </div>
+      <div class="mono" style="margin-top:6px;font-size:0.84em;">welcome to readium! -chickn (the founder)</div>
+    </div>
+
+    <div class="home-grid">
+      <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">
+        <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span class="mono" style="font-size:0.84em;font-weight:700;">EVENT: JAN STAR HUNT (93 PUZZLES)</span>
+          <button class="btn btn-sm mono" onclick="navigate('event')">OPEN &gt;</button>
+        </div>
+
+        <div class="panel">
+          <div class="mono" style="font-size:0.8em;font-weight:700;margin-bottom:6px;">PINNED APPS</div>
+          <div class="grid-2">
+            <button class="btn" onclick="navigate('chat')">#MAIN CHAT</button>
+            <button class="btn" onclick="navigate('games')">GAMES GRID</button>
+            <button class="btn" onclick="navigate('pets')">PETS ROOM</button>
+            <button class="btn" onclick="navigate('apps')">ALL APPS</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="grid-4">
+            <button class="btn btn-sm mono" onclick="navigate('leaderboard')">LB</button>
+            <button class="btn btn-sm mono" onclick="navigate('store')">STORE</button>
+            <button class="btn btn-sm mono" onclick="navigate('profile')">ME</button>
+            <button class="btn btn-sm mono" onclick="navigate('mod')">MOD/FND</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="homeOnlinePanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span class="mono" style="font-size:0.8em;font-weight:700;">ONLINE NOW (4)</span>
+          <button class="btn btn-sm mono" onclick="toggleOnlinePanel()">HIDE</button>
+        </div>
+        <div id="homeOnlineRows" style="font-size:0.86em;">
+          <div>chickn &#10003; <span class="mono">[frog]</span></div>
+          <div><span class="mod-name">alex_mod</span> <span class="mono">[cat]</span></div>
+          <div>maya_k <span class="mono">[penguin]</span></div>
+          <div>leo_p <span class="mono">[dog]</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= 2. CHAT ROOM (Scrolls, Dock OFF) ================= -->
+  <main id="screenChat" class="view-shell hidden" style="height:auto;flex:none;">
+    <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <button class="btn btn-sm btn-primary mono" id="chatRoomBtn" onclick="navigate('rooms')">[*] #MAIN [ROOMS]</button>
+      <button class="btn btn-sm mono" onclick="showStatus('Poll: Next game night? Chess (64%) vs Fishing (36%)')">POLLS</button>
+    </div>
+
+    <div class="panel panel-muted" style="border-style:dashed;font-size:0.84em;">
+      <strong>PIN:</strong> Keep chat clean on school Kindles. No event puzzle spoilers.
+    </div>
+
+    <div class="chat-scroll-feed" id="chatFeed" style="max-height:54dvh;"></div>
+
+    <div class="panel panel-muted hidden" id="replyBanner" style="font-size:0.84em;display:flex;justify-content:space-between;align-items:center;">
+      <span>Replying to <strong id="replyUserText"></strong></span>
+      <button class="btn btn-sm mono" onclick="clearReply()">X</button>
+    </div>
+
+    <form class="panel" style="display:flex;flex-direction:column;gap:6px;" onsubmit="handleSendChat(event)">
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="btn btn-sm mono" onclick="appendComposer('@chickn ')">@MENTION</button>
+        <button type="button" class="btn btn-sm mono" onclick="appendComposer('(o_o) ')">(o_o)</button>
+        <button type="button" class="btn btn-sm mono" onclick="appendComposer('^w^ ')">^w^</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="chatInput" placeholder="Message room..." autocomplete="off" />
+        <button type="submit" class="btn btn-sm btn-primary mono">SEND</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- ================= 3. ROOM PICKER (Zero-scroll, Dock OFF) ================= -->
+  <main id="screenRooms" class="view-shell hidden">
+    <div class="panel">
+      <input type="text" id="roomFilterInput" placeholder="Search public/private/starred rooms..." oninput="state.roomPage=1;renderRooms()" />
+    </div>
+    <div id="roomsPageList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <div class="pager">
+      <button class="btn btn-sm mono" onclick="changePage('roomPage', -1, renderRooms)">&lt; PREV</button>
+      <span class="mono" id="roomPageLabel">PAGE 1/1</span>
+      <button class="btn btn-sm mono" onclick="changePage('roomPage', 1, renderRooms)">NEXT &gt;</button>
+    </div>
+  </main>
+
+  <!-- ================= 4. ALL-APPS (Zero-scroll, Dock ON) ================= -->
+  <main id="screenApps" class="view-shell hidden">
+    <div class="panel" style="display:flex;flex-direction:column;gap:6px;">
+      <input type="text" id="appFilterInput" placeholder="Search apps..." oninput="state.appPage=1;renderApps()" />
+      <div class="grid-4" id="appCatTabs">
+        <button class="btn btn-sm mono active" data-cat="ALL" onclick="setAppCat('ALL')">ALL</button>
+        <button class="btn btn-sm mono" data-cat="SOCIAL" onclick="setAppCat('SOCIAL')">SOCIAL</button>
+        <button class="btn btn-sm mono" data-cat="TOOLS" onclick="setAppCat('TOOLS')">TOOLS</button>
+        <button class="btn btn-sm mono" data-cat="R+" onclick="setAppCat('R+')">R+/MORE</button>
+      </div>
+    </div>
+    <div class="grid-2" id="appsGridPage"></div>
+    <div class="pager">
+      <button class="btn btn-sm mono" onclick="changePage('appPage', -1, renderApps)">&lt; PREV</button>
+      <span class="mono" id="appPageLabel">PAGE 1/1</span>
+      <button class="btn btn-sm mono" onclick="changePage('appPage', 1, renderApps)">NEXT &gt;</button>
+    </div>
+  </main>
+
+  <!-- ================= 5. GAMES GRID (3-across, Zero-scroll, Dock OFF) ================= -->
+  <main id="screenGames" class="view-shell hidden">
+    <div class="panel" style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="mono" style="font-size:0.84em;font-weight:700;">GAMES (3-ACROSS)</span>
+      <span class="mono" style="font-size:0.8em;">21 TITLES</span>
+    </div>
+    <div class="grid-3" id="gamesGrid3"></div>
+    <div class="pager">
+      <button class="btn btn-sm mono" onclick="changePage('gamePage', -1, renderGames)">&lt; PREV</button>
+      <span class="mono" id="gamePageLabel">PAGE 1/3</span>
+      <button class="btn btn-sm mono" onclick="changePage('gamePage', 1, renderGames)">NEXT &gt;</button>
+    </div>
+  </main>
+
+  <!-- ================= 6. PROFILE (Zero-scroll, Dock ON) ================= -->
+  <main id="screenProfile" class="view-shell hidden">
+    <div class="panel">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="pfp-box" style="width:48px;height:48px;font-size:1em;">MK</div>
+        <div>
+          <div><strong>maya_k</strong> <span class="mono">[penguin]</span></div>
+          <div class="mono" style="font-size:0.82em;">4,250 XP &middot; Joined Oct 2025</div>
+          <div class="mono" style="font-size:0.78em;margin-top:2px;">BADGES: [READIUM+] [STAR HUNT]</div>
+        </div>
+      </div>
+      <div class="panel panel-muted" style="margin-top:8px;font-size:0.86em;">
+        Bio: Reading on Kindle at school.
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-sm mono" onclick="navigate('pets')">PET ROOM</button>
+        <button class="btn btn-sm mono" onclick="navigate('settings')">SETTINGS</button>
+        <button class="btn btn-sm mono" onclick="showStatus('16x16 PFP opens in Poxel pixel studio.')">SET 16x16 PFP</button>
+        <button class="btn btn-sm mono" onclick="showStatus('10-char device transfer code (15m) in Settings.')">DEVICE CODE</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= 7. STORE (Zero-scroll, Dock ON) ================= -->
+  <main id="screenStore" class="view-shell hidden">
+    <div class="panel" style="background:var(--accent);color:var(--accent-text);display:flex;justify-content:space-between;">
+      <span class="mono" style="font-weight:700;">XP: <span id="storeXpCount">4,250</span></span>
+      <span class="mono" id="storeBoostFlag">2x BOOST: OFF</span>
+    </div>
+    <div class="grid-3">
+      <button class="btn btn-sm mono active" id="stTabXp" onclick="setStoreTab('xp')">XP ITEMS</button>
+      <button class="btn btn-sm mono" id="stTabPlus" onclick="setStoreTab('plus')">READIUM+</button>
+      <button class="btn btn-sm mono" id="stTabMoney" onclick="setStoreTab('money')">BETA/PACKS</button>
+    </div>
+    <div id="storePageList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <div class="pager">
+      <button class="btn btn-sm mono" onclick="changePage('storePage', -1, renderStore)">&lt; PREV</button>
+      <span class="mono" id="storePageLabel">PAGE 1/1</span>
+      <button class="btn btn-sm mono" onclick="changePage('storePage', 1, renderStore)">NEXT &gt;</button>
+    </div>
+  </main>
+
+  <!-- ================= 8. PETS (Zero-scroll, Dock ON) ================= -->
+  <main id="screenPets" class="view-shell hidden">
+    <div class="panel panel-muted" style="text-align:center;">
+      <div class="mono" style="font-size:0.78em;">ROOM: SNOWY POND &middot; POSE: WAVE</div>
+      <div class="mono" style="font-size:1.5em;font-weight:700;margin:4px 0;" id="petFace">(^v^)</div>
+      <div><strong>Pippin</strong> (Penguin, Lv.4) &middot; <em>"Loves sardines."</em></div>
+    </div>
+    <div class="panel">
+      <div class="mono" style="font-size:0.86em;" id="petHungerText">HUNGER    [########--] 80%</div>
+      <div class="mono" style="font-size:0.86em;margin-top:4px;" id="petHappyText">HAPPINESS [######----] 60%</div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-sm mono" onclick="runPetAction('feed')">FEED (+10)</button>
+        <button class="btn btn-sm mono" onclick="runPetAction('play')">PLAY (+10)</button>
+        <button class="btn btn-sm mono" onclick="runPetAction('trick')">TRICK</button>
+        <button class="btn btn-sm mono" onclick="showStatus('Customize name, color, pose, bio, background.')">ROOM STYLE</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= 9. LEADERBOARD (Zero-scroll, Dock ON) ================= -->
+  <main id="screenLeaderboard" class="view-shell hidden">
+    <div class="grid-4">
+      <button class="btn btn-sm mono active" id="lbTab_today" onclick="setLbBucket('today')">TODAY</button>
+      <button class="btn btn-sm mono" id="lbTab_week" onclick="setLbBucket('week')">WEEK</button>
+      <button class="btn btn-sm mono" id="lbTab_month" onclick="setLbBucket('month')">MONTH</button>
+      <button class="btn btn-sm mono" id="lbTab_all" onclick="setLbBucket('all')">ALL</button>
+    </div>
+    <div class="panel" style="padding:0;" id="lbRowsContainer"></div>
+    <div class="pager">
+      <button class="btn btn-sm mono" onclick="changePage('lbPage', -1, renderLeaderboard)">&lt; PREV</button>
+      <span class="mono" id="lbPageLabel">PAGE 1/1</span>
+      <button class="btn btn-sm mono" onclick="changePage('lbPage', 1, renderLeaderboard)">NEXT &gt;</button>
+    </div>
+  </main>
+
+  <!-- ================= 10. SETTINGS (Zero-scroll, Dock ON) ================= -->
+  <main id="screenSettings" class="view-shell hidden">
+    <div class="panel">
+      <div class="mono" style="font-size:0.8em;font-weight:700;margin-bottom:6px;">THEME &amp; DISPLAY</div>
+      <div class="grid-3" style="margin-bottom:6px;">
+        <button class="btn btn-sm mono active" id="optLight" onclick="setColorMode('light')">LIGHT</button>
+        <button class="btn btn-sm mono" id="optDark" onclick="setColorMode('dark')">DARK</button>
+        <button class="btn btn-sm mono" id="optPastel" onclick="setColorMode('pastel')">PASTEL</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-sm mono" id="optLarge" onclick="toggleOpt('text-large', 'optLarge')">LARGE TEXT</button>
+        <button class="btn btn-sm mono" id="optPc" onclick="toggleOpt('mode-pc', 'optPc')">PC MODE</button>
+        <button class="btn btn-sm mono" id="optClock" onclick="toggleClockFormat()">CLOCK: 12H</button>
+        <button class="btn btn-sm mono" onclick="showStatus('10-char transfer code valid 15m (Firebase node).')">TRANSFER CODE</button>
+      </div>
+    </div>
+    <div class="panel">
+      <button class="btn btn-sm btn-block mono" onclick="showStatus('Log out requires confirmation in full auth flow.')">LOG OUT (CONFIRM)</button>
+    </div>
+  </main>
+
+  <!-- ================= 11. MOD & FOUNDER (Zero-scroll, Dock ON) ================= -->
+  <main id="screenMod" class="view-shell hidden">
+    <div class="grid-3">
+      <button class="btn btn-sm mono active" id="modTabRep" onclick="setModTab('reports')">REPORTS</button>
+      <button class="btn btn-sm mono" id="modTabBan" onclick="setModTab('bans')">BANS</button>
+      <button class="btn btn-sm mono" id="modTabFnd" onclick="setModTab('founder')">FOUNDER</button>
+    </div>
+    <div id="modBody" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </main>
+
+  <!-- ================= 12. EVENT SCREEN (Zero-scroll, Dock ON) ================= -->
+  <main id="screenEvent" class="view-shell hidden">
+    <div class="panel panel-muted">
+      <div class="mono" style="font-weight:700;">JAN LUNAR NEW YEAR STAR HUNT</div>
+      <div class="mono" style="font-size:0.82em;">TEAM: LANTERN &middot; DAILY CAP: <span id="evCapText">2/5</span></div>
+    </div>
+    <div class="panel">
+      <div class="mono" style="font-size:0.82em;font-weight:700;margin-bottom:6px;">VILLAGE HIDING SPOTS (TAP TO CLAIM)</div>
+      <div class="grid-3">
+        <button class="btn btn-sm mono" onclick="claimSpot(this)">GATE A</button>
+        <button class="btn btn-sm mono" onclick="claimSpot(this)">DOCK B</button>
+        <button class="btn btn-sm mono" onclick="claimSpot(this)">ROOF C</button>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;">
+        <input type="text" id="puzzleCodeInput" placeholder="Enter personalized puzzle code..." />
+        <button class="btn btn-sm btn-primary mono" onclick="checkPuzzleCode()">CHECK</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Dock (HOME / APPS / ME ONLY — hidden in Chat & Games & Rooms) -->
+  <nav class="dock" id="bottomDock" aria-label="Bottom navigation">
+    <button class="active" id="dock_home" onclick="navigate('home')">HOME</button>
+    <button id="dock_chat" onclick="navigate('chat')">CHAT</button>
+    <button id="dock_apps" onclick="navigate('apps')">APPS</button>
+    <button id="dock_profile" onclick="navigate('profile')">ME</button>
+  </nav>
+
+  <script>
+    const state = {
+      screen: "home",
+      seasonalLogo: false,
+      room: "main",
+      roomPage: 1,
+      appCat: "ALL",
+      appPage: 1,
+      gamePage: 1,
+      storeTab: "xp",
+      storePage: 1,
+      lbBucket: "today",
+      lbPage: 1,
+      modTab: "reports",
+      use24h: false,
+      selectedMsg: null,
+      replyTarget: null,
+      xp: 4250,
+      boostOn: false,
+      ownedItems: [],
+      petHunger: 80,
+      petHappy: 60,
+      evClaims: 2,
+      rooms: [
+        { id: "main", name: "#main", kind: "Public", star: true, note: "Main room" },
+        { id: "study", name: "#study-hall", kind: "Public", star: true, note: "Study & reading" },
+        { id: "plus", name: "#readium-plus", kind: "Private", star: false, note: "Readium+ lounge" },
+        { id: "games", name: "#games-room", kind: "Public", star: false, note: "High scores" }
+      ],
+      chats: {
+        main: [
+          { id: "c1", u: "chickn", pfp: "CH", role: "founder", pet: "frog", t: 765, txt: "Stage 3 demo live! Only Chat scrolls; tap a message for actions.", rx: { "^w^": 3 }, rep: false },
+          { id: "c2", u: "alex_mod", pfp: "AX", role: "mod", pet: "cat", t: 771, txt: "Room switcher is a full-screen list now. Pastel uses #fff0f5 / #f8dbe5 / #974b66.", rx: { "[ok]": 2 }, rep: false },
+          { id: "c3", u: "maya_k", pfp: "MK", role: "user", pet: "penguin", t: 778, txt: "Testing scrolling chat on Kindle while other screens stay 1-viewport.", rx: {}, rep: false }
+        ],
+        study: [{ id: "c4", u: "leo_p", pfp: "LP", role: "user", pet: "dog", t: 740, txt: "Anyone doing Star Hunt puzzle #12?", rx: {}, rep: false }],
+        plus: [{ id: "c5", u: "chickn", pfp: "CH", role: "founder", pet: "frog", t: 700, txt: "Readium+ sample room.", rx: {}, rep: false }],
+        games: [{ id: "c6", u: "maya_k", pfp: "MK", role: "user", pet: "penguin", t: 750, txt: "Testing games grid.", rx: {}, rep: false }]
+      },
+      apps: [
+        { name: "DMs & Groups", cat: "SOCIAL" }, { name: "Neighborhood", cat: "SOCIAL" },
+        { name: "Suggestions", cat: "SOCIAL" }, { name: "Blog", cat: "SOCIAL" },
+        { name: "Invite Friends", cat: "SOCIAL" }, { name: "Docs", cat: "TOOLS" },
+        { name: "Notes", cat: "TOOLS" }, { name: "Poems/Stories", cat: "TOOLS" },
+        { name: "Poxel Studio", cat: "TOOLS" }, { name: "AI Assistant", cat: "TOOLS" },
+        { name: "Wikipedia", cat: "TOOLS" }, { name: "Weather", cat: "TOOLS" },
+        { name: "News", cat: "TOOLS" }, { name: "Maps (R+)", cat: "R+" },
+        { name: "Reddit (R+)", cat: "R+" }, { name: "Pinterest", cat: "R+" },
+        { name: "Mail (Beta)", cat: "R+" }, { name: "Changelog", cat: "R+" }
+      ],
+      // Only confirmed game tile art files are bound; unconfirmed ones have art: null
+      games: [
+        ["Tic-Tac-Toe", "split/tic-tac-toe.png", "TTT"],
+        ["Connect Four", "split/connect-four.png", "C4"],
+        ["Chess", "split/chess.png", "CHS"],
+        ["Solitaire", "split/solitaire.png", "SOL"],
+        ["2048", "split/2048.png", "2048"],
+        ["Life Sim", "split/life-sim.png", "LIFE"],
+        ["Game of Life", "split/zaya-s-game-of-life.png", "GOL"],
+        ["Alchemy", "split/alchemy.png", "ALC"],
+        ["Pictionary", "split/pictionary.png", "PIC"],
+        ["Would You Rather", "split/would-you-rather.jpg", "WYR"],
+        ["Critter Catch", "split/critter-catch.png", "CRT"],
+        ["Fishing", null, "FSH"],
+        ["Cooking", null, "CKG"],
+        ["Quiz", null, "QUZ"],
+        ["Outbreak", "split/outbreak.png", "OBK"],
+        ["Oregon Trail", "split/oregon-trail.jpg", "ORG"],
+        ["Starfall", "split/starfall.png", "STR"],
+        ["Cookie Clicker", "split/cookie-clicker.png", "CKC"],
+        ["Dino Runner", null, "DIN"],
+        ["Crossy Run", null, "CRS"],
+        ["Spin Wheel", null, "SPN"]
+      ],
+      store: {
+        xp: [
+          { id: "boost", title: "2x XP Boost (24h)", cost: 500 },
+          { id: "box", title: "Mystery Box", cost: 300 },
+          { id: "theme1", title: "Profile Theme: Ink", cost: 600 },
+          { id: "theme2", title: "Profile Theme: Slate", cost: 600 }
+        ],
+        plus: [
+          { id: "rplus30", title: "Readium+ (30 Days)", cost: "$3 Venmo" },
+          { id: "rplus90", title: "Readium+ (90d Stack)", cost: "$9 Venmo" }
+        ],
+        money: [
+          { id: "beta2", title: "Beta Site Access", cost: "$2 Venmo" },
+          { id: "xppack", title: "XP Pack (+2,500 XP)", cost: "$2 Venmo" }
+        ]
+      },
+      lb: {
+        today: [
+          { r: 1, u: "chickn", role: "founder", pet: "frog", xp: 450 },
+          { r: 2, u: "alex_mod", role: "mod", pet: "cat", xp: 320 },
+          { r: 3, u: "maya_k", role: "user", pet: "penguin", xp: 240, you: true }
+        ],
+        week: [
+          { r: 1, u: "alex_mod", role: "mod", pet: "cat", xp: 1910 },
+          { r: 2, u: "chickn", role: "founder", pet: "frog", xp: 1700 },
+          { r: 3, u: "maya_k", role: "user", pet: "penguin", xp: 980, you: true }
+        ],
+        month: [
+          { r: 1, u: "chickn", role: "founder", pet: "frog", xp: 6400 },
+          { r: 2, u: "maya_k", role: "user", pet: "penguin", xp: 4250, you: true }
+        ],
+        all: [
+          { r: 1, u: "chickn", role: "founder", pet: "frog", xp: 49100 },
+          { r: 2, u: "alex_mod", role: "mod", pet: "cat", xp: 32400 },
+          { r: 3, u: "maya_k", role: "user", pet: "penguin", xp: 4250, you: true }
+        ]
+      }
+    };
+
+    const ALL_SCREENS = [
+      "home", "chat", "rooms", "apps", "games",
+      "profile", "store", "pets", "leaderboard", "settings", "mod", "event"
+    ];
+
+    const DOCK_SCREENS = new Set([
+      "home", "apps", "profile", "store", "pets", "leaderboard", "settings", "mod", "event"
+    ]);
+
+    function navigate(sc) {
+      state.screen = sc;
+      ALL_SCREENS.forEach((s) => {
+        const el = document.getElementById("screen" + s.charAt(0).toUpperCase() + s.slice(1));
+        if (el) el.classList.toggle("hidden", s !== sc);
+      });
+
+      const isChat = sc === "chat";
+      document.body.classList.toggle("scroll-chat", isChat);
+      document.body.classList.toggle("zero-scroll", !isChat);
+
+      const showDock = DOCK_SCREENS.has(sc);
+      document.getElementById("bottomDock").classList.toggle("hidden", !showDock);
+      ["home", "chat", "apps", "profile"].forEach((d) => {
+        const b = document.getElementById("dock_" + d);
+        if (b) b.classList.toggle("active", d === sc);
+      });
+
+      const titles = {
+        home: "READIUM // HOME",
+        chat: "READIUM // #" + state.room.toUpperCase(),
+        rooms: "READIUM // ROOMS",
+        apps: "READIUM // ALL APPS",
+        games: "READIUM // GAMES",
+        profile: "READIUM // PROFILE",
+        store: "READIUM // STORE",
+        pets: "READIUM // PETS",
+        leaderboard: "READIUM // LEADERBOARD",
+        settings: "READIUM // SETTINGS",
+        mod: "READIUM // MOD & FOUNDER",
+        event: "READIUM // JAN STAR HUNT"
+      };
+      document.getElementById("screenTitle").textContent = titles[sc] || "READIUM";
+
+      const leftBtn = document.getElementById("topLeftBtn");
+      leftBtn.textContent = sc === "rooms" ? "< CHAT" : "< HOME";
+      leftBtn.onclick = () => navigate(sc === "rooms" ? "chat" : "home");
+
+      if (sc === "chat") renderChat();
+      if (sc === "rooms") renderRooms();
+      if (sc === "apps") renderApps();
+      if (sc === "games") renderGames();
+      if (sc === "store") renderStore();
+      if (sc === "pets") renderPets();
+      if (sc === "leaderboard") renderLeaderboard();
+      if (sc === "mod") renderMod();
+    }
+
+    function showStatus(msg) {
+      document.getElementById("statusText").textContent = msg;
+      document.getElementById("statusBar").classList.remove("hidden");
+    }
+
+    function toggleSeasonalLogo() {
+      state.seasonalLogo = !state.seasonalLogo;
+      const img = document.getElementById("brandLogoImg");
+      const btn = document.getElementById("seasonLogoBtn");
+      img.classList.remove("hidden");
+      document.getElementById("brandLogoFallback").classList.add("hidden");
+      img.src = state.seasonalLogo ? "christmas-logo.gif" : "logo.png";
+      btn.textContent = state.seasonalLogo ? "LOGO: XMAS" : "LOGO: STD";
+    }
+
+    function toggleOnlinePanel() {
+      document.getElementById("homeOnlineRows").classList.toggle("hidden");
+    }
+
+    function fmtTime(mins) {
+      const h24 = Math.floor(mins / 60) % 24;
+      const m = String(mins % 60).padStart(2, "0");
+      if (state.use24h) return String(h24).padStart(2, "0") + ":" + m;
+      const ap = h24 >= 12 ? "PM" : "AM";
+      return (h24 % 12 || 12) + ":" + m + " " + ap;
+    }
+
+    function fmtUser(u, role, pet) {
+      const n = role === "mod" ? `<span class="mod-name">${u}</span>` : `<strong>${u}</strong>`;
+      const f = role === "founder" ? ` <span>&#10003;</span>` : "";
+      return `${n}${f} <span class="mono">[${pet}]</span>`;
+    }
+
+    function changePage(key, delta, fn) {
+      state[key] = Math.max(1, state[key] + delta);
+      fn();
+    }
+
+    function paginate(arr, page, size) {
+      const total = Math.max(1, Math.ceil(arr.length / size));
+      const p = Math.min(Math.max(1, page), total);
+      return { slice: arr.slice((p - 1) * size, p * size), page: p, total };
+    }
+
+    // Chat
+    function renderChat() {
+      const feed = document.getElementById("chatFeed");
+      const msgs = state.chats[state.room] || [];
+      feed.innerHTML = msgs.map((m) => {
+        const open = state.selectedMsg === m.id;
+        const rx = Object.entries(m.rx).map(([k, v]) =>
+          `<button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();bumpRx('${m.id}','${k}')">${k} ${v}</button>`
+        ).join(" ");
+        const acts = open ? `
+          <div class="msg-actions">
+            <button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();setReply('${m.u}')">REPLY</button>
+            <button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();bumpRx('${m.id}','^w^')">REACT ^w^</button>
+            <button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();flagMsg('${m.id}')">REPORT</button>
+          </div>` : "";
+        return `
+          <div class="msg-item ${open ? "selected" : ""}" onclick="tapMsg('${m.id}')">
+            <div style="display:flex;align-items:center;gap:6px;font-size:0.86em;">
+              <span class="pfp-box">${m.pfp}</span>
+              ${fmtUser(m.u, m.role, m.pet)}
+              <span class="mono" style="margin-left:auto;">${fmtTime(m.t)}</span>
+            </div>
+            <div style="margin-top:4px;">${m.txt} ${m.rep ? '<span class="mono">[REP]</span>' : ""}</div>
+            ${rx ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">${rx}</div>` : ""}
+            ${acts}
+          </div>`;
+      }).join("");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function tapMsg(id) {
+      state.selectedMsg = state.selectedMsg === id ? null : id;
+      renderChat();
+    }
+
+    function bumpRx(id, tok) {
+      const m = (state.chats[state.room] || []).find((x) => x.id === id);
+      if (!m) return;
+      m.rx[tok] = (m.rx[tok] || 0) + 1;
+      renderChat();
+    }
+
+    function flagMsg(id) {
+      const m = (state.chats[state.room] || []).find((x) => x.id === id);
+      if (!m) return;
+      m.rep = true;
+      showStatus("Reported message to mod queue (sample).");
+      renderChat();
+    }
+
+    function setReply(u) {
+      state.replyTarget = "@" + u;
+      document.getElementById("replyUserText").textContent = state.replyTarget;
+      document.getElementById("replyBanner").classList.remove("hidden");
+    }
+
+    function clearReply() {
+      state.replyTarget = null;
+      document.getElementById("replyBanner").classList.add("hidden");
+    }
+
+    function appendComposer(str) {
+      const inp = document.getElementById("chatInput");
+      inp.value = inp.value + str;
+      inp.focus();
+    }
+
+    function dirtySample(s) {
+      const clean = s.toLowerCase().replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/[^a-z]/g, "");
+      return ["stupid", "idiot", "dumb"].some((w) => clean.includes(w));
+    }
+
+    function handleSendChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById("chatInput");
+      const raw = inp.value.trim();
+      if (!raw) return;
+      if (dirtySample(raw)) {
+        showStatus("Blocked by leetspeak word filter (sample).");
+        return;
+      }
+      const prefix = state.replyTarget ? `[re ${state.replyTarget}] ` : "";
+      state.chats[state.room].push({
+        id: "m" + Date.now(), u: "maya_k", pfp: "MK", role: "user", pet: "penguin",
+        t: 785, txt: prefix + raw, rx: {}, rep: false
+      });
+      inp.value = "";
+      clearReply();
+      renderChat();
+    }
+
+    // Rooms
+    function renderRooms() {
+      const q = (document.getElementById("roomFilterInput").value || "").trim().toLowerCase();
+      const list = state.rooms.filter((r) => r.name.toLowerCase().includes(q) || r.note.toLowerCase().includes(q));
+      const { slice, page, total } = paginate(list, state.roomPage, 3);
+      state.roomPage = page;
+      document.getElementById("roomPageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("roomsPageList").innerHTML = slice.map((r) => `
+        <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div><strong>${r.star ? "[*] " : ""}${r.name}</strong> <span class="mono" style="font-size:0.8em;">(${r.kind})</span></div>
+            <div style="font-size:0.84em;">${r.note}</div>
+          </div>
+          <button class="btn btn-sm mono ${r.id === state.room ? "active" : ""}" onclick="pickRoom('${r.id}')">JOIN</button>
+        </div>
+      `).join("");
+    }
+
+    function pickRoom(id) {
+      state.room = id;
+      const r = state.rooms.find((x) => x.id === id);
+      document.getElementById("chatRoomBtn").textContent = (r.star ? "[*] " : "") + r.name.toUpperCase() + " [ROOMS]";
+      navigate("chat");
+    }
+
+    // Apps
+    function setAppCat(cat) {
+      state.appCat = cat;
+      state.appPage = 1;
+      document.querySelectorAll("#appCatTabs button").forEach((b) => b.classList.toggle("active", b.dataset.cat === cat));
+      renderApps();
+    }
+
+    function renderApps() {
+      const q = (document.getElementById("appFilterInput").value || "").trim().toLowerCase();
+      const filtered = state.apps.filter((a) =>
+        (state.appCat === "ALL" || a.cat === state.appCat) && a.name.toLowerCase().includes(q)
+      );
+      const { slice, page, total } = paginate(filtered, state.appPage, 6);
+      state.appPage = page;
+      document.getElementById("appPageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("appsGridPage").innerHTML = slice.map((a) =>
+        `<button class="btn mono" onclick="showStatus('Opened ${a.name} (sample).')">${a.name}</button>`
+      ).join("");
+    }
+
+    // Games (3-across, 9 per page, no guessed art)
+    function renderGames() {
+      const { slice, page, total } = paginate(state.games, state.gamePage, 9);
+      state.gamePage = page;
+      document.getElementById("gamePageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("gamesGrid3").innerHTML = slice.map(([title, art, code]) => {
+        const artHtml = art
+          ? `<img src="${art}" alt="${title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="game-art-code" style="display:none;">${code}</span>`
+          : `<span class="game-art-code">${code}</span>`;
+        return `
+          <button class="game-tile" onclick="showStatus('Launching ${title} screen (no bottom dock in game).')">
+            ${artHtml}
+            <span>${title}</span>
+          </button>`;
+      }).join("");
+    }
+
+    // Store (looks up item by id so numeric XP cost stays a number)
+    function setStoreTab(tab) {
+      state.storeTab = tab;
+      state.storePage = 1;
+      document.getElementById("stTabXp").classList.toggle("active", tab === "xp");
+      document.getElementById("stTabPlus").classList.toggle("active", tab === "plus");
+      document.getElementById("stTabMoney").classList.toggle("active", tab === "money");
+      renderStore();
+    }
+
+    function renderStore() {
+      document.getElementById("storeXpCount").textContent = state.xp.toLocaleString();
+      document.getElementById("storeBoostFlag").textContent = "2x BOOST: " + (state.boostOn ? "ON" : "OFF");
+      const items = state.store[state.storeTab] || [];
+      const { slice, page, total } = paginate(items, state.storePage, 3);
+      state.storePage = page;
+      document.getElementById("storePageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("storePageList").innerHTML = slice.map((it) => {
+        const isXp = typeof it.cost === "number";
+        const costLabel = isXp ? `${it.cost} XP` : it.cost;
+        const ownedTag = state.ownedItems.includes(it.id) ? " [OWNED]" : "";
+        return `
+          <div class="panel" style="display:flex;justify-content:space-between;align-items:center;">
+            <div><strong>${it.title}</strong><span class="mono" style="font-size:0.8em;">${ownedTag}</span><div class="mono" style="font-size:0.82em;">${costLabel}</div></div>
+            <button class="btn btn-sm mono" onclick="buyStore('${it.id}')">${isXp ? "BUY" : "CLAIM"}</button>
+          </div>`;
+      }).join("");
+    }
+
+    function buyStore(id) {
+      const items = state.store[state.storeTab] || [];
+      const item = items.find((x) => x.id === id);
+      if (!item) return;
+
+      if (typeof item.cost === "number") {
+        if (state.xp < item.cost) {
+          showStatus("Not enough XP.");
+          return;
+        }
+        state.xp -= item.cost;
+        if (item.id === "boost") {
+          state.boostOn = true;
+        } else if (!state.ownedItems.includes(item.id)) {
+          state.ownedItems.push(item.id);
+        }
+        showStatus("Purchased " + item.title + " for " + item.cost + " XP (sample).");
+        renderStore();
+      } else {
+        showStatus("Venmo claim logged for founder approval: " + item.title);
+      }
+    }
+
+    // Pets
+    function barStr(n) {
+      const f = Math.round(n / 10);
+      return "[" + "#".repeat(f) + "-".repeat(10 - f) + "] " + n + "%";
+    }
+
+    function renderPets() {
+      document.getElementById("petHungerText").textContent = "HUNGER    " + barStr(state.petHunger);
+      document.getElementById("petHappyText").textContent = "HAPPINESS " + barStr(state.petHappy);
+    }
+
+    function runPetAction(act) {
+      if (act === "feed") { state.petHunger = Math.min(100, state.petHunger + 10); document.getElementById("petFace").textContent = "(^o^)"; }
+      if (act === "play") { state.petHappy = Math.min(100, state.petHappy + 10); document.getElementById("petFace").textContent = "(^w^)"; }
+      if (act === "trick") { document.getElementById("petFace").textContent = "(~v~)"; showStatus("Pippin did a spin!"); }
+      renderPets();
+    }
+
+    // Leaderboard
+    function setLbBucket(b) {
+      state.lbBucket = b;
+      state.lbPage = 1;
+      ["today", "week", "month", "all"].forEach((k) => {
+        document.getElementById("lbTab_" + k).classList.toggle("active", k === b);
+      });
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const rows = state.lb[state.lbBucket] || [];
+      const { slice, page, total } = paginate(rows, state.lbPage, 5);
+      state.lbPage = page;
+      document.getElementById("lbPageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("lbRowsContainer").innerHTML = slice.map((x) => `
+        <div class="lb-row ${x.you ? "you" : ""}">
+          <span><span class="mono">#${x.r}</span> ${fmtUser(x.u, x.role, x.pet)}</span>
+          <span class="mono">${x.xp.toLocaleString()} XP</span>
+        </div>
+      `).join("");
+    }
+
+    // Settings
+    function setColorMode(m) {
+      const h = document.documentElement;
+      h.classList.remove("theme-light", "theme-dark", "theme-pastel");
+      if (m === "light") h.classList.add("theme-light");
+      if (m === "dark") h.classList.add("theme-dark");
+      if (m === "pastel") h.classList.add("theme-pastel");
+      ["optLight", "optDark", "optPastel"].forEach((id) => document.getElementById(id).classList.remove("active"));
+      if (m === "light") document.getElementById("optLight").classList.add("active");
+      if (m === "dark") document.getElementById("optDark").classList.add("active");
+      if (m === "pastel") document.getElementById("optPastel").classList.add("active");
+    }
+
+    function toggleOpt(cls, id) {
+      const on = document.documentElement.classList.toggle(cls);
+      document.getElementById(id).classList.toggle("active", on);
+    }
+
+    function toggleClockFormat() {
+      state.use24h = !state.use24h;
+      document.getElementById("optClock").textContent = state.use24h ? "CLOCK: 24H" : "CLOCK: 12H";
+    }
+
+    // Mod / Founder
+    function setModTab(t) {
+      state.modTab = t;
+      ["modTabRep", "modTabBan", "modTabFnd"].forEach((id) => document.getElementById(id).classList.remove("active"));
+      if (t === "reports") document.getElementById("modTabRep").classList.add("active");
+      if (t === "bans") document.getElementById("modTabBan").classList.add("active");
+      if (t === "founder") document.getElementById("modTabFnd").classList.add("active");
+      renderMod();
+    }
+
+    function renderMod() {
+      const box = document.getElementById("modBody");
+      if (state.modTab === "reports") {
+        box.innerHTML = `<div class="panel"><div><strong>Report #1:</strong> "spam msg" by @user_x</div><div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-sm mono" onclick="showStatus('Deleted msg & dismissed report (sample).')">DEL MSG</button><button class="btn btn-sm mono" onclick="showStatus('Temp ban 1h queued (manual action).')">BAN 1H</button></div></div>`;
+      } else if (state.modTab === "bans") {
+        box.innerHTML = `<div class="panel"><div><strong>@troll_1</strong> &middot; Exp: 24h &middot; <span class="mono">[DEVICE BAN]</span></div><button class="btn btn-sm mono" style="margin-top:6px;" onclick="showStatus('Unbanned @troll_1 (sample).')">UNBAN</button></div>`;
+      } else {
+        box.innerHTML = `<div class="panel"><div class="mono" style="font-weight:700;">FOUNDER TOOLS (EXACT UID)</div><div class="grid-2" style="margin-top:6px;"><button class="btn btn-sm mono" onclick="showStatus('Give/Take XP tool (founder only).')">+/- XP</button><button class="btn btn-sm mono" onclick="showStatus('Approve Venmo Readium+ / Beta / XP claims.')">APPROVE CLAIMS</button></div></div>`;
+      }
+    }
+
+    // Event
+    function claimSpot(btn) {
+      if (state.evClaims >= 5) return showStatus("Daily cap reached (5/5).");
+      state.evClaims += 1;
+      btn.classList.add("active");
+      btn.textContent = "CLAIMED";
+      document.getElementById("evCapText").textContent = state.evClaims + "/5";
+    }
+
+    function checkPuzzleCode() {
+      const v = (document.getElementById("puzzleCodeInput").value || "").trim();
+      showStatus(v ? "Checked personalized code: " + v : "Enter a code first.");
+    }
+
+    // Boot cleanly into Home only
+    navigate("home");
+  </script>
+</body>
+</html>
