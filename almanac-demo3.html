@@ -358,17 +358,17 @@
 
   <!-- Top Utility Bar -->
   <header class="topbar">
-    <button class="btn btn-sm mono" id="topLeftBtn" onclick="navigate('home')">&lt; HOME</button>
-    <div class="topbar-title" id="screenTitle">READIUM // HOME</div>
+    <button class="btn btn-sm mono" id="topLeftBtn" onclick="navigate('home')">&lt; Home</button>
+    <div class="topbar-title" id="screenTitle">Readium // Home</div>
     <div style="display:flex;gap:4px;">
       <button class="btn btn-sm mono" onclick="showStatus('@Inbox (sample): @alex_mod mentioned you in #main.')">@2</button>
-      <button class="btn btn-sm mono" onclick="navigate('settings')">CFG</button>
+      <button class="btn btn-sm mono" onclick="navigate('settings')">Settings</button>
     </div>
   </header>
 
   <!-- Status Strip -->
   <div class="panel panel-muted hidden" id="statusBar" style="margin:6px 10px 0;font-size:0.85em;" onclick="this.classList.add('hidden')">
-    <span id="statusText"></span> <span class="mono">[TAP TO CLOSE]</span>
+    <span id="statusText"></span> <span class="mono">[tap to close]</span>
   </div>
 
   <!-- ================= 1. HOME (Zero-scroll, Dock ON) ================= -->
@@ -376,8 +376,8 @@
     <div class="panel panel-muted">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <img id="brandLogoImg" class="logo-img" src="logo.png" alt="Readium Logo" onerror="this.classList.add('hidden');document.getElementById('brandLogoFallback').classList.remove('hidden');" />
-        <span id="brandLogoFallback" class="logo-fallback hidden">[ READIUM ]</span>
-        <button class="btn btn-sm mono" id="seasonLogoBtn" onclick="toggleSeasonalLogo()">LOGO: STD</button>
+        <span id="brandLogoFallback" class="logo-fallback hidden">[ Readium ]</span>
+        <button class="btn btn-sm mono" id="seasonLogoBtn" onclick="toggleSeasonalLogo()">Logo: standard</button>
       </div>
       <div class="mono" style="margin-top:6px;font-size:0.84em;">welcome to readium! -chickn (the founder)</div>
     </div>
@@ -385,34 +385,34 @@
     <div class="home-grid">
       <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">
         <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <span class="mono" style="font-size:0.84em;font-weight:700;">EVENT: JAN STAR HUNT (93 PUZZLES)</span>
-          <button class="btn btn-sm mono" onclick="navigate('event')">OPEN &gt;</button>
+          <span class="mono" style="font-size:0.84em;font-weight:700;">Event: Jan star hunt (93 puzzles)</span>
+          <button class="btn btn-sm mono" onclick="navigate('event')">Open &gt;</button>
         </div>
 
         <div class="panel">
-          <div class="mono" style="font-size:0.8em;font-weight:700;margin-bottom:6px;">PINNED APPS</div>
+          <div class="mono" style="font-size:0.8em;font-weight:700;margin-bottom:6px;">Pinned apps</div>
           <div class="grid-2">
-            <button class="btn" onclick="navigate('chat')">#MAIN CHAT</button>
-            <button class="btn" onclick="navigate('games')">GAMES GRID</button>
-            <button class="btn" onclick="navigate('pets')">PETS ROOM</button>
-            <button class="btn" onclick="navigate('apps')">ALL APPS</button>
+            <button class="btn" onclick="navigate('chat')">#main chat</button>
+            <button class="btn" onclick="navigate('games')">Games</button>
+            <button class="btn" onclick="navigate('pets')">Pets</button>
+            <button class="btn" onclick="navigate('apps')">All apps</button>
           </div>
         </div>
 
         <div class="panel">
           <div class="grid-4">
-            <button class="btn btn-sm mono" onclick="navigate('leaderboard')">LB</button>
-            <button class="btn btn-sm mono" onclick="navigate('store')">STORE</button>
-            <button class="btn btn-sm mono" onclick="navigate('profile')">ME</button>
-            <button class="btn btn-sm mono" onclick="navigate('mod')">MOD/FND</button>
+            <button class="btn btn-sm mono" onclick="navigate('leaderboard')">Ranks</button>
+            <button class="btn btn-sm mono" onclick="navigate('store')">Store</button>
+            <button class="btn btn-sm mono" onclick="navigate('profile')">Me</button>
+            <button class="btn btn-sm mono" onclick="navigate('mod')">Mod</button>
           </div>
         </div>
       </div>
 
       <div class="panel" id="homeOnlinePanel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <span class="mono" style="font-size:0.8em;font-weight:700;">ONLINE NOW (4)</span>
-          <button class="btn btn-sm mono" onclick="toggleOnlinePanel()">HIDE</button>
+          <span class="mono" style="font-size:0.8em;font-weight:700;">Online now (4)</span>
+          <button class="btn btn-sm mono" onclick="toggleOnlinePanel()">Hide</button>
         </div>
         <div id="homeOnlineRows" style="font-size:0.86em;">
           <div>chickn &#10003; <span class="mono">[frog]</span></div>
@@ -427,30 +427,30 @@
   <!-- ================= 2. CHAT ROOM (Scrolls, Dock OFF) ================= -->
   <main id="screenChat" class="view-shell hidden" style="height:auto;flex:none;">
     <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-      <button class="btn btn-sm btn-primary mono" id="chatRoomBtn" onclick="navigate('rooms')">[*] #MAIN [ROOMS]</button>
-      <button class="btn btn-sm mono" onclick="showStatus('Poll: Next game night? Chess (64%) vs Fishing (36%)')">POLLS</button>
+      <button class="btn btn-sm btn-primary mono" id="chatRoomBtn" onclick="navigate('rooms')">[*] #main [rooms]</button>
+      <button class="btn btn-sm mono" onclick="showStatus('Poll: Next game night? Chess (64%) vs Fishing (36%)')">Polls</button>
     </div>
 
     <div class="panel panel-muted" style="border-style:dashed;font-size:0.84em;">
-      <strong>PIN:</strong> Keep chat clean on school Kindles. No event puzzle spoilers.
+      <strong>Pin:</strong> Keep chat clean on school Kindles. No event puzzle spoilers.
     </div>
 
     <div class="chat-scroll-feed" id="chatFeed" style="max-height:54dvh;"></div>
 
     <div class="panel panel-muted hidden" id="replyBanner" style="font-size:0.84em;display:flex;justify-content:space-between;align-items:center;">
       <span>Replying to <strong id="replyUserText"></strong></span>
-      <button class="btn btn-sm mono" onclick="clearReply()">X</button>
+      <button class="btn btn-sm mono" onclick="clearReply()">x</button>
     </div>
 
     <form class="panel" style="display:flex;flex-direction:column;gap:6px;" onsubmit="handleSendChat(event)">
       <div style="display:flex;gap:4px;">
-        <button type="button" class="btn btn-sm mono" onclick="appendComposer('@chickn ')">@MENTION</button>
+        <button type="button" class="btn btn-sm mono" onclick="appendComposer('@chickn ')">@mention</button>
         <button type="button" class="btn btn-sm mono" onclick="appendComposer('(o_o) ')">(o_o)</button>
         <button type="button" class="btn btn-sm mono" onclick="appendComposer('^w^ ')">^w^</button>
       </div>
       <div style="display:flex;gap:6px;">
         <input type="text" id="chatInput" placeholder="Message room..." autocomplete="off" />
-        <button type="submit" class="btn btn-sm btn-primary mono">SEND</button>
+        <button type="submit" class="btn btn-sm btn-primary mono">Send</button>
       </div>
     </form>
   </main>
@@ -462,9 +462,9 @@
     </div>
     <div id="roomsPageList" style="display:flex;flex-direction:column;gap:6px;"></div>
     <div class="pager">
-      <button class="btn btn-sm mono" onclick="changePage('roomPage', -1, renderRooms)">&lt; PREV</button>
-      <span class="mono" id="roomPageLabel">PAGE 1/1</span>
-      <button class="btn btn-sm mono" onclick="changePage('roomPage', 1, renderRooms)">NEXT &gt;</button>
+      <button class="btn btn-sm mono" onclick="changePage('roomPage', -1, renderRooms)">&lt; Prev</button>
+      <span class="mono" id="roomPageLabel">Page 1/1</span>
+      <button class="btn btn-sm mono" onclick="changePage('roomPage', 1, renderRooms)">Next &gt;</button>
     </div>
   </main>
 
@@ -473,31 +473,31 @@
     <div class="panel" style="display:flex;flex-direction:column;gap:6px;">
       <input type="text" id="appFilterInput" placeholder="Search apps..." oninput="state.appPage=1;renderApps()" />
       <div class="grid-4" id="appCatTabs">
-        <button class="btn btn-sm mono active" data-cat="ALL" onclick="setAppCat('ALL')">ALL</button>
-        <button class="btn btn-sm mono" data-cat="SOCIAL" onclick="setAppCat('SOCIAL')">SOCIAL</button>
-        <button class="btn btn-sm mono" data-cat="TOOLS" onclick="setAppCat('TOOLS')">TOOLS</button>
-        <button class="btn btn-sm mono" data-cat="R+" onclick="setAppCat('R+')">R+/MORE</button>
+        <button class="btn btn-sm mono active" data-cat="ALL" onclick="setAppCat('ALL')">All</button>
+        <button class="btn btn-sm mono" data-cat="SOCIAL" onclick="setAppCat('SOCIAL')">Social</button>
+        <button class="btn btn-sm mono" data-cat="TOOLS" onclick="setAppCat('TOOLS')">Tools</button>
+        <button class="btn btn-sm mono" data-cat="R+" onclick="setAppCat('R+')">More</button>
       </div>
     </div>
     <div class="grid-2" id="appsGridPage"></div>
     <div class="pager">
-      <button class="btn btn-sm mono" onclick="changePage('appPage', -1, renderApps)">&lt; PREV</button>
-      <span class="mono" id="appPageLabel">PAGE 1/1</span>
-      <button class="btn btn-sm mono" onclick="changePage('appPage', 1, renderApps)">NEXT &gt;</button>
+      <button class="btn btn-sm mono" onclick="changePage('appPage', -1, renderApps)">&lt; Prev</button>
+      <span class="mono" id="appPageLabel">Page 1/1</span>
+      <button class="btn btn-sm mono" onclick="changePage('appPage', 1, renderApps)">Next &gt;</button>
     </div>
   </main>
 
-  <!-- ================= 5. GAMES GRID (3-across, Zero-scroll, Dock OFF) ================= -->
+  <!-- ================= 5. Games (3-across, Zero-scroll, Dock OFF) ================= -->
   <main id="screenGames" class="view-shell hidden">
     <div class="panel" style="display:flex;justify-content:space-between;align-items:center;">
-      <span class="mono" style="font-size:0.84em;font-weight:700;">GAMES (3-ACROSS)</span>
-      <span class="mono" style="font-size:0.8em;">21 TITLES</span>
+      <span class="mono" style="font-size:0.84em;font-weight:700;">Games (3 across)</span>
+      <span class="mono" style="font-size:0.8em;">21 titles</span>
     </div>
     <div class="grid-3" id="gamesGrid3"></div>
     <div class="pager">
-      <button class="btn btn-sm mono" onclick="changePage('gamePage', -1, renderGames)">&lt; PREV</button>
-      <span class="mono" id="gamePageLabel">PAGE 1/3</span>
-      <button class="btn btn-sm mono" onclick="changePage('gamePage', 1, renderGames)">NEXT &gt;</button>
+      <button class="btn btn-sm mono" onclick="changePage('gamePage', -1, renderGames)">&lt; Prev</button>
+      <span class="mono" id="gamePageLabel">Page 1/3</span>
+      <button class="btn btn-sm mono" onclick="changePage('gamePage', 1, renderGames)">Next &gt;</button>
     </div>
   </main>
 
@@ -509,17 +509,17 @@
         <div>
           <div><strong>maya_k</strong> <span class="mono">[penguin]</span></div>
           <div class="mono" style="font-size:0.82em;">4,250 XP &middot; Joined Oct 2025</div>
-          <div class="mono" style="font-size:0.78em;margin-top:2px;">BADGES: [READIUM+] [STAR HUNT]</div>
+          <div class="mono" style="font-size:0.78em;margin-top:2px;">Badges: [Readium+] [Star hunt]</div>
         </div>
       </div>
       <div class="panel panel-muted" style="margin-top:8px;font-size:0.86em;">
         Bio: Reading on Kindle at school.
       </div>
       <div class="grid-2" style="margin-top:8px;">
-        <button class="btn btn-sm mono" onclick="navigate('pets')">PET ROOM</button>
-        <button class="btn btn-sm mono" onclick="navigate('settings')">SETTINGS</button>
-        <button class="btn btn-sm mono" onclick="showStatus('16x16 PFP opens in Poxel pixel studio.')">SET 16x16 PFP</button>
-        <button class="btn btn-sm mono" onclick="showStatus('10-char device transfer code (15m) in Settings.')">DEVICE CODE</button>
+        <button class="btn btn-sm mono" onclick="navigate('pets')">Pet room</button>
+        <button class="btn btn-sm mono" onclick="navigate('settings')">Settings</button>
+        <button class="btn btn-sm mono" onclick="showStatus('16x16 pfp opens in Poxel pixel studio.')">Set 16x16 pfp</button>
+        <button class="btn btn-sm mono" onclick="showStatus('10-char device transfer code (15m) in Settings.')">Device code</button>
       </div>
     </div>
   </main>
@@ -528,36 +528,36 @@
   <main id="screenStore" class="view-shell hidden">
     <div class="panel" style="background:var(--accent);color:var(--accent-text);display:flex;justify-content:space-between;">
       <span class="mono" style="font-weight:700;">XP: <span id="storeXpCount">4,250</span></span>
-      <span class="mono" id="storeBoostFlag">2x BOOST: OFF</span>
+      <span class="mono" id="storeBoostFlag">2x boost: off</span>
     </div>
     <div class="grid-3">
-      <button class="btn btn-sm mono active" id="stTabXp" onclick="setStoreTab('xp')">XP ITEMS</button>
-      <button class="btn btn-sm mono" id="stTabPlus" onclick="setStoreTab('plus')">READIUM+</button>
-      <button class="btn btn-sm mono" id="stTabMoney" onclick="setStoreTab('money')">BETA/PACKS</button>
+      <button class="btn btn-sm mono active" id="stTabXp" onclick="setStoreTab('xp')">XP items</button>
+      <button class="btn btn-sm mono" id="stTabPlus" onclick="setStoreTab('plus')">Readium+</button>
+      <button class="btn btn-sm mono" id="stTabMoney" onclick="setStoreTab('money')">Beta/packs</button>
     </div>
     <div id="storePageList" style="display:flex;flex-direction:column;gap:6px;"></div>
     <div class="pager">
-      <button class="btn btn-sm mono" onclick="changePage('storePage', -1, renderStore)">&lt; PREV</button>
-      <span class="mono" id="storePageLabel">PAGE 1/1</span>
-      <button class="btn btn-sm mono" onclick="changePage('storePage', 1, renderStore)">NEXT &gt;</button>
+      <button class="btn btn-sm mono" onclick="changePage('storePage', -1, renderStore)">&lt; Prev</button>
+      <span class="mono" id="storePageLabel">Page 1/1</span>
+      <button class="btn btn-sm mono" onclick="changePage('storePage', 1, renderStore)">Next &gt;</button>
     </div>
   </main>
 
   <!-- ================= 8. PETS (Zero-scroll, Dock ON) ================= -->
   <main id="screenPets" class="view-shell hidden">
     <div class="panel panel-muted" style="text-align:center;">
-      <div class="mono" style="font-size:0.78em;">ROOM: SNOWY POND &middot; POSE: WAVE</div>
+      <div class="mono" style="font-size:0.78em;">Room: snowy pond &middot; pose: wave</div>
       <div class="mono" style="font-size:1.5em;font-weight:700;margin:4px 0;" id="petFace">(^v^)</div>
       <div><strong>Pippin</strong> (Penguin, Lv.4) &middot; <em>"Loves sardines."</em></div>
     </div>
     <div class="panel">
-      <div class="mono" style="font-size:0.86em;" id="petHungerText">HUNGER    [########--] 80%</div>
-      <div class="mono" style="font-size:0.86em;margin-top:4px;" id="petHappyText">HAPPINESS [######----] 60%</div>
+      <div class="mono" style="font-size:0.86em;" id="petHungerText">Hunger    [########--] 80%</div>
+      <div class="mono" style="font-size:0.86em;margin-top:4px;" id="petHappyText">Happiness [######----] 60%</div>
       <div class="grid-2" style="margin-top:8px;">
-        <button class="btn btn-sm mono" onclick="runPetAction('feed')">FEED (+10)</button>
-        <button class="btn btn-sm mono" onclick="runPetAction('play')">PLAY (+10)</button>
-        <button class="btn btn-sm mono" onclick="runPetAction('trick')">TRICK</button>
-        <button class="btn btn-sm mono" onclick="showStatus('Customize name, color, pose, bio, background.')">ROOM STYLE</button>
+        <button class="btn btn-sm mono" onclick="runPetAction('feed')">Feed (+10)</button>
+        <button class="btn btn-sm mono" onclick="runPetAction('play')">Play (+10)</button>
+        <button class="btn btn-sm mono" onclick="runPetAction('trick')">Trick</button>
+        <button class="btn btn-sm mono" onclick="showStatus('Customize name, color, pose, bio, background.')">Room style</button>
       </div>
     </div>
   </main>
@@ -565,46 +565,46 @@
   <!-- ================= 9. LEADERBOARD (Zero-scroll, Dock ON) ================= -->
   <main id="screenLeaderboard" class="view-shell hidden">
     <div class="grid-4">
-      <button class="btn btn-sm mono active" id="lbTab_today" onclick="setLbBucket('today')">TODAY</button>
-      <button class="btn btn-sm mono" id="lbTab_week" onclick="setLbBucket('week')">WEEK</button>
-      <button class="btn btn-sm mono" id="lbTab_month" onclick="setLbBucket('month')">MONTH</button>
-      <button class="btn btn-sm mono" id="lbTab_all" onclick="setLbBucket('all')">ALL</button>
+      <button class="btn btn-sm mono active" id="lbTab_today" onclick="setLbBucket('today')">Today</button>
+      <button class="btn btn-sm mono" id="lbTab_week" onclick="setLbBucket('week')">Week</button>
+      <button class="btn btn-sm mono" id="lbTab_month" onclick="setLbBucket('month')">Month</button>
+      <button class="btn btn-sm mono" id="lbTab_all" onclick="setLbBucket('all')">All</button>
     </div>
     <div class="panel" style="padding:0;" id="lbRowsContainer"></div>
     <div class="pager">
-      <button class="btn btn-sm mono" onclick="changePage('lbPage', -1, renderLeaderboard)">&lt; PREV</button>
-      <span class="mono" id="lbPageLabel">PAGE 1/1</span>
-      <button class="btn btn-sm mono" onclick="changePage('lbPage', 1, renderLeaderboard)">NEXT &gt;</button>
+      <button class="btn btn-sm mono" onclick="changePage('lbPage', -1, renderLeaderboard)">&lt; Prev</button>
+      <span class="mono" id="lbPageLabel">Page 1/1</span>
+      <button class="btn btn-sm mono" onclick="changePage('lbPage', 1, renderLeaderboard)">Next &gt;</button>
     </div>
   </main>
 
   <!-- ================= 10. SETTINGS (Zero-scroll, Dock ON) ================= -->
   <main id="screenSettings" class="view-shell hidden">
     <div class="panel">
-      <div class="mono" style="font-size:0.8em;font-weight:700;margin-bottom:6px;">THEME &amp; DISPLAY</div>
+      <div class="mono" style="font-size:0.8em;font-weight:700;margin-bottom:6px;">Theme &amp; display</div>
       <div class="grid-3" style="margin-bottom:6px;">
-        <button class="btn btn-sm mono active" id="optLight" onclick="setColorMode('light')">LIGHT</button>
-        <button class="btn btn-sm mono" id="optDark" onclick="setColorMode('dark')">DARK</button>
-        <button class="btn btn-sm mono" id="optPastel" onclick="setColorMode('pastel')">PASTEL</button>
+        <button class="btn btn-sm mono active" id="optLight" onclick="setColorMode('light')">Light</button>
+        <button class="btn btn-sm mono" id="optDark" onclick="setColorMode('dark')">Dark</button>
+        <button class="btn btn-sm mono" id="optPastel" onclick="setColorMode('pastel')">Pastel</button>
       </div>
       <div class="grid-2">
-        <button class="btn btn-sm mono" id="optLarge" onclick="toggleOpt('text-large', 'optLarge')">LARGE TEXT</button>
-        <button class="btn btn-sm mono" id="optPc" onclick="toggleOpt('mode-pc', 'optPc')">PC MODE</button>
-        <button class="btn btn-sm mono" id="optClock" onclick="toggleClockFormat()">CLOCK: 12H</button>
-        <button class="btn btn-sm mono" onclick="showStatus('10-char transfer code valid 15m (Firebase node).')">TRANSFER CODE</button>
+        <button class="btn btn-sm mono" id="optLarge" onclick="toggleOpt('text-large', 'optLarge')">Large text</button>
+        <button class="btn btn-sm mono" id="optPc" onclick="toggleOpt('mode-pc', 'optPc')">PC mode</button>
+        <button class="btn btn-sm mono" id="optClock" onclick="toggleClockFormat()">Clock: 12h</button>
+        <button class="btn btn-sm mono" onclick="showStatus('10-char transfer code valid 15m (Firebase node).')">Transfer code</button>
       </div>
     </div>
     <div class="panel">
-      <button class="btn btn-sm btn-block mono" onclick="showStatus('Log out requires confirmation in full auth flow.')">LOG OUT (CONFIRM)</button>
+      <button class="btn btn-sm btn-block mono" onclick="showStatus('Log out requires confirmation in full auth flow.')">Log out (confirm)</button>
     </div>
   </main>
 
   <!-- ================= 11. MOD & FOUNDER (Zero-scroll, Dock ON) ================= -->
   <main id="screenMod" class="view-shell hidden">
     <div class="grid-3">
-      <button class="btn btn-sm mono active" id="modTabRep" onclick="setModTab('reports')">REPORTS</button>
-      <button class="btn btn-sm mono" id="modTabBan" onclick="setModTab('bans')">BANS</button>
-      <button class="btn btn-sm mono" id="modTabFnd" onclick="setModTab('founder')">FOUNDER</button>
+      <button class="btn btn-sm mono active" id="modTabRep" onclick="setModTab('reports')">Reports</button>
+      <button class="btn btn-sm mono" id="modTabBan" onclick="setModTab('bans')">Bans</button>
+      <button class="btn btn-sm mono" id="modTabFnd" onclick="setModTab('founder')">Founder</button>
     </div>
     <div id="modBody" style="display:flex;flex-direction:column;gap:6px;"></div>
   </main>
@@ -612,29 +612,29 @@
   <!-- ================= 12. EVENT SCREEN (Zero-scroll, Dock ON) ================= -->
   <main id="screenEvent" class="view-shell hidden">
     <div class="panel panel-muted">
-      <div class="mono" style="font-weight:700;">JAN LUNAR NEW YEAR STAR HUNT</div>
-      <div class="mono" style="font-size:0.82em;">TEAM: LANTERN &middot; DAILY CAP: <span id="evCapText">2/5</span></div>
+      <div class="mono" style="font-weight:700;">Jan Lunar New Year star hunt</div>
+      <div class="mono" style="font-size:0.82em;">Team: Lantern &middot; daily cap: <span id="evCapText">2/5</span></div>
     </div>
     <div class="panel">
-      <div class="mono" style="font-size:0.82em;font-weight:700;margin-bottom:6px;">VILLAGE HIDING SPOTS (TAP TO CLAIM)</div>
+      <div class="mono" style="font-size:0.82em;font-weight:700;margin-bottom:6px;">Village hiding spots (tap to claim)</div>
       <div class="grid-3">
-        <button class="btn btn-sm mono" onclick="claimSpot(this)">GATE A</button>
-        <button class="btn btn-sm mono" onclick="claimSpot(this)">DOCK B</button>
-        <button class="btn btn-sm mono" onclick="claimSpot(this)">ROOF C</button>
+        <button class="btn btn-sm mono" onclick="claimSpot(this)">Gate A</button>
+        <button class="btn btn-sm mono" onclick="claimSpot(this)">Dock B</button>
+        <button class="btn btn-sm mono" onclick="claimSpot(this)">Roof C</button>
       </div>
       <div style="margin-top:8px;display:flex;gap:6px;">
         <input type="text" id="puzzleCodeInput" placeholder="Enter personalized puzzle code..." />
-        <button class="btn btn-sm btn-primary mono" onclick="checkPuzzleCode()">CHECK</button>
+        <button class="btn btn-sm btn-primary mono" onclick="checkPuzzleCode()">Check</button>
       </div>
     </div>
   </main>
 
   <!-- Bottom Dock (HOME / APPS / ME ONLY — hidden in Chat & Games & Rooms) -->
   <nav class="dock" id="bottomDock" aria-label="Bottom navigation">
-    <button class="active" id="dock_home" onclick="navigate('home')">HOME</button>
-    <button id="dock_chat" onclick="navigate('chat')">CHAT</button>
-    <button id="dock_apps" onclick="navigate('apps')">APPS</button>
-    <button id="dock_profile" onclick="navigate('profile')">ME</button>
+    <button class="active" id="dock_home" onclick="navigate('home')">Home</button>
+    <button id="dock_chat" onclick="navigate('chat')">Chat</button>
+    <button id="dock_apps" onclick="navigate('apps')">Apps</button>
+    <button id="dock_profile" onclick="navigate('profile')">Me</button>
   </nav>
 
   <script>
@@ -778,23 +778,23 @@
       });
 
       const titles = {
-        home: "READIUM // HOME",
-        chat: "READIUM // #" + state.room.toUpperCase(),
-        rooms: "READIUM // ROOMS",
-        apps: "READIUM // ALL APPS",
-        games: "READIUM // GAMES",
-        profile: "READIUM // PROFILE",
-        store: "READIUM // STORE",
-        pets: "READIUM // PETS",
-        leaderboard: "READIUM // LEADERBOARD",
-        settings: "READIUM // SETTINGS",
-        mod: "READIUM // MOD & FOUNDER",
-        event: "READIUM // JAN STAR HUNT"
+        home: "Readium // Home",
+        chat: "Readium // #" + state.room.toUpperCase(),
+        rooms: "Readium // Rooms",
+        apps: "Readium // All apps",
+        games: "Readium // Games",
+        profile: "Readium // Profile",
+        store: "Readium // Store",
+        pets: "Readium // Pets",
+        leaderboard: "Readium // Leaderboard",
+        settings: "Readium // Settings",
+        mod: "Readium // Mod & founder",
+        event: "Readium // Jan star hunt"
       };
-      document.getElementById("screenTitle").textContent = titles[sc] || "READIUM";
+      document.getElementById("screenTitle").textContent = titles[sc] || "Readium";
 
       const leftBtn = document.getElementById("topLeftBtn");
-      leftBtn.textContent = sc === "rooms" ? "< CHAT" : "< HOME";
+      leftBtn.textContent = sc === "rooms" ? "< Chat" : "< Home";
       leftBtn.onclick = () => navigate(sc === "rooms" ? "chat" : "home");
 
       if (sc === "chat") renderChat();
@@ -819,7 +819,7 @@
       img.classList.remove("hidden");
       document.getElementById("brandLogoFallback").classList.add("hidden");
       img.src = state.seasonalLogo ? "christmas-logo.gif" : "logo.png";
-      btn.textContent = state.seasonalLogo ? "LOGO: XMAS" : "LOGO: STD";
+      btn.textContent = state.seasonalLogo ? "Logo: Christmas" : "Logo: standard";
     }
 
     function toggleOnlinePanel() {
@@ -862,9 +862,9 @@
         ).join(" ");
         const acts = open ? `
           <div class="msg-actions">
-            <button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();setReply('${m.u}')">REPLY</button>
-            <button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();bumpRx('${m.id}','^w^')">REACT ^w^</button>
-            <button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();flagMsg('${m.id}')">REPORT</button>
+            <button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();setReply('${m.u}')">Reply</button>
+            <button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();bumpRx('${m.id}','^w^')">React ^w^</button>
+            <button type="button" class="btn btn-sm mono" onclick="event.stopPropagation();flagMsg('${m.id}')">Report</button>
           </div>` : "";
         return `
           <div class="msg-item ${open ? "selected" : ""}" onclick="tapMsg('${m.id}')">
@@ -873,7 +873,7 @@
               ${fmtUser(m.u, m.role, m.pet)}
               <span class="mono" style="margin-left:auto;">${fmtTime(m.t)}</span>
             </div>
-            <div style="margin-top:4px;">${m.txt} ${m.rep ? '<span class="mono">[REP]</span>' : ""}</div>
+            <div style="margin-top:4px;">${m.txt} ${m.rep ? '<span class="mono">[reported]</span>' : ""}</div>
             ${rx ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">${rx}</div>` : ""}
             ${acts}
           </div>`;
@@ -948,14 +948,14 @@
       const list = state.rooms.filter((r) => r.name.toLowerCase().includes(q) || r.note.toLowerCase().includes(q));
       const { slice, page, total } = paginate(list, state.roomPage, 3);
       state.roomPage = page;
-      document.getElementById("roomPageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("roomPageLabel").textContent = `Page ${page}/${total}`;
       document.getElementById("roomsPageList").innerHTML = slice.map((r) => `
         <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
             <div><strong>${r.star ? "[*] " : ""}${r.name}</strong> <span class="mono" style="font-size:0.8em;">(${r.kind})</span></div>
             <div style="font-size:0.84em;">${r.note}</div>
           </div>
-          <button class="btn btn-sm mono ${r.id === state.room ? "active" : ""}" onclick="pickRoom('${r.id}')">JOIN</button>
+          <button class="btn btn-sm mono ${r.id === state.room ? "active" : ""}" onclick="pickRoom('${r.id}')">Join</button>
         </div>
       `).join("");
     }
@@ -963,7 +963,7 @@
     function pickRoom(id) {
       state.room = id;
       const r = state.rooms.find((x) => x.id === id);
-      document.getElementById("chatRoomBtn").textContent = (r.star ? "[*] " : "") + r.name.toUpperCase() + " [ROOMS]";
+      document.getElementById("chatRoomBtn").textContent = (r.star ? "[*] " : "") + r.name + " [rooms]";
       navigate("chat");
     }
 
@@ -982,7 +982,7 @@
       );
       const { slice, page, total } = paginate(filtered, state.appPage, 6);
       state.appPage = page;
-      document.getElementById("appPageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("appPageLabel").textContent = `Page ${page}/${total}`;
       document.getElementById("appsGridPage").innerHTML = slice.map((a) =>
         `<button class="btn mono" onclick="showStatus('Opened ${a.name} (sample).')">${a.name}</button>`
       ).join("");
@@ -992,7 +992,7 @@
     function renderGames() {
       const { slice, page, total } = paginate(state.games, state.gamePage, 9);
       state.gamePage = page;
-      document.getElementById("gamePageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("gamePageLabel").textContent = `Page ${page}/${total}`;
       document.getElementById("gamesGrid3").innerHTML = slice.map(([title, art, code]) => {
         const artHtml = art
           ? `<img src="${art}" alt="${title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="game-art-code" style="display:none;">${code}</span>`
@@ -1017,19 +1017,19 @@
 
     function renderStore() {
       document.getElementById("storeXpCount").textContent = state.xp.toLocaleString();
-      document.getElementById("storeBoostFlag").textContent = "2x BOOST: " + (state.boostOn ? "ON" : "OFF");
+      document.getElementById("storeBoostFlag").textContent = "2x boost: " + (state.boostOn ? "on" : "off");
       const items = state.store[state.storeTab] || [];
       const { slice, page, total } = paginate(items, state.storePage, 3);
       state.storePage = page;
-      document.getElementById("storePageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("storePageLabel").textContent = `Page ${page}/${total}`;
       document.getElementById("storePageList").innerHTML = slice.map((it) => {
         const isXp = typeof it.cost === "number";
         const costLabel = isXp ? `${it.cost} XP` : it.cost;
-        const ownedTag = state.ownedItems.includes(it.id) ? " [OWNED]" : "";
+        const ownedTag = state.ownedItems.includes(it.id) ? " [owned]" : "";
         return `
           <div class="panel" style="display:flex;justify-content:space-between;align-items:center;">
             <div><strong>${it.title}</strong><span class="mono" style="font-size:0.8em;">${ownedTag}</span><div class="mono" style="font-size:0.82em;">${costLabel}</div></div>
-            <button class="btn btn-sm mono" onclick="buyStore('${it.id}')">${isXp ? "BUY" : "CLAIM"}</button>
+            <button class="btn btn-sm mono" onclick="buyStore('${it.id}')">${isXp ? "Buy" : "Claim"}</button>
           </div>`;
       }).join("");
     }
@@ -1064,8 +1064,8 @@
     }
 
     function renderPets() {
-      document.getElementById("petHungerText").textContent = "HUNGER    " + barStr(state.petHunger);
-      document.getElementById("petHappyText").textContent = "HAPPINESS " + barStr(state.petHappy);
+      document.getElementById("petHungerText").textContent = "Hunger    " + barStr(state.petHunger);
+      document.getElementById("petHappyText").textContent = "Happiness " + barStr(state.petHappy);
     }
 
     function runPetAction(act) {
@@ -1089,7 +1089,7 @@
       const rows = state.lb[state.lbBucket] || [];
       const { slice, page, total } = paginate(rows, state.lbPage, 5);
       state.lbPage = page;
-      document.getElementById("lbPageLabel").textContent = `PAGE ${page}/${total}`;
+      document.getElementById("lbPageLabel").textContent = `Page ${page}/${total}`;
       document.getElementById("lbRowsContainer").innerHTML = slice.map((x) => `
         <div class="lb-row ${x.you ? "you" : ""}">
           <span><span class="mono">#${x.r}</span> ${fmtUser(x.u, x.role, x.pet)}</span>
@@ -1118,7 +1118,7 @@
 
     function toggleClockFormat() {
       state.use24h = !state.use24h;
-      document.getElementById("optClock").textContent = state.use24h ? "CLOCK: 24H" : "CLOCK: 12H";
+      document.getElementById("optClock").textContent = state.use24h ? "Clock: 24h" : "Clock: 12h";
     }
 
     // Mod / Founder
@@ -1134,11 +1134,11 @@
     function renderMod() {
       const box = document.getElementById("modBody");
       if (state.modTab === "reports") {
-        box.innerHTML = `<div class="panel"><div><strong>Report #1:</strong> "spam msg" by @user_x</div><div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-sm mono" onclick="showStatus('Deleted msg & dismissed report (sample).')">DEL MSG</button><button class="btn btn-sm mono" onclick="showStatus('Temp ban 1h queued (manual action).')">BAN 1H</button></div></div>`;
+        box.innerHTML = `<div class="panel"><div><strong>Report #1:</strong> "spam msg" by @user_x</div><div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-sm mono" onclick="showStatus('Deleted msg & dismissed report (sample).')">Delete msg</button><button class="btn btn-sm mono" onclick="showStatus('Temp ban 1h queued (manual action).')">Ban 1h</button></div></div>`;
       } else if (state.modTab === "bans") {
-        box.innerHTML = `<div class="panel"><div><strong>@troll_1</strong> &middot; Exp: 24h &middot; <span class="mono">[DEVICE BAN]</span></div><button class="btn btn-sm mono" style="margin-top:6px;" onclick="showStatus('Unbanned @troll_1 (sample).')">UNBAN</button></div>`;
+        box.innerHTML = `<div class="panel"><div><strong>@troll_1</strong> &middot; Exp: 24h &middot; <span class="mono">[device ban]</span></div><button class="btn btn-sm mono" style="margin-top:6px;" onclick="showStatus('Unbanned @troll_1 (sample).')">Unban</button></div>`;
       } else {
-        box.innerHTML = `<div class="panel"><div class="mono" style="font-weight:700;">FOUNDER TOOLS (EXACT UID)</div><div class="grid-2" style="margin-top:6px;"><button class="btn btn-sm mono" onclick="showStatus('Give/Take XP tool (founder only).')">+/- XP</button><button class="btn btn-sm mono" onclick="showStatus('Approve Venmo Readium+ / Beta / XP claims.')">APPROVE CLAIMS</button></div></div>`;
+        box.innerHTML = `<div class="panel"><div class="mono" style="font-weight:700;">Founder tools (exact UID)</div><div class="grid-2" style="margin-top:6px;"><button class="btn btn-sm mono" onclick="showStatus('Give/Take XP tool (founder only).')">+/- XP</button><button class="btn btn-sm mono" onclick="showStatus('Approve Venmo Readium+ / Beta / XP claims.')">Approve claims</button></div></div>`;
       }
     }
 
@@ -1147,7 +1147,7 @@
       if (state.evClaims >= 5) return showStatus("Daily cap reached (5/5).");
       state.evClaims += 1;
       btn.classList.add("active");
-      btn.textContent = "CLAIMED";
+      btn.textContent = "Claimed";
       document.getElementById("evCapText").textContent = state.evClaims + "/5";
     }
 
