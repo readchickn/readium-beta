@@ -4,100 +4,110 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>readium — stage 3 demo</title>
+<link rel="icon" href="https://readium.ink/favicon.png">
 <style>
-:root{--ink:#1c1c1c;--bg:#f4f1ea;--card:#ffffff;--acc:#2f2f2f;--mut:#6b6b6b;--line:#c9c4b8;--hl:#e8e2d4}
-body.dark{--ink:#e6e2d8;--bg:#17171a;--card:#222228;--acc:#e6e2d8;--mut:#9a97a0;--line:#3a3a42;--hl:#2c2c34}
-body.pastel{--bg:#fff0f5;--card:#ffffff;--acc:#f8dbe5;--ink:#974b66;--mut:#b98aa0;--line:#f8dbe5;--hl:#fdeef4}
-body.big{font-size:20px}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+:root{--ink:#000;--bg:#fff;--card:#fff;--acc:#000;--mut:#444;--line:#000;--hl:#eee}
+body.dark{--ink:#fff;--bg:#000;--card:#000;--acc:#fff;--mut:#ccc;--line:#fff;--hl:#222}
+body.pastel{--bg:#fff0f5;--card:#fff;--acc:#f8dbe5;--ink:#40202e;--mut:#5c3a48;--line:#40202e;--hl:#f8dbe5}
+body.big{font-size:21px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0!important;box-shadow:none!important;animation:none!important;transition:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.4}
 button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 #app{max-width:536px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--bg)}
 body.pc #app{max-width:900px}
-#topbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:2px solid var(--ink);min-height:52px}
-#topbar .ttl{flex:1;text-align:center;font-weight:bold;font-size:1.1em}
+#topbar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:2px solid var(--ink);min-height:60px;background:var(--bg)}
+#topbar .ttl{flex:1;text-align:left;font-weight:bold;font-size:1.3em}
 #topbar .tright{display:flex;gap:6px}
-#topbar .logo{flex:1;text-align:center}
-#topbar .logo svg{height:44px;width:auto}
+#topbar .logo{flex:1;text-align:left}
+#topbar .logo img{height:48px;width:auto;max-width:240px;object-fit:contain;display:block}
 #view{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
-.screen{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px;gap:8px;overflow:hidden}
-.pad{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}
-.btn{display:inline-block;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer;text-align:center;text-decoration:none}
-.btn:active{background:var(--hl)}
-.btn.solid{background:var(--ink);color:var(--bg)}
-body.pastel .btn.solid{background:#974b66;color:#fff0f5}
+.screen{flex:1;display:flex;flex-direction:column;min-height:0;padding:14px;gap:12px;overflow:hidden}
+.pad{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:10px 14px;cursor:pointer;text-align:center;text-decoration:none}
+.btn:active{background:var(--ink);color:var(--bg)}
+.btn.solid{background:var(--ink);color:var(--bg);font-weight:bold}
+body.pastel .btn.solid{background:#40202e;color:#fff0f5}
 .btn.ghost{border-style:dashed;color:var(--mut)}
-.btn.sm{padding:4px 8px;font-size:.9em}
-.btn.on{background:var(--ink);color:var(--bg)}
-.row{display:flex;gap:6px;align-items:center}
+.btn.sm{min-height:44px;padding:8px 12px;font-size:.95em}
+.btn.on{background:var(--ink);color:var(--bg);font-weight:bold;text-decoration:underline}
+.row{display:flex;gap:8px;align-items:center}
 .row.wrap{flex-wrap:wrap}
-.col{display:flex;flex-direction:column;gap:6px}
+.col{display:flex;flex-direction:column;gap:8px}
 .grow{flex:1;min-width:0}
-.card{border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:8px}
-.card.flat{border-color:var(--line)}
-.card.tapped{background:var(--hl)}
-.mut{color:var(--mut)}.small{font-size:.85em}.b{font-weight:bold}
-input[type=text],input[type=password],input[type=email],input[type=number],textarea,select{width:100%;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;padding:8px}
+.card{border:2px solid var(--ink);background:var(--card);padding:14px}
+.card.flat{border-width:1px}
+.card.tapped{outline:3px solid var(--ink);outline-offset:-3px}
+.mut{color:var(--mut)}.small{font-size:.88em}.b{font-weight:bold}
+input[type=text],input[type=password],input[type=email],input[type=number],textarea,select{width:100%;min-height:44px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:10px}
 textarea{resize:none}
-.grid{display:grid;gap:8px}
+.grid{display:grid;gap:10px}
 .grid.g3{grid-template-columns:repeat(3,1fr)}
 .grid.g2{grid-template-columns:repeat(2,1fr)}
-.tile{border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;overflow:hidden}
-.tile .art{width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden}
-.tile .art svg{display:block}
-.tile .nm{font-size:.85em;font-weight:bold;line-height:1.1}
-.pgr{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:2px}
-.pgr .pgn{color:var(--mut)}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs .btn{flex:1;padding:6px 4px;font-size:.9em}
-.bar{height:14px;border:2px solid var(--ink);border-radius:7px;overflow:hidden;background:var(--card)}
+.tile{border:2px solid var(--ink);background:var(--card);padding:10px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;overflow:hidden;min-height:44px}
+.tile .art{width:100%;height:64px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tile .art img{max-width:100%;max-height:64px;object-fit:contain;display:block}
+.tile .nm{font-size:1em;font-weight:bold;line-height:1.15}
+.art img{width:100%;height:100%;object-fit:contain;display:block}
+.lettertile{width:100%;height:100%;min-height:44px;border:2px dashed var(--ink);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.05em;padding:4px;text-align:center;background:var(--card);color:var(--ink)}
+.artmiss{font-size:.8em;color:var(--mut);word-break:break-all}
+.pgr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:4px}
+.pgr .pgn{color:var(--mut);font-weight:bold}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs .btn{flex:1;min-height:44px;padding:8px 6px}
+.bar{height:16px;border:2px solid var(--ink);overflow:hidden;background:var(--card)}
 .bar>i{display:block;height:100%;background:var(--ink)}
-body.pastel .bar>i{background:#974b66}
-.msg{display:flex;gap:6px;padding:4px 0}
-.msg .av{width:32px;height:32px;flex:none;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
-.msg .av svg,.av svg{width:100%;height:100%;display:block}
-.msg .who{font-size:.8em}
+.msg{display:flex;gap:10px;padding:12px 2px;border-bottom:1px solid var(--ink)}
+.msg.tapped{outline:3px solid var(--ink);outline-offset:-3px}
+.msg .av{width:44px;height:44px;flex:none;border:2px solid var(--ink);overflow:hidden}
+.msg .av img,.msg .av svg,.av img,.av svg{width:100%;height:100%;object-fit:contain;display:block}
+.msg .who{font-size:.9em}
 .modname{font-weight:bold;text-decoration:underline}
-.msg .txt{line-height:1.25;word-wrap:break-word}
-.msg .acts{display:none;gap:4px;flex-wrap:wrap;margin-top:4px}
+.msg .txt{line-height:1.4;word-wrap:break-word;font-size:1.05em}
+.msg .acts{display:none;gap:6px;flex-wrap:wrap;margin-top:6px}
 .msg.tapped .acts{display:flex}
-.msg .rx{font-size:.85em;color:var(--mut)}
-.men{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-.composer{border-top:2px solid var(--ink);padding-top:6px;display:flex;flex-direction:column;gap:4px}
-.rep{font-size:.85em;color:var(--mut);border-left:3px solid var(--mut);padding-left:6px}
-.badge{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;font-size:.8em;background:var(--card)}
-.badge .art{width:16px;height:16px}
-.pet16{width:20px;height:20px;flex:none}
-.pet16 svg{width:100%;height:100%}
-.listrow{display:flex;gap:8px;align-items:center;padding:8px;border:2px solid var(--ink);background:var(--card);border-radius:10px;cursor:pointer}
+.msg .rx{font-size:.9em;color:var(--mut)}
+.men{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.composer{border-top:2px solid var(--ink);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.rep{font-size:.9em;color:var(--mut);border-left:3px solid var(--ink);padding-left:8px}
+.badge{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--ink);padding:4px 9px;font-size:.88em;background:var(--card);min-height:32px}
+.badge .art{width:20px;height:20px}
+.badgeart{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid var(--ink);font-weight:bold;font-size:.8em;background:var(--card)}
+.pet16{width:24px;height:24px;flex:none;display:inline-block;vertical-align:middle}
+.pet16 img,.pet16 svg{width:100%;height:100%;object-fit:contain;display:block}
+.listrow{display:flex;gap:10px;align-items:center;min-height:56px;padding:12px 4px;border-bottom:1px solid var(--ink);background:transparent;cursor:pointer}
 .listrow .sub{flex:1;min-width:0}
-.checkline{font-size:.85em;color:var(--mut)}
-.sw{position:relative;width:52px;height:28px;border:2px solid var(--ink);border-radius:14px;background:var(--card);flex:none;cursor:pointer}
-.sw>i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:left .15s}
-.sw.on>i{left:26px}
-body.pastel .sw>i{background:#974b66}
-#dock{display:flex;border-top:2px solid var(--ink);background:var(--card)}
+.checkline{font-size:.9em;color:var(--mut)}
+.sw{position:relative;width:76px;height:44px;border:2px solid var(--ink);background:var(--card);flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.sw>i{display:none}
+.sw.on{background:var(--ink);color:var(--bg);text-decoration:underline}
+#dock{display:flex;border-top:2px solid var(--ink);background:var(--bg)}
 #dock.hidden{display:none}
-#dock a{flex:1;text-align:center;padding:10px 2px;text-decoration:none;color:var(--ink);border-right:1px solid var(--line);font-size:.9em}
+#dock a{flex:1;text-align:center;min-height:52px;display:flex;align-items:center;justify-content:center;padding:10px 2px;text-decoration:none;color:var(--ink);border-right:1px solid var(--ink);font-size:1em}
 #dock a:last-child{border-right:none}
-#dock a.cur{background:var(--hl);font-weight:bold}
-body.pc #dock{flex-direction:column;border-top:none;border-right:2px solid var(--ink);order:-1;width:110px;flex:none}
+#dock a.cur{background:var(--ink);color:var(--bg);font-weight:bold;text-decoration:underline}
+body.pc #dock{flex-direction:column;border-top:none;border-right:2px solid var(--ink);order:-1;width:120px;flex:none}
 body.pc #app{flex-direction:row}
 body.pc #view,body.pc #topbar{flex:1}
 .center{text-align:center}
-.kbd{border:1px solid var(--ink);border-radius:4px;padding:0 4px;font-family:monospace}
+.kbd{border:1px solid var(--ink);padding:0 4px;font-family:monospace}
 .wheelwrap{width:200px;height:200px;margin:0 auto}
-table{width:100%;border-collapse:collapse;font-size:.9em}
-td,th{border:1px solid var(--ink);padding:4px;text-align:left}
-.me-row{background:var(--hl);font-weight:bold}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid var(--ink);padding:8px;text-align:left}
+.me-row{background:var(--ink);color:var(--bg);font-weight:bold}
+.me-row td{text-decoration:underline}
 canvas.px{border:2px solid var(--ink);image-rendering:pixelated;background:#fff;touch-action:none}
-.bk-page{flex:1;border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:14px;line-height:1.4;overflow:hidden}
-.chip{border:2px solid var(--ink);border-radius:12px;padding:1px 8px;font-size:.85em;background:var(--card);cursor:pointer}
-.notice{border:2px dashed var(--mut);border-radius:10px;padding:8px;color:var(--mut);font-size:.9em}
-.tcenter{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;flex:1;text-align:center}
-.hr{border:none;border-top:2px solid var(--line);margin:4px 0}
-.step{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-.step .n{width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;text-align:center;line-height:22px;flex:none;font-weight:bold}
+.bk-page{flex:1;border:2px solid var(--ink);background:var(--card);padding:18px;line-height:1.55;overflow:hidden;font-size:1.05em}
+.chip{border:2px solid var(--ink);padding:6px 10px;font-size:.9em;background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:5px;min-height:36px}
+button.chip{min-height:44px}
+.notice{border:2px dashed var(--ink);padding:12px;color:var(--ink);font-size:.95em}
+.tcenter{display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;flex:1;text-align:center}
+.hr{border:none;border-top:2px solid var(--ink);margin:4px 0}
+.step{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ink)}
+.step .n{width:32px;height:32px;border:2px solid var(--ink);text-align:center;line-height:28px;flex:none;font-weight:bold}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gal figure{margin:0;border:2px solid var(--ink);padding:8px;text-align:center;background:var(--card)}
+.gal img{width:100%;height:72px;object-fit:contain;display:block}
+.gal figcaption{font-size:.72em;word-break:break-all;margin-top:5px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -136,8 +146,8 @@ function pgr(key,items,per,fn,emptym){
 }
 function sw(key,label,sub){return `<div class="listrow" data-act="tog" data-k="${key}">
   <div class="sub"><div>${label}</div>${sub?`<div class="small mut">${sub}</div>`:''}</div>
-  <div class="sw ${S.set[key]?'on':''}"><i></i></div></div>`;}
-function artBox(id,extra){return `<div class="${extra||'art'}">${ART[id]||ART.dflt}</div>`;}
+  <div class="sw ${S.set[key]?'on':''}">${S.set[key]?'on':'off'}</div></div>`;}
+function artBox(id,extra){const inner=(id&&id.indexOf('.')>0)?splitArt(id):(ART[id]||ART.dflt);return `<div class="${extra||'art'}">${inner}</div>`;}
 
 /* ============ sample data (stage 4: identical shapes from firebase) ============ */
 const USERS={
@@ -244,47 +254,47 @@ const EVENT={name:'lunar new year: star hunt',found:47,total:93,days:31,day:17,c
 
 /* ============ founder art (demo stand-ins — real PNGs drop into these slots) ============ */
 function svg(vb,inner,bg){return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;background:${bg||'#26262b'}">${inner}</svg>`;}
-function letterTile(ch,c1,c2){return svg('0 0 48 48',`<rect width="48" height="48" fill="${c1}"/><rect x="4" y="4" width="40" height="40" fill="none" stroke="${c2}" stroke-width="2" stroke-dasharray="4 3"/><text x="24" y="31" text-anchor="middle" font-size="20" font-family="monospace" fill="${c2}">${ch}</text>`);}
+function letterTile(ch){return `<div class="lettertile">${ch}</div>`;}
+function imgArt(src,alt){return `<img src="${src}" alt="${alt||''}" onerror="this.outerHTML='<span class=artmiss>'+this.alt+'</span>'">`;}
+function splitArt(f){return imgArt('https://readium.ink/split/'+f,f);}
 const PETS={
- cat:{c:'#cfcfcf',map:['..#..#..','.##..##.','.#o##o#.','########','#.####.#','..#..#..','.##..##.']},
- dog:{c:'#b8b8b8',map:['.##..##.','.##..##.','.#o##o#.','########','.######.','..#..#..','.##..##.']},
- frog:{c:'#8fbf8f',map:['.#o##o#.','########','.#....#.','.######.','..#..#..','.##..##.','........']},
- penguin:{c:'#e8e8e8',map:['...##...','..#oo#..','.######.','.#eeee.#','.#eeee.#','.######.','..#..#..']},
- dragon:{c:'#9a86c8',map:['..#..#..','.######.','.#o##o#.','########','..####..','.#.##.#.','..#..#..']}};
-function petArt(sp){const p=PETS[sp];return svg('0 0 8 7',p.map.map((r,y)=>[...r].map((ch,x)=>ch==='#'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${p.c}"/>`:ch==='o'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#111"/>`:ch==='e'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#fff"/>`:'').join('')).join(''),'#3a3a42');}
-function badgeArt(id){
-  const M={'bd_f':'#f4f1ea','bd_m':'#9ec9a8','bd_p':'#e8c87a','bd_b':'#9ab8e8','bd_s':'#e89ab0','bd_w':'#bcd7ea','bd_j':'#c9a8e8','bd_c':'#e8e0b0','bd_t':'#b0d0a0','bd_h':'#e8b09a','bd_g':'#a8d8d0','bd_fi':'#8fc4d8'};
-  return svg('0 0 32 32',`<rect width="32" height="32" rx="6" fill="${M[id]||'#ccc'}"/><rect x="5" y="5" width="22" height="22" rx="4" fill="none" stroke="#26262b" stroke-width="2"/><text x="16" y="21" text-anchor="middle" font-size="12" font-family="monospace" fill="#26262b">★</text>`);}
+ cat:{c:'#bbb',map:['..#..#..','.##..##.','.#o##o#.','########','#.####.#','..#..#..','.##..##.']},
+ dog:{c:'#999',map:['.##..##.','.##..##.','.#o##o#.','########','.######.','..#..#..','.##..##.']},
+ frog:{c:'#777',map:['.#o##o#.','########','.#....#.','.######.','..#..#..','.##..##.','........']},
+ penguin:{c:'#ddd',map:['...##...','..#oo#..','.######.','.#eeee.#','.#eeee.#','.######.','..#..#..']},
+ dragon:{c:'#555',map:['..#..#..','.######.','.#o##o#.','########','..####..','.#.##.#.','..#..#..']}};
+function petArt(sp){const p=PETS[sp];return svg('0 0 8 7',p.map.map((r,y)=>[...r].map((ch,x)=>ch==='#'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${p.c}"/>`:ch==='o'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#111"/>`:ch==='e'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="#fff"/>`:'').join('')).join(''),'#fff');}
+function badgeArt(id){const M={'bd_f':'f','bd_m':'m','bd_p':'+','bd_b':'b','bd_s':'s','bd_w':'w','bd_j':'j','bd_c':'c','bd_t':'t','bd_h':'h','bd_g':'g','bd_fi':'fi'};return `<span class="badgeart">${M[id]||'b'}</span>`;}
 const ART={
- logo:svg('0 0 120 44',`<rect width="120" height="44" fill="none"/><rect x="6" y="8" width="30" height="28" rx="3" fill="none" stroke="#e6e2d8" stroke-width="3"/><rect x="12" y="14" width="18" height="3" fill="#e6e2d8"/><rect x="12" y="21" width="18" height="3" fill="#e6e2d8"/><rect x="12" y="28" width="12" height="3" fill="#e6e2d8"/><text x="44" y="30" font-family="Georgia" font-size="20" fill="#e6e2d8">readium</text>`,'#26262b'),
- logoXmas:svg('0 0 120 44',`<rect x="6" y="8" width="30" height="28" rx="3" fill="none" stroke="#e6e2d8" stroke-width="3"/><text x="10" y="14" font-size="9" fill="#e6e2d8">★</text><rect x="12" y="18" width="18" height="3" fill="#e6e2d8"/><rect x="12" y="25" width="18" height="3" fill="#e6e2d8"/><rect x="12" y="32" width="12" height="3" fill="#e6e2d8"/><text x="44" y="30" font-family="Georgia" font-size="20" fill="#e6e2d8">readium</text>`,'#26262b'),
- dflt:letterTile('?','#333','#aaa'),
- th1:letterTile('m','#1b1b22','#8f8fb8'),th2:letterTile('f','#22301f','#9ec9a8'),th3:letterTile('b','#33222c','#e8a8c8'),
- boost:letterTile('2×','#2c2616','#e8c87a'),box:letterTile('?','#26262b','#e6e2d8'),
- ev:letterTile('兔','#5a1f2e','#e8b0a0'),
- pin:letterTile('p','#33262b','#e8a8b8'),
- mail:letterTile('@','#26262b','#e6e2d8')};
+ logo:imgArt('https://readium.ink/logo.png','readium logo'),
+ logoXmas:imgArt('https://readium.ink/christmas-logo.gif','readium christmas logo'),
+ dflt:letterTile('art'),
+ th1:splitArt('art-0341dcbe3f.png'),th2:splitArt('art-0a13b12a64.svg'),th3:splitArt('art-0ac90a5cb9.png'),
+ boost:letterTile('2x xp'),box:letterTile('mystery box'),
+ ev:splitArt('outbreak-logo.png'),
+ pin:splitArt('art-0c277657a4.png'),
+ mail:letterTile('mail')};
 const GAMES=[
- {id:'ttt',n:'tic-tac-toe',art:letterTile('×','#26262b','#e6e2d8'),lb:1},
- {id:'c4',n:'connect four',art:letterTile('4','#1e2a38','#9ec9e8'),lb:1},
- {id:'chess',n:'chess',art:letterTile('♞','#26262b','#e6e2d8'),lb:1},
- {id:'sol',n:'solitaire',art:letterTile('♠','#2a1e2e','#e8c9ec'),lb:0},
- {id:'g2048',n:'2048',art:letterTile('∑','#2e2a1e','#e8dca0'),lb:1},
- {id:'life',n:'life sim',art:letterTile('☺','#1e2e26','#a8dcc0'),lb:0},
- {id:'gol',n:'game of life',art:letterTile('∎','#26262b','#e6e2d8'),lb:0},
- {id:'alch',n:'alchemy',art:letterTile('⚗','#22262e','#a8c0e8'),lb:0},
- {id:'pic',n:'pictionary',art:letterTile('✎','#2e2222','#e8b0a0'),lb:0},
- {id:'wyr',n:'would you rather',art:letterTile('?','#2c2616','#e8d8a0'),lb:0},
- {id:'crit',n:'critter catch',art:letterTile('◉','#1e2a1e','#9ed8a0'),lb:1},
- {id:'fish',n:'fishing',art:letterTile('𓆟','#1a2630','#9ec9e8'),lb:1},
- {id:'cook',n:'cooking',art:letterTile('♨','#2e1e1e','#e8a898'),lb:0},
- {id:'quiz',n:'quiz',art:letterTile('?!','#26262b','#e6e2d8'),lb:0},
- {id:'out',n:'outbreak',art:letterTile('☣','#232d1e','#b8e89e'),lb:1},
- {id:'trail',n:'oregon trail',art:letterTile('✛','#2e261e','#dcc9a0'),lb:0},
- {id:'star',n:'starfall rpg',art:letterTile('✦','#1c1e33','#b0b8f0'),lb:1},
- {id:'cookie',n:'cookie clicker',art:letterTile('○','#2e2418','#e8c898'),lb:1},
- {id:'dino',n:'dino runner',art:letterTile('▲','#1e2a26','#a0e8d0'),lb:1},
- {id:'spin',n:'daily spin',art:letterTile('◔','#2c2333','#d8b0e8'),lb:0}];
+ {id:'ttt',n:'tic-tac-toe',art:splitArt('tic-tac-toe.png'),lb:1},
+ {id:'c4',n:'connect four',art:splitArt('connect-four.png'),lb:1},
+ {id:'chess',n:'chess',art:splitArt('chess.png'),lb:1},
+ {id:'sol',n:'solitaire',art:splitArt('solitaire.png'),lb:0},
+ {id:'g2048',n:'2048',art:splitArt('2048.png'),lb:1},
+ {id:'life',n:'life sim',art:splitArt('life-sim.png'),lb:0},
+ {id:'gol',n:'game of life',art:splitArt('zaya-s-game-of-life.png'),lb:0},
+ {id:'alch',n:'alchemy',art:splitArt('alchemy.png'),lb:0},
+ {id:'pic',n:'pictionary',art:splitArt('pictionary.png'),lb:0},
+ {id:'wyr',n:'would you rather',art:splitArt('would-you-rather.jpg'),lb:0},
+ {id:'crit',n:'critter catch',art:splitArt('critter-catch.png'),lb:1},
+ {id:'fish',n:'fishing',art:letterTile('fishing'),lb:1},
+ {id:'cook',n:'cooking',art:letterTile('cooking'),lb:0},
+ {id:'quiz',n:'quiz',art:letterTile('quiz'),lb:0},
+ {id:'out',n:'outbreak',art:splitArt('outbreak.png'),lb:1},
+ {id:'trail',n:'oregon trail',art:splitArt('oregon-trail.jpg'),lb:0},
+ {id:'star',n:'starfall rpg',art:splitArt('starfall.png'),lb:1},
+ {id:'cookie',n:'cookie clicker',art:splitArt('cookie-clicker.png'),lb:1},
+ {id:'dino',n:'dino runner',art:letterTile('dino runner'),lb:1},
+ {id:'spin',n:'daily spin',art:letterTile('daily spin'),lb:0}];
 const GLB={ttt:[['bernie',92],['moss',88],['you',74]],'2048':[['pixie',4096],['tofu',2048],['you',1024]],cookie:[['tofu',999999],['pixie',842000],['you',12040]]};
 function lbRows(g){const rows=GLB[g]||[['chickn',900],['bernie',800],['pixie',700],['tofu',600],['you',500]];return rows.map((r,i)=>`<tr class="${r[0]==='you'?'me-row':''}"><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');}
 
@@ -310,7 +320,7 @@ function msgHTML(m,i,room){const U=u(m.who);
    ${m.rep?`<div class="rep">replying to ${esc(m.rep)}</div>`:''}
    <div class="txt">${htag(esc(m.text))}</div>
    ${m.poll?pollHTML(m.poll,i,room):''}
-   ${Object.keys(m.rx).length?`<div class="rx">${Object.entries(m.rx).map(([e,v])=>`${e} ${v.length}`).join('  ')}</div>`:''}
+   ${Object.keys(m.rx||{}).length?`<div class="rx">${Object.entries(m.rx||{}).map(([e,v])=>`${e} ${v.length}`).join('  ')}</div>`:''}
    <div class="acts">${[':)',':D',':(','<3','XD'].map(e=>`<button class="btn sm" data-act="rx" data-e="${e}" data-i="${i}" data-r="${room}">${e}</button>`).join('')}
      <button class="btn sm" data-act="reply" data-i="${i}" data-r="${room}">reply</button>
      <button class="btn sm" data-act="report" data-i="${i}" data-r="${room}">report</button>
@@ -325,7 +335,7 @@ SCREENS.home={title:'readium',render(){
  const fav=S.pinApps.map(id=>APPMAP[id]).filter(Boolean);
  return `<div class="screen">
   <div class="card center" style="border-width:3px">
-    <div style="width:200px;margin:0 auto">${ART.logo}</div>
+    <div style="width:260px;max-width:100%;margin:0 auto">${ART.logo}</div>
     <div class="mut small">welcome to readium! -chickn (the founder)</div>
     <div class="small mut">seasonal logo: auto-swaps dec (xmas) and reverts after</div>
   </div>
@@ -334,6 +344,7 @@ SCREENS.home={title:'readium',render(){
   <div class="card"><div class="row"><b>${EVENT.name}</b><span class="grow"></span><button class="btn sm solid" data-go="event">event →</button></div>
    <div class="small mut" style="margin-top:4px">day ${EVENT.day}/${EVENT.days} · your team: ${EVENT.team} · ${EVENT.found}/${EVENT.total} stars</div></div>
   ${fav.length?`<div><div class="small mut b" style="margin-bottom:4px">pinned apps</div><div class="grid g3">${fav.map(appTile).join('')}</div></div>`:''}
+  <button class="btn solid" style="width:100%;font-size:1.15em" data-go="rooms">open chat</button>
   <div class="row wrap">
     <button class="btn" data-act="invite">invite friends</button>
     <button class="btn" data-go="changelog">changelog</button>
@@ -347,12 +358,12 @@ SCREENS.rooms={title:'chat rooms',back:'home',render(){
  const list=ROOMS.filter(r=>!q||r.name.includes(q)||r.desc.includes(q));
  return `<div class="screen">
   <input type="text" id="roomq" placeholder="search rooms…" value="${esc(S.pg.q||'')}" data-act-in="roomq">
-  <div class="small mut">full-screen room list · ★ = starred · private rooms need an invite</div>
+  <div class="small mut">full-screen room list · starred rooms first · private rooms need an invite</div>
   ${pgr('rooms',list,4,r=>`
    <div class="listrow" data-go="chat" data-pr='{"room":"${r.id}"}'>
-    <div class="sub"><div class="b">${esc(r.name)} ${r.pub?'':'<span class="chip sm">private</span>'} ${r.star?'<span class="chip sm">★ starred</span>':''}</div>
+    <div class="sub"><div class="b">${esc(r.name)} ${r.pub?'':'<span class="chip sm">private</span>'} ${r.star?'<span class="chip sm">starred</span>':''}</div>
     <div class="small mut">${esc(r.desc)} · ${r.members} here</div></div>
-    <button class="btn sm" data-act="star" data-r="${r.id}">${r.star?'★':'☆'}</button>
+    <button class="btn sm" data-act="star" data-r="${r.id}">${r.star?'starred':'star'}</button>
    </div>`,'no rooms match that search.')}
  </div>`;}};
 
@@ -362,7 +373,7 @@ SCREENS.chat={title:'',back:'rooms',render(){
  return `<div class="screen">
   <div class="row"><button class="btn sm" data-go="rooms">← rooms</button><b class="grow">${esc(room.name)}</b><span class="small mut">${room.members} here</span></div>
   <div class="men" id="msgs">${list.map((m,i)=>msgHTML(m,i,room.id)).join('')||'<div class="notice center" style="margin-top:20px">no messages yet. say hi.</div>'}</div>
-  ${S.reply?`<div class="rep">replying to ${esc(S.reply.who)}: “${esc(S.reply.text.slice(0,40))}…” <button class="btn sm" data-act="clearrep">✕</button></div>`:''}
+  ${S.reply?`<div class="rep">replying to ${esc(S.reply.who)}: “${esc(S.reply.text.slice(0,40))}…” <button class="btn sm" data-act="clearrep">clear</button></div>`:''}
   ${S.filterNote?`<div class="small mut">message blocked by the word filter (demo catches 3 sample words + leetspeak).</div>`:''}
   <div class="composer row"><input type="text" id="minput" placeholder="message ${esc(room.name)}…" class="grow" data-act-in="minput"><button class="btn solid" data-act="send">send</button></div>
  </div>`;}};
@@ -375,7 +386,7 @@ SCREENS.dms={title:'messages',back:'apps',render(){
    <div class="listrow" data-act="openconv" data-id="${d.id}">
     <div class="sub"><div class="b">${esc(d.with)} ${d.grp?'<span class="chip sm">group</span>':''}</div>
     <div class="small mut">${esc(d.last.who)}: ${esc(d.last.text.slice(0,34))}… · ${ago(d.last.ts)}</div></div>
-    ${d.seen?'<span class="small">seen ◉</span>':'<span class="small mut">delivered</span>'}
+    ${d.seen?'<span class="small b">seen</span>':'<span class="small mut">delivered</span>'}
    </div>`,'no conversations yet. request a dm from any profile.')}
   <button class="btn" data-go="apps">find people in apps</button>
  </div>`;}};
@@ -402,16 +413,27 @@ SCREENS.apps={title:'all apps',back:'home',render(){
 function appTile(a){return `<div class="tile" data-go="${a.id}">${artBox(a.art)}<div class="nm">${a.n}</div></div>`;}
 
 const APPMAP={
- dms:{n:'messages',g:'socials',art:'th3'},neighborhood:{n:'neighborhood',g:'socials',art:'th2'},
- suggestions:{n:'suggestions',g:'socials',art:'th1'},blog:{n:'blogs',g:'socials',art:'th3'},
- docs:{n:'docs',g:'tools',art:'th1'},notes:{n:'notes',g:'tools',art:'th2'},
- poems:{n:'poems & stories',g:'lifestyle',art:'th3'},poxel:{n:'poxel studio',g:'lifestyle',art:'th2'},
- ai:{n:'ai assistant',g:'tools',art:'th1'},wiki:{n:'wikipedia',g:'tools',art:'th3'},
- weather:{n:'weather',g:'lifestyle',art:'th2'},news:{n:'news',g:'lifestyle',art:'th1'},
- maps:{n:'maps',g:'tools',art:'th3'},reddit:{n:'reddit',g:'readium',art:'th1'},
- pinterest:{n:'pinterest',g:'readium',art:'th2'},mail:{n:'mail',g:'tools',art:'mail'},
- changelog:{n:'changelog',g:'readium',art:'th1'},event:{n:'events',g:'readium',art:'ev'},
- mod:{n:'mod dashboard',g:'readium',art:'th1'},checklist:{n:'checklist',g:'readium',art:'th2'}};
+ dms:{n:'messages',g:'socials',art:'art-1f0833639c.png'},
+ neighborhood:{n:'neighborhood',g:'socials',art:'art-28998e7482.png'},
+ suggestions:{n:'suggestions',g:'socials',art:'art-298d4df239.png'},
+ blog:{n:'blogs',g:'socials',art:'art-2e2badc17a.png'},
+ docs:{n:'docs',g:'tools',art:'art-2f5076cd66.png'},
+ notes:{n:'notes',g:'tools',art:'art-37b092d4f3.png'},
+ poems:{n:'poems & stories',g:'lifestyle',art:'art-39a7d733bf.png'},
+ poxel:{n:'poxel studio',g:'lifestyle',art:'art-3a021358a6.png'},
+ ai:{n:'ai assistant',g:'tools',art:'art-3d976f2664.png'},
+ wiki:{n:'wikipedia',g:'tools',art:'art-3ed844de18.png'},
+ weather:{n:'weather',g:'lifestyle',art:'art-4397cc4008.png'},
+ news:{n:'news',g:'lifestyle',art:'art-4862859d39.png'},
+ maps:{n:'maps',g:'tools',art:'art-4a32750fe0.png'},
+ reddit:{n:'reddit',g:'readium',art:'art-4b6ef48a3c.png'},
+ pinterest:{n:'pinterest',g:'readium',art:'art-4f3d50c5d6.png'},
+ mail:{n:'mail',g:'tools',art:'art-571dc769c4.png'},
+ changelog:{n:'changelog',g:'readium',art:'art-5733368b9b.png'},
+ event:{n:'events',g:'readium',art:'art-5763d77a9d.png'},
+ mod:{n:'mod dashboard',g:'readium',art:'art-5c6fefd902.png'},
+ checklist:{n:'checklist',g:'readium',art:'art-5cc43651a6.png'},
+ art:{n:'art gallery',g:'readium',art:'art-5f52e9c508.png'}};
 
 SCREENS.games={title:'games',back:'home',render(){
  return `<div class="screen">
@@ -433,8 +455,8 @@ const GAME_DEMOS={
    return `<div class="card"><div class="grid g3" style="max-width:240px;margin:0 auto">${b.map((c,i)=>`<button class="btn" style="aspect-ratio:1;font-size:1.6em" data-act="ttt" data-i="${i}">${c}</button>`).join('')}</div>
    <div class="center small mut" style="margin-top:6px">${w?`${w} wins! tap reset`:'two player, same screen · x starts'} <button class="btn sm" data-act="tttreset">reset</button></div></div>`;},
  c4(){return `<div class="card center"><div class="grid" style="grid-template-columns:repeat(7,1fr);max-width:280px;margin:0 auto">${Array.from({length:42},(_,i)=>`<div style="aspect-ratio:1;border:1px solid var(--ink);border-radius:50%;background:${[5,12,19,26,33,40].includes(i)?'var(--ink)':i%9===0?'var(--mut)':'var(--card)'}"></div>`).join('')}</div><div class="small mut" style="margin-top:6px">7×6 board · win by four in a row (demo position)</div></div>`;},
- chess(){return `<div class="card"><div class="grid" style="grid-template-columns:repeat(8,1fr);max-width:280px;margin:0 auto;border:2px solid var(--ink)">${Array.from({length:64},(_,i)=>{const r=Math.floor(i/8),c=i%8;const pieces=['♜♞♝♛♚♝♞♜','♟♟♟♟♟♟♟♟','','','','','♙♙♙♙♙♙♙♙','♖♘♗♕♔♗♘♖'];return `<div class="center" style="aspect-ratio:1;font-size:1.1em;background:${(r+c)%2?'var(--hl)':'var(--card)'}">${pieces[r]?pieces[r][c]:''}</div>`;}).join('')}</div><div class="small mut center" style="margin-top:6px">full board · algebraic moves · timers in real build</div></div>`;},
- sol(){return `<div class="card"><div class="row" style="justify-content:center">${['A♠','K♥','7♣','Q♦'].map(c=>`<div class="card" style="width:44px;height:60px;text-align:center;line-height:44px;background:var(--card);color:var(--ink)">${c}</div>`).join('')}</div><div class="small mut center" style="margin-top:8px">klondike draw-3 · foundation piles up top</div></div>`;},
+ chess(){return `<div class="card"><div class="grid" style="grid-template-columns:repeat(8,1fr);max-width:280px;margin:0 auto;border:2px solid var(--ink)">${Array.from({length:64},(_,i)=>{const r=Math.floor(i/8),c=i%8;const pieces=['rnbqkbnr','pppppppp','','','','','PPPPPPPP','RNBQKBNR'];return `<div class="center" style="aspect-ratio:1;font-size:1.1em;background:${(r+c)%2?'var(--hl)':'var(--card)'}">${pieces[r]?pieces[r][c]:''}</div>`;}).join('')}</div><div class="small mut center" style="margin-top:6px">full board · algebraic moves · timers in real build</div></div>`;},
+ sol(){return `<div class="card"><div class="row" style="justify-content:center">${['A spades','K hearts','7 clubs','Q diamonds'].map(c=>`<div class="card" style="width:44px;height:60px;text-align:center;line-height:44px;background:var(--card);color:var(--ink)">${c}</div>`).join('')}</div><div class="small mut center" style="margin-top:8px">klondike draw-3 · foundation piles up top</div></div>`;},
  g2048(){const v=[[2,4,8,16],[32,64,128,256],[512,1024,2048,''],['','','','']];return `<div class="card"><div class="grid g3" style="grid-template-columns:repeat(4,1fr);max-width:260px;margin:0 auto">${v.flat().map(c=>`<div class="center" style="aspect-ratio:1;border:1px solid var(--ink);border-radius:6px;font-weight:bold;background:${c?`color-mix(in srgb,var(--ink) ${Math.min(90,+c||0/32)}%,var(--card))`:'var(--card)'}">${c}</div>`).join('')}</div><div class="small mut center" style="margin-top:6px">swipe-less on kindle: use arrow buttons (demo board)</div></div>`;},
  life(){return `<div class="card"><b>age 14 · junior · $340</b><div class="small mut" style="margin:6px 0">event: your frog drew a picture of you. it is extremely good.</div><div class="row wrap"><button class="btn sm" data-act="toast">praise it (+hap)</button><button class="btn sm" data-act="toast">sell it (+$25)</button><button class="btn sm" data-act="toast">frame it</button></div><div class="small mut" style="margin-top:6px">arcs: the pond years · choices branch the story</div></div>`;},
  gol(){return `<div class="card"><div class="grid" style="grid-template-columns:repeat(12,1fr);max-width:260px;margin:0 auto">${Array.from({length:144},(_,i)=>`<div style="aspect-ratio:1;background:${(i*7)%13<4?'var(--ink)':'var(--card)'}"></div>`).join('')}</div><div class="small mut center" style="margin-top:6px">conway's game of life · one tick per tap (demo static)</div></div>`;},
@@ -450,7 +472,7 @@ const GAME_DEMOS={
  star(){return `<div class="card"><b>level 7 wanderer · hp 88/100</b><div class="small mut" style="margin:6px 0">quest: the lantern keeper lost 93 stars. obviously.</div><div class="row wrap"><button class="btn sm" data-act="toast">fight slime</button><button class="btn sm" data-act="toast">inventory</button><button class="btn sm" data-act="toast">rest</button></div></div>`;},
  cookie(){return `<div class="card center"><div style="font-size:2.4em;font-weight:bold" id="ck">${S.cookie.toLocaleString()}</div><div class="small mut">cookies baked (synced to your account)</div><button class="btn solid" style="margin-top:8px;font-size:1.2em;padding:14px 28px" data-act="cookie">bake</button><div class="small mut" style="margin-top:6px">cursors: 3 · grandmas: 1 · +2.4/sec</div></div>`;},
  dino(){return `<div class="card center"><div style="font-size:2em;font-weight:bold">1,240</div><div class="small mut">best run · tap to jump, arrow keys on pc mode</div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn solid" data-act="toast">run</button></div></div>`;},
- spin(){return `<div class="card center"><div class="wheelwrap"><svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:rotate(${S.wheelRot}deg);transition:transform 2.4s cubic-bezier(.2,.7,.2,1)"><circle cx="50" cy="50" r="48" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>${[0,60,120,180,240,300].map(a=>`<line x1="50" y1="50" x2="50" y2="4" stroke="var(--ink)" transform="rotate(${a} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="10" fill="var(--ink)"/></svg></div><button class="btn solid" style="margin-top:8px" data-act="spin">spin (daily reward)</button><div class="small mut" style="margin-top:4px">the one animation readium allows · quests refresh daily</div></div>`;}
+ spin(){return `<div class="card center"><div class="wheelwrap"><svg viewBox="0 0 100 100" style="width:100%;height:100%"><circle cx="50" cy="50" r="48" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>${[0,60,120,180,240,300].map(a=>`<line x1="50" y1="50" x2="50" y2="4" stroke="var(--ink)" transform="rotate(${a} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="10" fill="var(--ink)"/></svg></div><button class="btn solid" style="margin-top:8px" data-act="spin">spin (daily reward)</button><div class="small mut" style="margin-top:4px">result shows at once, no animation (e-ink) · quests refresh daily</div></div>`;}
 };
 
 SCREENS.profile={title:'profile',back:'home',render(){
@@ -513,7 +535,7 @@ SCREENS.leaderboard={title:'leaderboard',back:'home',render(){
  const tab=S.pg.lbt||'today';const rows=LB[tab];
  return `<div class="screen">
   <div class="tabs">${Object.keys(LB).map(k=>`<button class="btn sm ${k===tab?'on':''}" data-act="lbtab" data-k="${k}">${k}</button>`).join('')}</div>
-  ${pgr('lb',rows,8,(r,i)=>`<div class="listrow ${r[0]==='you'?'me-row':''}" style="padding:6px 8px"><b style="width:24px">${i+1}</b>${petTag(u(r[0]).pet.sp)}<span class="grow ${u(r[0]).mod?'modname':''}">${r[0]}${u(r[0]).founder?' ✓':''}</span><b>${r[1]}</b></div>`)}
+  ${pgr('lb',rows,8,(r,i)=>`<div class="listrow ${r[0]==='you'?'me-row':''}" style="padding:6px 8px"><b style="width:24px">${i+1}</b>${u(r[0]).pet?petTag(u(r[0]).pet.sp):''}<span class="grow ${u(r[0]).mod?'modname':''}">${r[0]}${u(r[0]).founder?' (founder)':''}</span><b>${r[1]}</b></div>`)}
   <div class="small mut">top 20 · your row highlighted · updates live in the real build</div>
  </div>`;}};
 
@@ -606,7 +628,7 @@ SCREENS.suggestions={title:'suggestions',back:'apps',render(){
   ${pgr('sg',list,3,s=>`<div class="card"><div class="row"><b class="grow">${esc(s.t)}</b><span class="chip sm">${s.st}</span></div>
    <div class="small mut">by ${s.who}</div>
    ${s.cm.map(c=>`<div class="rep">${esc(c)}</div>`).join('')}
-   <div class="row" style="margin-top:4px"><button class="btn sm" data-act="toast">▲ ${s.up}</button><button class="btn sm" data-act="toast">▼ ${s.dn}</button><span class="grow"></span>${u('moss')?`<button class="btn sm" data-act="toast">mark…</button>`:''}</div></div>`,'nothing here yet.')}
+   <div class="row" style="margin-top:4px"><button class="btn sm" data-act="toast">up ${s.up}</button><button class="btn sm" data-act="toast">down ${s.dn}</button><span class="grow"></span>${u('moss')?`<button class="btn sm" data-act="toast">mark…</button>`:''}</div></div>`,'nothing here yet.')}
  </div>`;}};
 
 SCREENS.blog={title:'blogs',back:'apps',render(){
@@ -615,7 +637,7 @@ SCREENS.blog={title:'blogs',back:'apps',render(){
   <div class="listrow" data-act="openblog"><div style="width:36px;height:36px;flex:none">${ART.ev}</div><div class="sub"><div class="b">${BLOG.title}</div><div class="small mut">by ${BLOG.by} · flipbook · ${BLOG.pages.length} pages</div></div><span>→</span></div>
   <div class="small mut">more from the community:</div>
   ${pgr('bl',POEMS.slice(0,2),2,p=>`<div class="listrow" data-act="toast"><div class="sub"><div class="b">${p.t}</div><div class="small mut">by ${p.who}</div></div></div>`)}
- </div>`;};
+ </div>`;}};
 SCREENS.blogpost={title:'blog post',back:'blog',render(){
  const pg=S.blogPg;
  return `<div class="screen">
@@ -715,11 +737,11 @@ SCREENS.reddit={title:'reddit',back:'apps',render(){
  if(!u('you').plus)return SCREENS.maps.render();
  return `<div class="screen">
   <div class="notice">api approval pending — demo cache below</div>
-  ${pgr('rd',REDDIT,3,r=>`<div class="card"><div class="small mut">${r[0]}</div><div class="b">${r[1]}</div><div class="small mut">▲ ${r[2]} · ${r[3]} comments</div></div>`)}
+  ${pgr('rd',REDDIT,3,r=>`<div class="card"><div class="small mut">${r[0]}</div><div class="b">${r[1]}</div><div class="small mut">up ${r[2]} · ${r[3]} comments</div></div>`)}
  </div>`;}};
 
 SCREENS.pinterest={title:'pinterest',back:'apps',render(){
- return `<div class="screen tcenter"><div style="width:120px">${letterTile('p','#3a2233','#e8a8c8')}</div>
+ return `<div class="screen tcenter"><div style="width:120px">${splitArt('art-7ccf0e1e57.png')}</div>
   <div class="b" style="font-size:1.2em">pinterest is connecting soon</div>
   <div class="small mut">founder is drawing the boards as we speak</div>
   <button class="btn" data-act="toast">notify me</button></div>`;}};
@@ -735,22 +757,41 @@ SCREENS.changelog={title:'changelog',back:'home',render(){
   <div class="small mut">in the real build this pops up once after each update</div></div>`;}};
 
 SCREENS.checklist={title:'stage 3 checklist',back:'home',render(){
- const L=[['accounts','sign up/login/logout ✓ (login screen, settings logout)','profiles, pfp, bio, badges, founder ✓, mod badge, bold-underline mod names ✓'],
- ['settings','clock 12/24 ✓ · dark ✓ · pastel ✓ · large text ✓ · pc mode ✓ · pin apps ✓ · online panel ✓ · password change ✓ · device transfer code ✓'],
- ['chat','public/private rooms ✓ · starred ✓ · search ✓ · full-screen room list ✓ · replies ✓ · text-emoji reactions ✓ · @mentions + inbox ✓ · pinned (mod) ✓ · report ✓ · polls ✓ · live no-page-gap feed ✓ (scrolls, per stage-3 override)'],
- ['dms','requests ✓ · read receipts (seen) ✓ · group chats ✓'],
- ['social','neighborhood feed + rate limit + comments ✓ · word filter + spam mute (mod screen) ✓ · online-now ✓'],
- ['moderation','reports queue ✓ · temp bans w/ server expiry ✓ · ban list + unban ✓ · device ban ✓ · mod management ✓ · ban on profile ✓ · manual bans only ✓'],
- ['founder','xp give/take ✓ · badge awards ✓ · tagline edit ✓ · payment claims ✓ · command panel ✓'],
- ['xp/store/pets','leaderboard today/week/month/all, top rows + yours highlighted ✓ · store themes/boost/mystery box ✓ · tamagotchi pets (5 species, meters, tricks, room) ✓ · badges ✓'],
- ['games (20)','tic-tac-toe ✓ connect four ✓ chess ✓ solitaire ✓ 2048 ✓ life sim ✓ game of life ✓ alchemy ✓ pictionary ✓ would-you-rather ✓ critter catch ✓ fishing ✓ cooking ✓ quiz ✓ outbreak ✓ oregon trail ✓ starfall ✓ cookie clicker ✓ dino runner ✓ daily spin (+ quests note) ✓'],
- ['apps','all-apps grid grouped + search ✓ · docs (share, autosave, .txt) ✓ · notes ✓ · poems ✓ · poxel (8/16/32, set-as-pfp) ✓ · ai (limit, byo key on-device) ✓ · wiki ✓ · weather ✓ · news ✓ · maps (readium+) ✓ · reddit (readium+, api pending) ✓ · pinterest soon ✓ · mail shell ✓ · suggestions ✓ · blog flipbook ✓ · invite ✓ · changelog ✓ · donations ✓'],
- ['money','readium+ $3/30d venmo claim + founder approval + stacking ✓ · beta $2 ✓ · xp packs ✓'],
- ['events','star hunt: 93 puzzles, story days, 4 teams, daily caps, personalized codes, tap-to-claim ✓ · spoiler-free countdown ✓ · seasonal logo swap + revert ✓ · winner badges ✓'],
- ['art','every game tile, badge, pet, logo slot exists and is named — demo uses stand-in svg art; founder pngs drop straight in. nothing dropped, nothing replaced by uniform style.'],
- ['kindle rules','no emoji icons (text/symbols only) ✓ · zero-scroll everywhere except chat ✓ · dock hidden in chat/rooms/games ✓ · games grid 3-across ✓ · tap-to-reveal message actions ✓ · pastel #fff0f5/#f8dbe5/#974b66 ✓ · one animation (spin wheel) ✓']];
+ const L=[['accounts','sign up/login/logout (done) (login screen, settings logout)','profiles, pfp, bio, badges, founder (done), mod badge, bold-underline mod names (done)'],
+ ['settings','clock 12/24 (done) · dark (done) · pastel (done) · large text (done) · pc mode (done) · pin apps (done) · online panel (done) · password change (done) · device transfer code (done)'],
+ ['chat','public/private rooms (done) · starred (done) · search (done) · full-screen room list (done) · replies (done) · text-emoji reactions (done) · @mentions + inbox (done) · pinned (mod) (done) · report (done) · polls (done) · live no-page-gap feed (done) (scrolls, per stage-3 override)'],
+ ['dms','requests (done) · read receipts (seen) (done) · group chats (done)'],
+ ['social','neighborhood feed + rate limit + comments (done) · word filter + spam mute (mod screen) (done) · online-now (done)'],
+ ['moderation','reports queue (done) · temp bans w/ server expiry (done) · ban list + unban (done) · device ban (done) · mod management (done) · ban on profile (done) · manual bans only (done)'],
+ ['founder','xp give/take (done) · badge awards (done) · tagline edit (done) · payment claims (done) · command panel (done)'],
+ ['xp/store/pets','leaderboard today/week/month/all, top rows + yours highlighted (done) · store themes/boost/mystery box (done) · tamagotchi pets (5 species, meters, tricks, room) (done) · badges (done)'],
+ ['games (20)','tic-tac-toe (done) connect four (done) chess (done) solitaire (done) 2048 (done) life sim (done) game of life (done) alchemy (done) pictionary (done) would-you-rather (done) critter catch (done) fishing (done) cooking (done) quiz (done) outbreak (done) oregon trail (done) starfall (done) cookie clicker (done) dino runner (done) daily spin (+ quests note) (done)'],
+ ['apps','all-apps grid grouped + search (done) · docs (share, autosave, .txt) (done) · notes (done) · poems (done) · poxel (8/16/32, set-as-pfp) (done) · ai (limit, byo key on-device) (done) · wiki (done) · weather (done) · news (done) · maps (readium+) (done) · reddit (readium+, api pending) (done) · pinterest soon (done) · mail shell (done) · suggestions (done) · blog flipbook (done) · invite (done) · changelog (done) · donations (done)'],
+ ['money','readium+ $3/30d venmo claim + founder approval + stacking (done) · beta $2 (done) · xp packs (done)'],
+ ['events','star hunt: 93 puzzles, story days, 4 teams, daily caps, personalized codes, tap-to-claim (done) · spoiler-free countdown (done) · seasonal logo swap + revert (done) · winner badges (done)'],
+ ['art','real founder art loaded from readium.ink: logo.png home, named game art, art gallery with all 112 split files + root logos. unplaced, flagged: data-uri art in split scripts (pets, badges, event, icons), blog art, exact mapping of hashed files, and game tiles with no named file (fishing, cooking, quiz, dino runner, daily spin). nothing dropped.'],
+ ['kindle rules','clean e-ink: grayscale-first, high contrast, no animations/transitions/gradients/shadows/hover, flat bordered cards, 44px+ tap targets, state by borders/inversion/text (done) · rekindle-inspired: text-first, simple top bar, big type, plain bordered lists, paged, chat centerpiece (done) · no glyph icons (done) · zero-scroll except chat (done) · dock hidden in chat/rooms/games (done) · games 3-across (done) · pastel tint #fff0f5/#f8dbe5 (done)']];
  return `<div class="screen">${pgr('chk',L,3,c=>`<div class="card"><b>${c[0]}</b><div class="small" style="margin-top:4px;line-height:1.35">${c.slice(1).map(x=>esc(x)).join('<br>')}</div></div>`)}
   <div class="notice">demo runs on sample data — stage 4 wires these same views to the existing firebase nodes unchanged.</div></div>`;}};
+
+
+/* founder art inventory: every root + split file, shown in the art gallery.
+   unplaced, flagged: art embedded as data uris inside split/*.js (pets, badges,
+   event art, app icons) and art in blog/ pages — no hosted file to link yet.
+   hashed art-*.png files assigned to app tiles above are illustrative;
+   exact semantic mapping of hashed files is unplaced until confirmed. */
+const ROOT_ART=['logo.png','logo.gif','christmas-logo.gif','favicon.png','favicon.ico'];
+const SPLIT_ART=['2048.png','alchemy.png','art-0341dcbe3f.png','art-0a13b12a64.svg','art-0ac90a5cb9.png','art-0c277657a4.png','art-11d939c4ae.png','art-121fe41ff1.png','art-1468adfe45.png','art-18bce0586b.png','art-18c4bb1fb0.png','art-1a931200cf.png','art-1f0833639c.png','art-28998e7482.png','art-298d4df239.png','art-2e2badc17a.png','art-2f5076cd66.png','art-37b092d4f3.png','art-39a7d733bf.png','art-3a021358a6.png','art-3d976f2664.png','art-3ed844de18.png','art-4397cc4008.png','art-4862859d39.png','art-4a32750fe0.png','art-4b6ef48a3c.png','art-4f3d50c5d6.png','art-571dc769c4.png','art-5733368b9b.png','art-5763d77a9d.png','art-5c6fefd902.png','art-5cc43651a6.png','art-5f52e9c508.png','art-60ba7c6eb4.png','art-6106217cbb.png','art-67f45e044b.png','art-76cfec8442.png','art-771a135526.png','art-78140684f4.png','art-7a31e7a219.png','art-7a747e0f1a.png','art-7b85299402.png','art-7ccf0e1e57.png','art-7df0abbe6a.png','art-7e19b1a72b.png','art-83b531b053.png','art-88795131b1.png','art-88ada2fb42.png','art-8ae45e40e1.png','art-8cbe08416e.png','art-8d7abf6f4b.png','art-8e544567f0.png','art-907a94ac1d.png','art-95cf28ad83.png','art-9b813acb12.png','art-9de389e45e.png','art-9ee051aab8.png','art-a12fd0ff54.png','art-a1552d6fab.png','art-a293aa335a.png','art-a3e48db8ae.png','art-a400b6f9bc.png','art-a52da280a5.png','art-a5615cdd5e.png','art-a982412bc0.png','art-af7cf2ec0d.png','art-b25eee3e41.png','art-b4345865d9.png','art-bd8c05d2d8.png','art-bdb5d64480.png','art-bec898a75b.png','art-c07ad0ab63.png','art-c2be117e82.png','art-c7b845c069.png','art-c7d84a863c.png','art-cdfb746d1a.png','art-d881b7fa76.png','art-ddf391a03e.png','art-de54a34348.png','art-e05fc24252.png','art-e38824e599.png','art-e6da782937.png','art-e78e35bed4.png','art-e878ad3e84.png','art-e8e9f04064.png','art-eba20eee3f.png','art-ec7c908f94.png','art-ee3c0e20a6.png','art-f0b83452d2.png','art-f1a70248e6.png','art-f36c5f7825.png','art-f7cea016e0.png','art-fc553abace.png','chess.png','connect-four.png','cookie-clicker.png','cookie.png','covered-wagons-crossing-the-plains.jpg','critter-catch.png','img.png','life-sim.png','oregon-trail.jpg','outbreak-logo.png','outbreak.png','pictionary.png','play-your-luck.png','snake.png','solitaire.png','starfall.png','tic-tac-toe.png','would-you-rather.jpg','zaya-s-game-of-life.png'];
+SCREENS.art={title:'art gallery',back:'apps',render(){
+ const items=ROOT_ART.map(f=>({f:f,src:'https://readium.ink/'+f}))
+   .concat(SPLIT_ART.map(f=>({f:f,src:'https://readium.ink/split/'+f})));
+ return `<div class="screen">
+  <div class="small mut">all founder art files (${items.length}) · unplaced: data-uri art in split scripts and blog art, flagged not dropped</div>
+  ${pgr('art',items,9,it=>`<figure>${imgArt(it.src,it.f)}<figcaption>${it.f}</figcaption></figure>`)}
+ </div>`;}};
+/* gallery uses .gal grid wrapper via pgr col; wrap figures */
+const _artRender=SCREENS.art.render;
+SCREENS.art.render=function(){return _artRender().replace('<div class="col"','<div class="gal"');};
 
 /* ============ actions ============ */
 const FILT=['darn','h3ck','stupid'];
@@ -796,7 +837,7 @@ document.addEventListener('click',e=>{
   case 'dl':{const txt='readium demo export';const b=new Blob([txt],{type:'text/plain'});const u2=URL.createObjectURL(b);const l=document.createElement('a');l.href=u2;l.download='readium-demo.txt';l.click();break;}
   case 'aisend':{const inp=$('#aiin');const t=inp.value.trim();if(!t||S.aiLeft<=0)break;S.ai.push({who:'you',text:t},{who:'ai',text:AI_RESP[S.ai.length%AI_RESP.length]});S.aiLeft--;S.keepPg=true;render();break;}
   case 'cookie':S.cookie+=1;{const ck=$('#ck');if(ck)ck.textContent=S.cookie.toLocaleString();}break;
-  case 'spin':S.wheelRot+=720+Math.floor(Math.random()*360);a.textContent='spinning…';setTimeout(()=>{a.textContent='spin (daily reward)';},2500);{const w=a.closest('.card').querySelector('.wheelwrap svg');w.style.transform=`rotate(${S.wheelRot}deg)`;}break;
+  case 'spin':a.textContent='you won '+(5+Math.floor(Math.random()*46))+' xp';break;
   case 'ttt':{const i=+d.i;if(!S.ttt.b[i]&&!S.ttt.over){S.ttt.b[i]=S.ttt.x?'×':'○';S.ttt.x=!S.ttt.x;}S.keepPg=true;render();break;}
   case 'tttreset':S.ttt={b:Array(9).fill(''),x:true};S.keepPg=true;render();break;
   case 'feed':{u('you').pet.hun=Math.min(100,u('you').pet.hun+15);S.keepPg=true;render();break;}
@@ -820,7 +861,7 @@ document.addEventListener('click',e=>{
   case 'toast':toast(a);break;
  }
 });
-function toast(a,msg){const t=document.createElement('div');t.className='notice center';t.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 14px;z-index:9;max-width:90%';t.textContent=msg||'demo action — wired for real in stage 4';document.body.appendChild(t);setTimeout(()=>t.remove(),1800);}
+function toast(a,msg){const t=document.createElement('div');t.className='notice center';t.style.cssText='position:fixed;left:5%;right:5%;bottom:70px;text-align:center;background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:12px;z-index:9';t.textContent=msg||'demo action — wired for real in stage 4';document.body.appendChild(t);setTimeout(()=>t.remove(),1800);}
 document.addEventListener('input',e=>{const k=e.target.dataset.actIn;if(!k)return;
  if(k==='roomq'){S.pg.q=e.target.value;S.pg.rooms=0;S.keepPg=true;render();const i=$('#roomq');i.focus();i.setSelectionRange(i.value.length,i.value.length);}
  if(k==='appq'){S.pg.q=e.target.value;S.keepPg=true;render();const i=$('#appq');i.focus();i.setSelectionRange(i.value.length,i.value.length);}
@@ -840,13 +881,13 @@ function initPox(){const cv=$('#poxcv');if(!cv)return;const n=S.poxel.size;const
 function cvClear(){const n=S.poxel.size;poxData['k'+n]=Array(n*n).fill(null);const cv=$('#poxcv');if(cv&&cv._draw)cv._draw();}
 
 /* ============ render ============ */
-function hideDock(){return ['chat','rooms'].includes(S.sc)||S.sc==='game'||S.sc==='conv';}
+function hideDock(){return ['chat','rooms','games'].includes(S.sc)||S.sc==='game'||S.sc==='conv';}
 function render(){
  document.body.className=[S.set.dark?'dark':'',S.set.pastel?'pastel':'',S.set.big?'big':'',S.set.pc?'pc':''].join(' ');
  const scr=SCREENS[S.sc]||SCREENS.home;
  $('#dock').classList.toggle('hidden',hideDock());
  $('#dock').querySelectorAll('a').forEach(a=>a.classList.toggle('cur',a.dataset.go===S.sc||(S.sc==='rooms'&&a.dataset.go==='rooms')));
- if(S.sc==='home')$('#topbar').innerHTML=`<div class="logo">${new Date().getMonth()===11?ART.logoXmas:ART.logo}</div><div class="tright"><button class="btn sm" data-go="settings" aria-label="settings">⚙</button></div>`;
+ if(S.sc==='home')$('#topbar').innerHTML=`<div class="logo">${new Date().getMonth()===11?ART.logoXmas:ART.logo}</div><div class="tright"><button class="btn sm" data-go="settings" aria-label="settings">settings</button></div>`;
  else if(S.sc==='login')$('#topbar').innerHTML=`<div class="ttl">readium</div>`;
  else $('#topbar').innerHTML=`<button class="btn sm back" data-go="${scr.back||'apps'}">← back</button><div class="ttl">${scr.title}</div><div class="tright">${S.sc==='chat'?`<button class="btn sm" data-go="rooms">rooms</button>`:''}</div>`;
  const v=$('#view');v.innerHTML='';v.appendChild(document.createElement('div')).outerHTML='';
